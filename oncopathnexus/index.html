@@ -370,329 +370,105 @@
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-  /* Layer browser: the stack drawn as glass slides, each layer's organizations as cards or rows, and an overview of the layer beside them.
-     It shares the organization panel with the map. */
+  /* Direct layer browsing shares the same organizations and detail panels as the map. */
   .layer-browser[hidden] { display: none; }
-  .layer-browser { --layer-color: var(--hema); --soft: #4a4468; --edge: #ddd7ea;
-    position: fixed; inset: 80px 28px 24px; z-index: 3; display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); min-width: 0; overflow: hidden;
-    border: 1px solid var(--line); border-radius: 18px; background: #fcfbfd; box-shadow: 0 1px 2px #231e3c08, 0 28px 64px -36px #231e3c47; font: 15px/1.5 var(--sans); }
+  .layer-browser { position: fixed; inset: 80px 28px 24px; z-index: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #fcfbfd; box-shadow: 0 12px 40px #231e3c08; font: 16px/1.5 var(--sans); }
+  .layer-browser-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+  .layer-browser-bar h2 { margin: 0; font: 500 28px/1.15 var(--serif); letter-spacing: -.02em; }
   .layer-browser button, .layer-browser input, .layer-browser select { font-family: var(--sans); }
-  .layer-browser .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .layer-browser mark { padding: 0 1px; border-radius: 3px; background: #f7e7b9; color: inherit; }
-
-  /* The stack: one slide per layer, with a frosted label end in the layer's colour. */
-  .layer-side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: linear-gradient(180deg, #f8f6fb, #f3f0f8); }
-  .layer-side-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 20px 14px 10px 18px; }
-  .layer-side-head h2 { margin: 0; font: 500 24px/1.1 var(--serif); letter-spacing: -.02em; }
-  .layer-side-head p { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.4; }
-  .layer-back { display: inline-flex; align-items: center; gap: 5px; flex: none; min-height: 34px; padding: 5px 11px 5px 8px; border: 1px solid var(--edge); border-radius: 999px; background: #fff; color: var(--hema); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
-  .layer-back:hover { background: #f0edf6; border-color: #beb3d5; }
-  .layer-back svg { width: 15px; height: 15px; }
-  .layer-navigation { display: flex; flex-direction: column; gap: 7px; overflow: auto; padding: 8px 14px 18px; scrollbar-width: thin; scrollbar-color: #d5cfe3 transparent; }
-  .layer-navigation button { --layer-color: var(--hema); display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: stretch; flex: none; width: 100%; min-height: 54px; padding: 0; overflow: hidden; border: 1px solid #e2ddec; border-radius: 11px; background: #fff; color: var(--soft); font-size: 13.5px; line-height: 1.3; text-align: left; cursor: pointer;
-    transition: transform 180ms cubic-bezier(.2,.7,.2,1), box-shadow 180ms ease, border-color 180ms ease, color 180ms ease, opacity 180ms ease; }
-  .layer-navigation button:hover { border-color: color-mix(in srgb, var(--layer-color) 45%, #e2ddec); color: var(--ink); }
-  .layer-navigation button[aria-pressed='true'] { border-color: color-mix(in srgb, var(--layer-color) 62%, #fff); color: var(--ink); font-weight: 600; box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--layer-color) 80%, transparent), 0 1px 2px #231e3c0a; transform: translateX(4px); }
-  .layer-navigation button[data-empty='true']:not([aria-pressed='true']) { opacity: .55; }
-  .layer-nav-icon { display: grid; place-items: center; background: color-mix(in srgb, var(--layer-color) 13%, #fff); color: var(--layer-color); transition: background-color 180ms ease, color 180ms ease; }
-  .layer-navigation button[aria-pressed='true'] .layer-nav-icon { background: var(--layer-color); color: #fff; }
-  .layer-nav-icon svg { width: 22px; height: 22px; }
-  .layer-nav-text { display: grid; align-content: center; gap: 6px; min-width: 0; padding: 9px 4px 9px 11px; }
-  .layer-nav-meter { display: block; height: 3px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--layer-color) 14%, #efecf5); }
-  .layer-nav-meter i { display: block; height: 100%; border-radius: 3px; background: var(--layer-color); transition: width 320ms cubic-bezier(.2,.7,.2,1); }
-  .layer-nav-count { align-self: center; min-width: 24px; padding: 0 11px 0 6px; color: var(--muted); font-size: 12.5px; font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-
-  /* The open layer. */
-  .layer-main { container: layer-main / inline-size; min-width: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d5cfe3 transparent; }
-  .layer-hero { display: flex; align-items: flex-start; gap: 16px; padding: 26px 28px 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--layer-color) 9%, transparent), transparent); }
-  .layer-heading-icon { display: grid; flex: 0 0 54px; place-items: center; width: 54px; height: 54px; border: 1px solid color-mix(in srgb, var(--layer-color) 28%, #fff); border-radius: 15px; background: #fff; color: var(--layer-color); box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--layer-color) 70%, transparent); }
-  .layer-heading-icon svg { width: 31px; height: 31px; }
-  .layer-hero-text { flex: 1; min-width: 0; }
-  .layer-eyebrow { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
-  .layer-eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--layer-color); }
-  .layer-hero h3 { margin: 0; font: 500 clamp(28px, 2.6vw, 36px)/1.1 var(--serif); letter-spacing: -.022em; overflow-wrap: anywhere; }
-  .layer-note { max-width: 62ch; margin: 8px 0 0; color: var(--soft); font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
-  .layer-step { display: flex; flex: none; gap: 6px; margin-top: 2px; }
-  .layer-step button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: #fff; color: var(--hema); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease; }
-  .layer-step button:hover:not(:disabled) { background: #f0edf6; border-color: #beb3d5; }
-  .layer-step button:active:not(:disabled) { transform: scale(.94); }
-  .layer-step button:disabled { border-color: var(--line); color: #c9c4d8; cursor: default; }
-  .layer-step svg { width: 18px; height: 18px; }
-
-  /* Search and filters stay in reach while the list scrolls. */
-  .layer-filterbar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 28px; border-bottom: 1px solid transparent; background: #fcfbfdeb; -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2); transition: border-color 200ms ease, box-shadow 200ms ease; }
-  .layer-main.is-scrolled .layer-filterbar { border-bottom-color: var(--line); box-shadow: 0 10px 24px -22px #231e3c66; }
-  .layer-searchbox { position: relative; order: 1; flex: 1 1 240px; min-width: 0; }
-  .layer-searchbox > svg { position: absolute; left: 13px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; color: var(--muted); pointer-events: none; }
-  .layer-searchbox input { width: 100%; min-width: 0; height: 44px; padding: 0 44px 0 39px; border: 1px solid #d2cde1; border-radius: 12px; outline: none; background: #fff; color: var(--ink); font: 15.5px/1.3 var(--sans); -webkit-appearance: none; appearance: none; transition: border-color 150ms ease, box-shadow 150ms ease; }
-  .layer-searchbox input::placeholder { color: var(--faint); }
-  .layer-searchbox input::-webkit-search-cancel-button { display: none; }
-  .layer-searchbox input:hover { border-color: #b9b1d0; }
-  .layer-searchbox input:focus { border-color: var(--hema); box-shadow: 0 0 0 3px #4c439626; }
-  .layer-searchbox kbd { position: absolute; right: 11px; top: 50%; min-width: 22px; height: 22px; margin-top: -11px; padding: 0 6px; border: 1px solid var(--edge); border-radius: 6px; background: #f6f4fa; color: var(--muted); font: 500 12px/20px var(--sans); text-align: center; pointer-events: none; }
-  .layer-searchbox input:focus ~ kbd, .layer-searchbox kbd[hidden] { display: none; }
-  .layer-search-clear { position: absolute; right: 6px; top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -16px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
-  .layer-search-clear[hidden] { display: none; }
-  .layer-search-clear:hover { background: #eeebf5; color: var(--ink); }
-  .layer-search-clear svg { width: 14px; height: 14px; }
-  .layer-tagbox { order: 2; flex: 0 1 210px; min-width: 150px; }
-  .layer-tagbox select, .layer-sort select { width: 100%; min-width: 0; border: 1px solid var(--edge); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236d6884' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center / 15px; color: var(--soft); font-weight: 500; cursor: pointer; -webkit-appearance: none; appearance: none; transition: border-color 150ms ease; }
-  .layer-tagbox select { height: 44px; padding: 0 32px 0 13px; border-radius: 12px; font-size: 14.5px; text-overflow: ellipsis; }
-  .layer-tagbox select:hover, .layer-sort select:hover { border-color: #b9b1d0; }
-  .layer-tagbox.active select { border-color: var(--hema); background-color: #f4f1fb; color: var(--ink); }
-  .layer-kinds { display: flex; order: 3; flex: 1 1 100%; gap: 6px; min-width: 0; margin: -2px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
-  .layer-kinds::-webkit-scrollbar { display: none; }
-  .layer-kind { --c: var(--hema); display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 36px; padding: 6px 12px 6px 10px; border: 1px solid var(--edge); border-radius: 999px; background: #fff; color: var(--soft); font-size: 13.5px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease; }
-  .layer-kind i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-  .layer-kind b { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .layer-kind:hover { border-color: color-mix(in srgb, var(--c) 50%, var(--edge)); color: var(--ink); }
-  .layer-kind[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1px var(--c); color: var(--ink); }
-  .layer-kinds.filtering .layer-kind[aria-pressed='false'] i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
-  .layer-kind[data-empty='true'][aria-pressed='false'] { opacity: .5; }
-  @container layer-main (min-width: 1040px) { .layer-kinds { order: 2; flex: 0 1 auto; } .layer-tagbox { order: 3; } }
-
-  .layer-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 28px 6px; }
-  .layer-summary-info { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; min-width: 0; }
+  .layer-back, .layer-clear, .layer-latest { min-height: 44px; padding: 9px 12px; border: 1px solid #d2cde1; border-radius: 8px; background: #fff; color: var(--hema); font-size: 14px; cursor: pointer; }
+  .layer-back:hover, .layer-clear:hover, .layer-latest:hover { background: #f0edf6; }
+  .layer-clear:disabled { color: var(--faint); border-color: var(--line); cursor: default; }
+  .layer-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+  .layer-navigation { overflow: auto; padding: 14px 10px; border-right: 1px solid var(--line); background: #f7f5fa; }
+  .layer-navigation button { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 60px; padding: 12px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #5e5873; font-size: 14px; line-height: 1.4; text-align: left; cursor: pointer; }
+  .layer-navigation button + button { margin-top: 5px; }
+  .layer-navigation button:hover { background: #efecf5; }
+  .layer-navigation button[aria-pressed='true'] { border-color: #d7d0e8; background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 3px 10px #231e3c05; }
+  .layer-nav-icon { display: grid; place-items: center; color: var(--layer-color); }
+  .layer-nav-icon svg { width: 25px; height: 25px; }
+  .layer-nav-all { color: var(--hema); font-size: 24px; text-align: center; }
+  .layer-nav-count { min-width: 24px; color: var(--muted); font-size: 13px; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+  .layer-main { min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 24px; }
+  .layer-mobile-picker { display: none; }
+  .layer-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+  .layer-heading-icon { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: #f9f7fc; }
+  .layer-heading-icon[hidden] { display: none; }
+  .layer-heading-icon svg { width: 30px; height: 30px; }
+  .layer-heading h3 { margin: 0; font: 500 30px/1.15 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .layer-note { max-width: 65ch; margin: 7px 0 0; color: var(--muted); font-size: 16px; }
+  .layer-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, .65fr) auto; gap: 10px; align-items: end; }
+  .layer-field { display: grid; gap: 5px; min-width: 0; }
+  .layer-tool-label, .layer-mobile-picker label { color: #625b78; font-size: 14px; font-weight: 500; }
+  .layer-field input, .layer-field select, .layer-mobile-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid #d2cde1; border-radius: 8px; background: #fff; color: var(--ink); font: 16px/1.3 var(--sans); }
+  .layer-field select, .layer-mobile-picker select { appearance: none; padding-right: 32px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236d6884' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; }
+  .layer-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 20px; }
   .layer-summary p { margin: 0; color: var(--muted); font-size: 14px; }
-  .layer-summary p:focus { outline: none; }
-  .layer-summary p b { color: var(--ink); font-weight: 600; }
-  .layer-tokens { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .layer-token { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 8px 0 11px; border: 0; border-radius: 999px; background: #ece8f6; color: var(--soft); font-size: 13px; font-weight: 500; cursor: pointer; }
-  .layer-token:hover { background: #e1dbf0; color: var(--ink); }
-  .layer-token svg { width: 11px; height: 11px; }
-  .layer-reset { min-height: 30px; padding: 0 2px; border: 0; background: none; color: var(--hema); font-size: 13.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .layer-view-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  .layer-sort select { height: 36px; padding: 0 30px 0 12px; border-radius: 10px; font-size: 13.5px; }
-  .layer-view { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #eeebf5; }
-  .layer-view button { display: grid; place-items: center; width: 34px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
-  .layer-view button:hover { color: var(--ink); }
-  .layer-view button[aria-pressed='true'] { background: #fff; color: var(--hema); box-shadow: 0 1px 3px #231e3c1f; }
-  .layer-view svg { width: 16px; height: 16px; }
-
-  /* Organizations. */
-  .layer-groups { padding: 10px 28px 8px; }
-  .layer-group + .layer-group { margin-top: 30px; }
-  .layer-group-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
-  .layer-group-heading::after { content: ''; order: 1; flex: 1; height: 1px; background: var(--line); }
-  .layer-group-heading h4 { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--soft); font-size: 12.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-  .layer-group-heading h4 svg { width: 19px; height: 19px; color: var(--layer-color); }
-  .layer-group-heading h4 span { padding: 1px 8px; border-radius: 999px; background: #eeebf5; color: var(--muted); font-size: 12px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-  .layer-group-heading > button { display: inline-flex; align-items: center; gap: 4px; order: 2; min-height: 32px; padding: 0 4px; border: 0; background: none; color: var(--hema); font-size: 13.5px; font-weight: 500; cursor: pointer; }
-  .layer-group-heading > button:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .layer-group-heading > button svg { width: 14px; height: 14px; }
-  .layer-group-note { margin: -4px 0 14px; color: var(--muted); font-size: 14px; }
-  .layer-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(226px, 100%), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .layer-org { --kind: var(--hema); position: relative; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 14px; background: #fff; transition: transform 200ms cubic-bezier(.2,.7,.2,1), border-color 160ms ease, box-shadow 200ms ease, background-color 160ms ease; }
-  .layer-org:focus-within { border-color: #b4a8d1; }
-  .layer-org.selected { border-color: var(--hema); background: #f7f5fc; box-shadow: 0 0 0 1px var(--hema), 0 16px 30px -22px #4c439680; }
-  .layer-org-open { display: flex; flex: 1; flex-direction: column; gap: 5px; width: 100%; padding: 16px 16px 12px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
-  .layer-org-open::after { content: ''; position: absolute; inset: 0; border-radius: 13px; }   /* the whole card opens the details */
-  .layer-org-open:focus-visible { outline: none; }
-  .layer-org-open:focus-visible::after { outline: 2px solid var(--hema); outline-offset: 2px; }
-  .layer-org-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12.5px; }
-  .layer-org-kind { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-  .layer-org-kind i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kind); }
-  .layer-org-year { flex: none; font-variant-numeric: tabular-nums; }
-  .layer-org-name { display: block; margin-top: 2px; font: 500 21px/1.2 var(--serif); letter-spacing: -.015em; overflow-wrap: anywhere; }
-  .layer-org-location { color: var(--muted); font-size: 13.5px; }
-  .layer-org-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 5px; color: var(--soft); font-size: 15px; line-height: 1.5; }
-  .layer-org-home { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--muted); font-size: 13px; }
-  .layer-org-home i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
-  .layer-org-match { margin-top: 6px; color: var(--muted); font-size: 13px; }
-  .layer-org-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 0 12px 12px 16px; }
-  .layer-org-resources { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .layer-org-resources button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 3px 5px 3px 11px; border: 1px solid #e0daec; border-radius: 999px; background: #f6f3fb; color: #5b4f86; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
-  .layer-org-resources button:hover { border-color: #cbc2e0; background: #ebe6f6; }
-  .layer-org-resources button svg { display: none; width: 15px; height: 15px; }
-  .layer-org-resources b { min-width: 20px; padding: 1px 6px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
-  .layer-org-arrow { display: grid; flex: none; place-items: center; width: 28px; height: 28px; margin-left: auto; border-radius: 50%; color: #b7b0cc; transition: transform 200ms ease, color 160ms ease, background-color 160ms ease; }
-  .layer-org-arrow svg { width: 16px; height: 16px; }
-  .layer-org.selected .layer-org-arrow { background: #e9e4f5; color: var(--hema); }
-  @media (hover: hover) {
-    .layer-org:hover { transform: translateY(-2px); border-color: #c9c0de; box-shadow: 0 16px 30px -20px #4c439673, 0 2px 6px #231e3c0a; }
-    .layer-org.selected:hover { border-color: var(--hema); box-shadow: 0 0 0 1px var(--hema), 0 16px 30px -20px #4c439680; }
-    .layer-org:hover .layer-org-arrow { background: #efecf7; color: var(--hema); transform: translateX(2px); }
-  }
-
-  /* The same organizations as rows, for scanning a long layer. */
-  .layer-groups[data-view='list'] .layer-cards { grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-  .layer-groups[data-view='list'] .layer-org { flex-direction: row; align-items: center; border: 0; border-radius: 0; transform: none; box-shadow: none; }
-  .layer-groups[data-view='list'] .layer-org + .layer-org { border-top: 1px solid var(--line); }
-  .layer-groups[data-view='list'] .layer-org:hover { background: #faf8fd; }
-  .layer-groups[data-view='list'] .layer-org.selected { background: #f4f1fb; box-shadow: inset 3px 0 0 var(--hema); }
-  .layer-groups[data-view='list'] .layer-org-open { display: grid; grid-template-columns: auto minmax(0, 1fr) 38% 108px; grid-template-areas: 'name name text when' 'kind place text when'; align-items: center; gap: 2px 12px; padding: 11px 6px 11px 16px; border-radius: 0; }
-  .layer-groups[data-view='list'] .layer-org-open::after { border-radius: 0; }
-  .layer-groups[data-view='list'] .layer-org-open:focus-visible::after { outline-offset: -2px; }
-  .layer-groups[data-view='list'] .layer-org-meta { display: contents; }
-  .layer-groups[data-view='list'] .layer-org-kind { grid-area: kind; color: var(--muted); font-size: 13px; }
-  .layer-groups[data-view='list'] .layer-org-year { grid-area: when; min-width: 44px; color: var(--muted); font-size: 13px; text-align: right; }
-  .layer-groups[data-view='list'] .layer-org-name { grid-area: name; margin: 0; overflow: hidden; font-size: 18px; text-overflow: ellipsis; white-space: nowrap; }
-  .layer-groups[data-view='list'] .layer-org-location { grid-area: place; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-  .layer-groups[data-view='list'] .layer-org-location::before { content: '· '; }
-  .layer-groups[data-view='list'] .layer-org-description { grid-area: text; -webkit-line-clamp: 2; margin: 0; font-size: 14px; line-height: 1.45; }
-  .layer-groups[data-view='list'] .layer-org-home, .layer-groups[data-view='list'] .layer-org-match { display: none; }
-  .layer-groups[data-view='list'] .layer-org-foot { flex: 0 0 150px; justify-content: flex-end; min-height: 0; padding: 0 10px 0 6px; }
-  .layer-groups[data-view='list'] .layer-org-resources { flex-wrap: nowrap; }
-  .layer-groups[data-view='list'] .layer-org-resources button { gap: 5px; padding: 3px 5px 3px 8px; }
-  .layer-groups[data-view='list'] .layer-org-resources button svg { display: block; }
-  .layer-groups[data-view='list'] .layer-org-resources button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  @container layer-main (max-width: 720px) {
-    .layer-groups[data-view='list'] .layer-org-open { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'name name when' 'kind place when'; }
-    .layer-groups[data-view='list'] .layer-org-description { display: none; }
-    .layer-groups[data-view='list'] .layer-org-foot { flex: none; }
-  }
-  @container layer-main (max-width: 460px) {
-    .layer-groups[data-view='list'] .layer-org-year { display: none; }
-    .layer-groups[data-view='list'] .layer-org-arrow { display: none; }
-  }
-
-  .layer-empty { display: grid; justify-items: center; gap: 6px; padding: 44px 24px; border: 1px dashed #cfc8e0; border-radius: 16px; background: #f8f6fb; text-align: center; }
-  .layer-empty > svg { width: 42px; height: 42px; color: #b3aacb; }
-  .layer-empty h4 { margin: 6px 0 0; font: 500 22px/1.2 var(--serif); }
-  .layer-empty p { max-width: 46ch; margin: 0; color: var(--muted); font-size: 15px; }
-  .layer-empty div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-  .layer-empty button { min-height: 40px; padding: 8px 15px; border: 1px solid #cec6df; border-radius: 999px; background: #fff; color: var(--hema); font-size: 14px; font-weight: 500; cursor: pointer; }
-  .layer-empty button:hover { background: #f0edf6; }
-  .layer-empty button:first-child { border-color: var(--hema); background: var(--hema); color: #fff; }
-  .layer-empty button:first-child:hover { background: #3f3780; }
-
-  .layer-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 24px 28px 30px; }
-  .layer-pager:empty { padding: 0 0 22px; }
-  .layer-pager button { --layer-color: var(--hema); display: grid; gap: 3px; min-width: 0; padding: 13px 16px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; cursor: pointer; transition: border-color 160ms ease, box-shadow 200ms ease, transform 200ms ease; }
-  .layer-pager button[data-dir='next'] { grid-column: 2; text-align: right; }
-  .layer-pager button:hover { border-color: color-mix(in srgb, var(--layer-color) 55%, var(--line)); box-shadow: 0 14px 26px -20px color-mix(in srgb, var(--layer-color) 90%, transparent); transform: translateY(-1px); }
-  .layer-pager small { color: var(--muted); font-size: 12.5px; }
-  .layer-pager strong { font: 500 18px/1.25 var(--serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
-
-  /* Overview of the open layer. On wide screens it holds the column the organization panel opens into, so the list never reflows. */
-  .layer-overview { display: none; min-width: 0; overflow: auto; padding: 24px 22px 26px; border-left: 1px solid var(--line); background: linear-gradient(180deg, #faf9fc, #f5f3f9); color: var(--soft); scrollbar-width: thin; scrollbar-color: #d5cfe3 transparent; }
-  .layer-overview[hidden] { display: none !important; }
-  .layer-overview h3 { margin: 0 0 14px; color: var(--ink); font: 500 21px/1.2 var(--serif); letter-spacing: -.015em; }
-  .layer-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-  .layer-tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; min-width: 0; padding: 11px 11px 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  .layer-tile dd { margin: 0; color: var(--ink); font: 600 24px/1.1 var(--sans); letter-spacing: -.01em; }
-  .layer-tile dt { margin-top: 4px; color: var(--muted); font-size: 12px; line-height: 1.3; }
-  .layer-section { margin-top: 24px; }
-  .layer-section h4 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; color: var(--ink); font-size: 13.5px; font-weight: 600; }
-  .layer-section h4 small { color: var(--muted); font-size: 12px; font-weight: 400; }
-  .layer-section > p { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
-  .layer-split { display: flex; gap: 2px; height: 8px; }
-  .layer-split i { min-width: 3px; background: var(--c); }
-  .layer-split i:first-child { border-radius: 4px 0 0 4px; }
-  .layer-split i:last-child { border-radius: 0 4px 4px 0; }
-  .layer-split i:only-child { border-radius: 4px; }
-  .layer-split-list { display: grid; gap: 5px; margin: 11px 0 0; padding: 0; list-style: none; }
-  .layer-split-list li { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto 36px; gap: 8px; align-items: center; font-size: 13.5px; }
-  .layer-split-list i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-  .layer-split-list b { color: var(--ink); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
-  .layer-split-list em { color: var(--muted); font-size: 12.5px; font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-  .layer-split-list li[data-empty='true'] { opacity: .5; }
-  .layer-years { position: relative; padding-left: 20px; }
-  .layer-years-top { position: absolute; top: 0; right: 0; left: 0; display: flex; align-items: center; gap: 6px; height: 0; color: var(--muted); font-size: 11px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .layer-years-top::after { content: ''; flex: 1; height: 1px; background: #e7e3f0; }
-  .layer-years-top span { width: 14px; text-align: right; }
-  .layer-years ol { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); height: 64px; margin: 0; padding: 0; border-bottom: 1px solid #d9d3e6; list-style: none; }
-  .layer-years li { position: relative; min-width: 0; }
-  .layer-year-bar { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: default; }
-  .layer-year-bar i { position: absolute; bottom: 0; left: 50%; width: min(12px, calc(100% - 4px)); height: max(3px, var(--h)); border-radius: 4px 4px 0 0; background: var(--layer-color); transform: translateX(-50%); transition: filter 120ms ease; }
-  .layer-year-bar:hover i, .layer-year-bar:focus-visible i { filter: brightness(1.14) saturate(1.1); }
-  .layer-year-bar:focus-visible { outline-offset: 1px; }
-  .layer-years-axis { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); margin-top: 5px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .layer-years-axis span { justify-self: center; white-space: nowrap; }
-  .layer-meters { display: grid; gap: 1px; margin: 0 -8px; padding: 0; list-style: none; }
-  .layer-meters button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; align-items: center; width: 100%; padding: 6px 8px 8px; border: 0; border-radius: 9px; background: none; color: var(--soft); font-size: 13.5px; text-align: left; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
-  .layer-meters button:hover { background: #ece8f5; color: var(--ink); }
-  .layer-meters button[aria-pressed='true'] { background: #e9e4f5; color: var(--ink); font-weight: 600; }
-  .layer-meters button > span:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .layer-meters button svg { flex: none; width: 17px; height: 17px; color: var(--layer-color); }
-  .layer-meters b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .layer-meter { display: block; grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 4px; background: #e6e1f0; }
-  .layer-meter i { display: block; width: var(--w); height: 100%; border-radius: 4px; background: var(--bar, var(--layer-color)); }
-  .layer-top { display: grid; margin: 0 -8px; padding: 0; list-style: none; counter-reset: rank; }
-  .layer-top button { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; width: 100%; padding: 6px 8px; border: 0; border-radius: 9px; background: none; color: var(--ink); font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
-  .layer-top button::before { content: counter(rank); counter-increment: rank; color: var(--faint); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .layer-top button:hover { background: #ece8f5; color: var(--hema); }
-  .layer-top b { color: var(--muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .layer-tip { position: absolute; top: 0; left: 0; z-index: 5; width: max-content; max-width: 236px; padding: 8px 11px 9px; border-radius: 10px; background: var(--ink); box-shadow: 0 12px 28px -12px #231e3c8c; color: #d9d5e8; font-size: 12.5px; line-height: 1.4; pointer-events: none; }
-  .layer-tip[hidden] { display: none; }
-  .layer-tip p { margin: 0 0 2px; color: #fff; font-size: 13px; }
-  .layer-tip p b { font-weight: 600; }
-
+  .layer-latest { flex: none; }
+  .layer-latest[hidden] { display: none; }
+  .layer-group + .layer-group { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .layer-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .layer-group-heading h4 { margin: 0; font-size: 16px; font-weight: 600; }
+  .layer-group-heading h4 span { margin-left: 7px; color: var(--muted); font-size: 14px; font-weight: 400; }
+  .layer-group-heading > button { min-height: 44px; padding: 5px 0 5px 10px; border: 0; background: none; color: var(--hema); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .layer-group-note { margin: -4px 0 14px; color: var(--muted); font-size: 16px; }
+  .layer-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(245px, 100%), 1fr)); gap: 14px; list-style: none; padding: 0; margin: 0; }
+  .layer-org { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fff; transition: border-color 150ms ease, box-shadow 150ms ease; }
+  .layer-org:hover, .layer-org:focus-within { border-color: #b4a8d1; box-shadow: 0 5px 20px #4c439609; }
+  .layer-org.selected { border-color: var(--hema); background: #f8f6fc; }
+  .layer-org-open { display: flex; flex: 1; flex-direction: column; gap: 6px; width: 100%; padding: 18px; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+  .layer-org-kind { color: var(--muted); font-size: 13px; }
+  .layer-org-name { display: block; font: 500 24px/1.2 var(--serif); letter-spacing: -.015em; overflow-wrap: anywhere; }
+  .layer-org-location { color: var(--muted); font-size: 14px; }
+  .layer-org-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font-size: 16px; line-height: 1.5; }
+  .layer-org-home { margin-top: 4px; color: var(--hema); font-size: 14px; }
+  .layer-org-detail { margin-top: auto; padding-top: 10px; color: var(--hema); font-size: 14px; font-weight: 500; }
+  .layer-org-resources { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 18px 16px; }
+  .layer-org-resources button { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 8px 10px; border: 1px solid #ded8e9; border-radius: 7px; background: #f7f4fb; color: #655587; font-size: 14px; cursor: pointer; }
+  .layer-org-resources button:hover { background: #eeebf5; }
+  .layer-org-resources span { min-width: 20px; padding: 0 5px; border-radius: 4px; background: #fff; font-size: 13px; text-align: center; }
+  .layer-empty { padding: 28px; border: 1px dashed #c9c2dc; border-radius: 12px; background: #f8f6fb; }
+  .layer-empty h4 { margin: 0; font-size: 18px; }
+  .layer-empty p { color: var(--muted); font-size: 16px; }
+  .layer-empty button { min-height: 44px; margin: 6px 10px 0 0; padding: 9px 12px; border: 1px solid #cec6df; border-radius: 8px; background: #fff; color: var(--hema); font-size: 14px; cursor: pointer; }
   body[data-mode='layers'] canvas, body[data-mode='layers'] .node-glow, body[data-mode='layers'] .zoom-controls, body[data-mode='layers'] .foot, body[data-mode='layers'] .veil, body[data-mode='layers'] #rail, body[data-mode='layers'] #spin, body[data-mode='layers'] #labels, body[data-mode='layers'] #map-controls > .legend, body[data-mode='layers'] #map-controls > .time { display: none !important; }
-
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes layer-rise { from { opacity: 0; transform: translateY(10px); } }
-    @keyframes layer-fade { from { opacity: 0; } }
-    .layer-main.is-entering .layer-org { animation: layer-rise 440ms cubic-bezier(.2,.7,.2,1) backwards; animation-delay: var(--d, 0ms); }
-    .layer-main.is-entering .layer-hero-text > *, .layer-main.is-entering .layer-heading-icon { animation: layer-rise 380ms cubic-bezier(.2,.7,.2,1) backwards; }
-    .layer-main.is-entering .layer-group-heading, .layer-main.is-entering .layer-pager, .layer-main.is-entering .layer-empty { animation: layer-fade 380ms ease backwards; }
-    .layer-overview.is-entering > * { animation: layer-fade 320ms ease backwards; }
-    body[data-mode='layers'] .panel > * { animation: layer-fade 240ms ease backwards; }
-  }
-  @media (pointer: coarse) {
-    .layer-kind, .layer-org-resources button, .layer-token, .layer-reset, .layer-back, .layer-sort select { min-height: 44px; }
-    .layer-sort select { height: 44px; }
-    .layer-view button { width: 44px; height: 38px; }
-    .layer-step button { width: 44px; height: 44px; }
-    .layer-search-clear { width: 40px; height: 40px; margin-top: -20px; }
-    .layer-searchbox kbd { display: none; }
-  }
-
-  /* Wide: three columns. The organization panel takes the overview's place, flush with the frame. */
-  @media (min-width: 1420px) and (min-height: 501px) {
-    .layer-browser { grid-template-columns: 236px minmax(0, 1fr) 352px; }
-    .layer-overview { display: block; }
-    body[data-mode='layers'] .panel { top: 81px; right: 29px; bottom: 25px; width: 352px; max-height: none; padding: 24px 22px 22px; border: 0; border-left: 1px solid var(--line); border-radius: 0 17px 17px 0; background: #fbfafd; box-shadow: none; font-size: 16px; }
-    body[data-mode='layers'] .panel .close { top: 12px; right: 12px; width: 40px; height: 40px; }
-  }
-  /* Desktop, narrower: the panel opens beside the browser. */
-  @media (min-width: 1151px) and (max-width: 1419px) and (min-height: 501px) {
+  @media (min-width: 1151px) and (min-height: 501px) {
     body.layer-detail-open .layer-browser { right: 404px; }
-    body[data-mode='layers'] .panel { top: 80px; max-height: calc(var(--app-height, 100dvh) - 104px); border-radius: 14px; font-size: 16px; }
-    body[data-mode='layers'] .panel .close { top: 8px; right: 8px; width: 44px; height: 44px; }
+    body[data-mode='layers'] .panel { top: 80px; max-height: calc(var(--app-height, 100dvh) - 104px); border-radius: 12px; font-size: 16px; }
+    body[data-mode='layers'] .panel .close { width: 44px; height: 44px; top: 8px; right: 8px; }
   }
   @media (max-width: 1150px), (max-height: 500px) {
-    .layer-browser { inset: calc(var(--map-header-bottom, 108px) + 12px) 12px 12px; border-radius: 16px; }
+    .layer-browser { inset: calc(var(--map-header-bottom, 108px) + 12px) 12px 12px; }
+    .layer-browser-bar { padding: 12px 16px; }
+    .layer-browser-bar h2 { font-size: 25px; }
+  }
+  @media (max-width: 960px) {
+    .layer-layout { grid-template-columns: minmax(0, 1fr); }
+    .layer-navigation { display: none; }
+    .layer-main { padding: 16px; }
+    .layer-mobile-picker { position: sticky; top: -16px; z-index: 1; display: grid; gap: 5px; padding: 0 0 14px; background: #fcfbfd; }
+    .layer-heading { gap: 10px; margin-bottom: 16px; }
+    .layer-heading h3 { font-size: 26px; }
+    .layer-heading-icon { flex-basis: 40px; width: 40px; height: 40px; border-radius: 10px; }
+    .layer-heading-icon svg { width: 26px; height: 26px; }
+    .layer-tools { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    .layer-filter-search { grid-column: 1 / -1; }
+    .layer-tool-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .layer-summary { margin: 14px 0 16px; }
+    .layer-summary p { font-size: 14px; }
+    .layer-empty { padding: 18px; }
+  }
+
+
+  @media (max-width: 1150px), (max-height: 500px) {
     body[data-mode='layers'] .map-search { top: 12px; left: auto; right: 68px; width: 44px; }
     body[data-mode='layers'] .map-search input, body[data-mode='layers'] .catalog-toggle-label { display: none; }
     body[data-mode='layers'] .catalog-toggle { width: 44px; padding: 0; justify-content: center; }
   }
-  /* Small screens: the stack becomes a row of chips above the list. */
-  @media (max-width: 960px) {
-    .layer-browser { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .layer-side { display: flex; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); background: #f6f4fa; }
-    .layer-side-head { flex: none; padding: 8px 0 8px 10px; }
-    .layer-side-head > div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .layer-back { min-height: 40px; }
-    .layer-navigation { flex: 1; flex-direction: row; gap: 6px; min-width: 0; padding: 9px 26px 9px 14px; overflow: auto hidden; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 26px), transparent); }
-    .layer-navigation::-webkit-scrollbar { display: none; }
-    .layer-navigation button { display: inline-flex; width: auto; min-height: 40px; border-radius: 999px; white-space: nowrap; }
-    .layer-navigation button[aria-pressed='true'] { transform: none; }
-    .layer-nav-icon { flex: none; width: 38px; }
-    .layer-nav-icon svg { width: 20px; height: 20px; }
-    .layer-nav-text { padding: 0 2px 0 9px; }
-    .layer-nav-meter { display: none; }
-    .layer-nav-count { padding: 0 13px 0 6px; }
-    .layer-hero { gap: 12px; padding: 16px 16px 8px; }
-    .layer-heading-icon { flex-basis: 44px; width: 44px; height: 44px; border-radius: 12px; }
-    .layer-heading-icon svg { width: 26px; height: 26px; }
-    .layer-hero h3 { font-size: 27px; }
-    .layer-note { font-size: 15px; }
-    .layer-filterbar { padding: 10px 16px; }
-    .layer-summary { padding: 10px 16px 4px; }
-    .layer-groups { padding: 8px 16px; }
-    .layer-pager { padding: 20px 16px 24px; }
-    .layer-empty { padding: 30px 18px; }
-  }
   @media (max-width: 600px) {
-    .layer-step, .layer-heading-icon { display: none; }
-    .layer-hero h3 { font-size: 25px; }
-    .layer-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 5px; }
-    .layer-searchbox { flex-basis: 100%; }
-    .layer-tagbox { flex: 1 1 100%; order: 3; }
-    .layer-kinds { order: 2; }
-    .layer-pager { grid-template-columns: minmax(0, 1fr); }
-    .layer-pager button[data-dir='next'] { grid-column: auto; text-align: left; }
+    .layer-heading-icon { display: none; }
+    .layer-heading h3 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .layer-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0; }
   }
 
   /* Stack view: every layer is a glass slide, stacked from tissue at the bottom to treatment at the top, with each organization as a dot on its slide.
@@ -911,47 +687,21 @@
   <div id='mobile-control-content' class='controls-content'></div>
 </dialog>
 <section id="layer-browser" class="layer-browser" aria-labelledby="layer-browser-title" hidden>
-  <div class="layer-side">
-    <header class="layer-side-head">
-      <div><h2 id="layer-browser-title" tabindex="-1">Layers</h2><p>From tissue to treatment</p></div>
-      <button id="layer-back" class="layer-back" type="button" aria-label="Back to the map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H5m4-4-4 4 4 4"/></svg>Map</button>
-    </header>
+  <header class="layer-browser-bar"><h2 id="layer-browser-title" tabindex="-1">Browse layers</h2><button id="layer-back" class="layer-back" type="button">Map view</button></header>
+  <div class="layer-layout">
     <nav id="layer-navigation" class="layer-navigation" aria-label="Select a layer"></nav>
-  </div>
-  <div id="layer-main" class="layer-main">
-    <header id="layer-hero" class="layer-hero">
-      <span id="layer-heading-icon" class="layer-heading-icon" aria-hidden="true"></span>
-      <div class="layer-hero-text"><p id="layer-eyebrow" class="layer-eyebrow"></p><h3 id="layer-heading"></h3><p id="layer-note" class="layer-note"></p></div>
-      <div class="layer-step" role="group" aria-label="Step through the layers">
-        <button id="layer-prev" type="button" data-layer-go=""><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
-        <button id="layer-next" type="button" data-layer-go=""><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+    <div id="layer-main" class="layer-main">
+      <div class="layer-mobile-picker"><label for="layer-picker">Layer</label><select id="layer-picker"></select></div>
+      <header class="layer-heading"><span id="layer-heading-icon" class="layer-heading-icon" aria-hidden="true"></span><div><h3 id="layer-heading"></h3><p id="layer-note" class="layer-note"></p></div></header>
+      <div class="layer-tools">
+        <label class="layer-field layer-filter-search"><span class="layer-tool-label">Search names, products or focus areas</span><input id="layer-search" type="search" aria-label="Filter organizations in layer browser" placeholder="Search this layer" autocomplete="off"></label>
+        <label class="layer-field"><span class="layer-tool-label">Organization type</span><select id="layer-kind" aria-label="Organization type in layer browser"></select></label>
+        <button id="layer-clear" class="layer-clear" type="button" aria-label="Clear layer filters">Reset</button>
       </div>
-    </header>
-    <div id="layer-filterbar" class="layer-filterbar">
-      <div class="layer-searchbox">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></svg>
-        <input id="layer-search" type="search" aria-label="Search organizations by name, product or focus area" aria-keyshortcuts="/" placeholder="Search this layer" autocomplete="off" spellcheck="false">
-        <kbd id="layer-search-key" aria-hidden="true">/</kbd>
-        <button id="layer-search-clear" class="layer-search-clear" type="button" aria-label="Clear search" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>
-      </div>
-      <div id="layer-kinds" class="layer-kinds" role="group" aria-label="Filter by organization type"></div>
-      <div id="layer-tagbox" class="layer-tagbox"><select id="layer-tag" aria-label="Filter by focus area"></select></div>
+      <div class="layer-summary"><p id="layer-results" role="status" aria-live="polite"></p><button id="layer-latest" class="layer-latest" type="button" hidden>Show all years</button></div>
+      <div id="layer-groups"></div>
     </div>
-    <div class="layer-summary">
-      <div class="layer-summary-info"><p id="layer-results" role="status" aria-live="polite" tabindex="-1"></p><span id="layer-tokens" class="layer-tokens"></span></div>
-      <div class="layer-view-tools">
-        <label class="layer-sort"><span class="sr">Sort organizations</span><select id="layer-sort"><option value="name">A to Z</option><option value="newest">Newest first</option><option value="connected">Most connected</option></select></label>
-        <div class="layer-view" role="group" aria-label="Layout">
-          <button type="button" data-layer-view="cards" aria-pressed="true" aria-label="Cards" title="Cards"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="5.2" height="5.2" rx="1.3"/><rect x="11.3" y="3.5" width="5.2" height="5.2" rx="1.3"/><rect x="3.5" y="11.3" width="5.2" height="5.2" rx="1.3"/><rect x="11.3" y="11.3" width="5.2" height="5.2" rx="1.3"/></svg></button>
-          <button type="button" data-layer-view="list" aria-pressed="false" aria-label="List" title="List"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9M3.6 5.5h.3M3.6 10h.3M3.6 14.5h.3"/></svg></button>
-        </div>
-      </div>
-    </div>
-    <div id="layer-groups" class="layer-groups"></div>
-    <nav id="layer-pager" class="layer-pager" aria-label="Continue through the stack"></nav>
   </div>
-  <aside id="layer-overview" class="layer-overview" aria-label="Layer overview"></aside>
-  <div id="layer-tip" class="layer-tip" role="tooltip" hidden></div>
 </section>
 <section id="stack-view" class="stack-view" aria-labelledby="stack-title" hidden>
   <h2 id="stack-title" class="sr" tabindex="-1">The field as a stack of glass slides, from tissue at the bottom to treatment at the top</h2>
@@ -8861,7 +8611,7 @@ function runSearch(commit) { const q = search.value.trim().toLowerCase(); if (!q
   if (n) select(n); }
 search.addEventListener("input", () => runSearch(false));
 search.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(true); });
-document.getElementById("reset").onclick = () => { if (mode === "layers") { activeLayer = "ai"; layerQuery = ""; layerTag = ""; layerMain.scrollTop = 0; } if (mode === "stack") { stackOpenKey = ""; stackArrange = "type"; stackQuery = ""; } search.value = ""; selectedKinds.clear(); syncKindFilters(); zoomK = 1; panX = panY = 0; pitch = VIEW[mode].pitch; if (mode !== "cloud") yaw = VIEW[mode].yaw; stopPlay(); setYear(Y1); select(null); fitView(); };
+document.getElementById("reset").onclick = () => { if (mode === "layers") { activeLayer = "ai"; layerQuery = ""; layerMain.scrollTop = 0; } if (mode === "stack") { stackOpenKey = ""; stackArrange = "type"; stackQuery = ""; } search.value = ""; selectedKinds.clear(); syncKindFilters(); zoomK = 1; panX = panY = 0; pitch = VIEW[mode].pitch; if (mode !== "cloud") yaw = VIEW[mode].yaw; stopPlay(); setYear(Y1); select(null); fitView(); };
 document.getElementById("labels").onclick = e => { showAll = !showAll; e.currentTarget.setAttribute("aria-pressed", String(showAll)); draw(); };
 const spinBtn = document.getElementById("spin"); spinBtn.setAttribute("aria-pressed", String(spinning));
 spinBtn.onclick = () => { spinning = !spinning; spinBtn.setAttribute("aria-pressed", String(spinning)); kick(); };
@@ -8887,7 +8637,7 @@ function setMode(m) { if (m === mode) { if ((m === "layers" || m === "stack") &&
     if (sel && currentLayer && sel.layer !== currentLayer && !currentLayer.extra.some(entry => entry.n === sel)) activeLayer = sel.layer.key;
     morph = null; hover = null; panX = panY = 0;
     document.body.classList.remove('zoomed'); away = false;
-    stopPlay(); layerEntering = true; renderLayerBrowser();
+    stopPlay(); renderLayerBrowser();
     if (controlsDialog.open) controlsDialog.close();
     document.getElementById('layer-browser-title').focus({ preventScroll: true });
     kick(); return;
@@ -8939,160 +8689,93 @@ document.getElementById('zoom-out').onclick = () => zoom(.8);
 document.getElementById('fit-map').onclick = fitView;
 compactLayout.addEventListener('change', queueResize);
 
-// Layer browser: the stack as glass slides, each layer's organizations as cards or rows, and an overview of the layer beside them. It shares the organization panel with the map.
-let activeLayer = 'ai', layerQuery = '', layerTag = '', layerSort = 'name', layerView = 'cards', layerReturnId = null, mapModeBeforeLayers = 'cloud', layerEntering = false, layerOverviewKey = '', layerYearNames = {};
-try { const saved = JSON.parse(localStorage.getItem('oncopathnexus-layers') || '{}'); if (['name', 'newest', 'connected'].includes(saved.sort)) layerSort = saved.sort; if (['cards', 'list'].includes(saved.view)) layerView = saved.view; } catch (error) { /* storage is optional */ }
-const saveLayerPrefs = () => { try { localStorage.setItem('oncopathnexus-layers', JSON.stringify({ sort: layerSort, view: layerView })); } catch (error) { /* storage is optional */ } };
-const layerBrowser = document.getElementById('layer-browser'), layerNav = document.getElementById('layer-navigation'), layerSearch = document.getElementById('layer-search'), layerMain = document.getElementById('layer-main');
-const layerGroups = document.getElementById('layer-groups'), layerKinds = document.getElementById('layer-kinds'), layerTagSelect = document.getElementById('layer-tag'), layerSortSelect = document.getElementById('layer-sort');
-const layerOverview = document.getElementById('layer-overview'), layerPager = document.getElementById('layer-pager'), layerTip = document.getElementById('layer-tip'), layerResults = document.getElementById('layer-results');
-const LAYER_KIND = { company: ['Company', 'Companies'], startup: ['Startup', 'Startups'], lab: ['Academic lab', 'Academic labs'], center: ['Research center', 'Research centers'] };
-const LAYER_ORDER = ['', ...LAYERS.map(layer => layer.key)];   // "All layers", then the stack from the bottom up
-const layerSvg = (path, box = 20) => `<svg viewBox="0 0 ${box} ${box}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-const LAYER_ICON = { stack: layerSvg('<path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/>', 24), arrow: layerSvg('<path d="M4 10h11m-4-4 4 4-4 4"/>'), cross: layerSvg('<path d="m5 5 10 10M15 5 5 15"/>'),
-  products: layerSvg('<path d="M10 2.8 16.2 6v8L10 17.2 3.8 14V6L10 2.8Zm0 6.4L16 6.1M10 9.2 4 6.1m6 3.1v7.8"/>'), papers: layerSvg('<path d="M6 3h5.5L15 6.5V17H6V3Zm5.5 0v3.5H15M8.3 10h4.4M8.3 13h4.4"/>'),
-  none: layerSvg('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5"/>', 24) };
-const LAYER_SORTS = { name: (a, b) => a.n.name.localeCompare(b.n.name, undefined, { sensitivity: 'base' }), newest: (a, b) => b.n.year - a.n.year || LAYER_SORTS.name(a, b), connected: (a, b) => b.n.deg - a.n.deg || LAYER_SORTS.name(a, b) };
+// Layer browser: direct navigation with readable cards and shared organization details.
+let activeLayer = 'ai', layerQuery = '', layerReturnId = null, mapModeBeforeLayers = 'cloud';
+const layerBrowser = document.getElementById('layer-browser');
+const layerNav = document.getElementById('layer-navigation');
+const layerPicker = document.getElementById('layer-picker');
+const layerSearch = document.getElementById('layer-search');
+const layerKind = document.getElementById('layer-kind');
+const layerMain = document.getElementById('layer-main');
 const normalizeLayerText = text => text.toLowerCase().normalize('NFKD').replace(/\p{Diacritic}/gu, '');
-const layerTerms = query => normalizeLayerText(query).trim().split(/\s+/).filter(Boolean);
-nodes.forEach(n => { n.hay = normalizeLayerText([n.name, n.hq, n.desc, KIND[n.kind].name, ...n.tags.map(t => TAG[t]), ...(COMPANY_PRODUCTS[n.id] || []).map(p => p.name)].join(' ')); });   // everything a search can match
-function matchesLayerQuery(n, query) { return layerTerms(query).every(term => n.hay.includes(term)); }
-// Mark the searched words where they appear. Matching ignores case and accents, so positions are mapped back to the original text.
-function highlightLayerText(text, terms) {
-  if (!terms.length || !text) return esc(text);
-  let plain = ''; const origin = [], hit = new Uint8Array(text.length);
-  for (let i = 0; i < text.length; i++) { const piece = normalizeLayerText(text[i]); for (let j = 0; j < piece.length; j++) origin.push(i); plain += piece; }
-  terms.forEach(term => { for (let at = plain.indexOf(term); at >= 0; at = plain.indexOf(term, at + term.length)) for (let k = at; k < at + term.length; k++) hit[origin[k]] = 1; });
-  let html = '';
-  for (let i = 0, j; i < text.length; i = j) { for (j = i; j < text.length && hit[j] === hit[i]; j++); const part = esc(text.slice(i, j)); html += hit[i] ? `<mark>${part}</mark>` : part; }
-  return html;
+function matchesLayerQuery(n, query) {
+  const terms = normalizeLayerText(query).trim().split(/\s+/).filter(Boolean);
+  const text = normalizeLayerText([n.name, n.hq, n.desc, KIND[n.kind].name, ...n.tags.map(t => TAG[t]), ...(COMPANY_PRODUCTS[n.id] || []).map(p => p.name)].join(' '));
+  return terms.every(term => text.includes(term));
 }
-// A search can match a product or a focus area that a card does not print; say which, so the result is never a mystery.
-function layerHiddenMatches(n, terms, printed) {
-  const seen = normalizeLayerText(printed.join(' ')), pool = [...(COMPANY_PRODUCTS[n.id] || []).map(p => ({ label: p.name, type: 'product' })), ...n.tags.map(t => ({ label: TAG[t], type: 'focus area' }))], found = [];
-  terms.filter(term => !seen.includes(term)).forEach(term => { const match = pool.find(item => normalizeLayerText(item.label).includes(term)); if (match && !found.includes(match)) found.push(match); });
-  return found.slice(0, 2);
-}
-// Every organization on a layer: those based there, then those with a foothold from another layer. No key means the whole stack.
-function layerEntries(key) {
-  if (!key) return LAYERS.flatMap(layer => layer.nodes.map(n => ({ n, why: '', group: layer.key })));
-  const layer = LAYERS.find(l => l.key === key); if (!layer) return [];
+function getLayerGroups(key, query, kinds, year) {
+  const accepts = n => (!kinds.size || kinds.has(n.kind)) && n.year <= year && matchesLayerQuery(n, query);
+  const order = entries => entries.sort((a, b) => a.n.name.localeCompare(b.n.name, undefined, { sensitivity: 'base' }));
+  if (!key) return LAYERS.map(layer => ({ key: layer.key, title: layer.name, entries: order(layer.nodes.filter(accepts).map(n => ({ n, why: '' }))) }));
+  const layer = LAYERS.find(l => l.key === key);
+  if (!layer) return [];
   const seen = new Set(layer.nodes.map(n => n.id));
-  return [...layer.nodes.map(n => ({ n, why: '', group: 'home' })), ...layer.extra.filter(({ n }) => !seen.has(n.id) && seen.add(n.id)).map(({ n, why }) => ({ n, why, group: 'also' }))];
+  const extra = layer.extra.filter(({ n }) => { if (seen.has(n.id) || !accepts(n)) return false; seen.add(n.id); return true; });
+  return [
+    { key: 'home', title: 'Based in this layer', entries: order(layer.nodes.filter(accepts).map(n => ({ n, why: '' }))) },
+    { key: 'also', title: 'Also works here', entries: order(extra.map(({ n, why }) => ({ n, why }))) }
+  ];
 }
 function layerIcon(key) {
   const style = LSTYLE[key];
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${style.s}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="${style.f}" fill="currentColor"/></svg>`;
 }
-function layerCard({ n, why }, index, terms) {
-  const products = COMPANY_PRODUCTS[n.id]?.length || 0, papers = LAB_PUBLICATIONS[n.id]?.years.reduce((sum, year) => sum + year.papers.length, 0) || 0;
-  const selected = sel === n, text = why || n.desc, mark = value => highlightLayerText(value, terms), kind = LAYER_KIND[n.kind][0], hidden = terms.length ? layerHiddenMatches(n, terms, [n.name, n.hq, text]) : [];
-  const side = layerSort === 'connected' ? (n.deg ? `${n.deg} ${n.deg === 1 ? 'relationship' : 'relationships'}` : '') : n.year ? `${n.approx ? 'c. ' : ''}${n.year}` : '';
-  return `<li class="layer-org${selected ? ' selected' : ''}" data-org="${n.id}" style="--kind:${KIND[n.kind].color};--d:${Math.min(index, 16) * 24}ms">
-    <button class="layer-org-open" type="button" data-open-org="${n.id}" aria-label="${esc(n.name)}: ${kind}, ${esc(n.hq)}. View details" aria-controls="panel" aria-expanded="${selected}">
-      <span class="layer-org-meta"><span class="layer-org-kind"><i></i>${kind}</span>${side ? `<span class="layer-org-year"${layerSort === 'connected' ? '' : ` title="Founded ${n.approx ? 'around ' : ''}${n.year}"`}>${side}</span>` : ''}</span>
-      <strong class="layer-org-name">${mark(n.name)}</strong>
-      <span class="layer-org-location">${mark(n.hq)}</span>
-      <span class="layer-org-description">${mark(text)}</span>
-      ${why ? `<span class="layer-org-home" style="--c:${n.layer.color}"><i></i>Based in ${esc(n.layer.name)}</span>` : ''}
-      ${hidden.length ? `<span class="layer-org-match">Also matches ${hidden.map(item => `<mark>${esc(item.label)}</mark> (${item.type})`).join(', ')}</span>` : ''}
+function layerCard({ n, why }) {
+  const count = COMPANY_PRODUCTS[n.id]?.length || 0;
+  const papers = LAB_PUBLICATIONS[n.id]?.years.reduce((sum, year) => sum + year.papers.length, 0) || 0;
+  const selected = sel === n;
+  return `<li class="layer-org${selected ? ' selected' : ''}" data-org="${n.id}">
+    <button class="layer-org-open" type="button" data-open-org="${n.id}" aria-label="View details for ${esc(n.name)}" aria-controls="panel" aria-expanded="${selected}">
+      <span class="layer-org-kind">${esc(KIND[n.kind].name)}</span>
+      <strong class="layer-org-name">${esc(n.name)}</strong>
+      <span class="layer-org-location">${esc(n.hq)}</span>
+      <span class="layer-org-description">${esc(why || n.desc)}</span>
+      ${why ? `<span class="layer-org-home">Based in ${esc(n.layer.name)}</span>` : ''}
+      <span class="layer-org-detail">View details</span>
     </button>
-    <div class="layer-org-foot"><div class="layer-org-resources">${products ? `<button type="button" data-open-products="${n.id}" aria-label="Models and products from ${esc(n.name)}: ${products}" title="Models &amp; products">${LAYER_ICON.products}<span>Models &amp; products</span><b>${products}</b></button>` : ''}${papers ? `<button type="button" data-open-papers="${n.id}" aria-label="Publications from ${esc(n.name)}: ${papers}" title="Publications">${LAYER_ICON.papers}<span>Publications</span><b>${papers}</b></button>` : ''}</div><span class="layer-org-arrow" aria-hidden="true">${LAYER_ICON.arrow}</span></div>
+    ${count || papers ? `<div class="layer-org-resources">${count ? `<button type="button" data-open-products="${n.id}" aria-label="Open products for ${esc(n.name)}">Models &amp; products <span>${count}</span></button>` : ''}${papers ? `<button type="button" data-open-papers="${n.id}" aria-label="Open publications for ${esc(n.name)}">Publications <span>${papers}</span></button>` : ''}</div>` : ''}
   </li>`;
 }
 function renderLayerBrowser() {
   if (mode !== 'layers') return;
-  const layer = LAYERS.find(l => l.key === activeLayer), index = LAYER_ORDER.indexOf(activeLayer), terms = layerTerms(layerQuery), filtered = !!(terms.length || selectedKinds.size || layerTag);
-  const base = n => n.year <= T && (!layerTag || n.tags.includes(layerTag)) && terms.every(term => n.hay.includes(term)), accepts = n => base(n) && kindVisible(n.kind);
-  const scope = layerEntries(activeLayer).filter(entry => entry.n.year <= T);   // the layer as it stood that year, before the search and the filters
-  const loose = scope.filter(entry => base(entry.n)), shown = loose.filter(entry => kindVisible(entry.n.kind));
-  layerBrowser.style.setProperty('--layer-color', layer ? layer.color : '#4c4396');
-  document.getElementById('layer-eyebrow').innerHTML = `<i></i>${layer ? `Layer ${index} of ${LAYERS.length}` : 'The whole stack'}`;
-  document.getElementById('layer-heading').textContent = layer ? layer.name : 'All layers';
-  document.getElementById('layer-note').textContent = layer ? layer.note : 'The field from tissue imaging to drug discovery, one layer at a time. Search across every layer, or choose one to explore.';
-  document.getElementById('layer-heading-icon').innerHTML = layer ? layerIcon(layer.key) : LAYER_ICON.stack;
-  [['layer-prev', LAYER_ORDER[index - 1], 'Previous'], ['layer-next', LAYER_ORDER[index + 1], 'Next']].forEach(([id, key, word]) => { const button = document.getElementById(id), target = LAYERS.find(l => l.key === key);
-    const label = key === undefined ? `No ${word.toLowerCase()} layer` : `${word}: ${target ? target.name : 'All layers'}`; button.disabled = key === undefined; button.dataset.layerGo = key || ''; button.title = label; button.setAttribute('aria-label', label); });
+  const layer = LAYERS.find(l => l.key === activeLayer);
+  const groups = getLayerGroups(activeLayer, layerQuery, selectedKinds, T);
+  const count = groups.reduce((sum, group) => sum + group.entries.length, 0);
+  const typeCount = selectedKinds.size;
+  layerPicker.value = activeLayer;
+  layerKind.value = !typeCount ? '' : typeCount === 1 ? [...selectedKinds][0] : 'custom';
   if (layerSearch.value !== layerQuery) layerSearch.value = layerQuery;
-  layerSearch.placeholder = layer ? `Search ${layer.name}` : 'Search all layers';
-  document.getElementById('layer-search-clear').hidden = !layerQuery; document.getElementById('layer-search-key').hidden = !!layerQuery;
-  layerKinds.classList.toggle('filtering', !!selectedKinds.size);
-  layerKinds.querySelectorAll('[data-layer-kind]').forEach(button => { const key = button.dataset.layerKind, count = loose.filter(entry => entry.n.kind === key).length;   // what choosing this type would show
-    button.setAttribute('aria-pressed', String(selectedKinds.has(key))); button.dataset.empty = String(!count); button.querySelector('b').textContent = count; });
-  const tagCount = {}; scope.forEach(({ n }) => n.tags.forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
-  const tagKeys = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a] || TAG[a].localeCompare(TAG[b])); if (layerTag && !tagCount[layerTag]) tagKeys.push(layerTag);
-  layerTagSelect.innerHTML = '<option value="">All focus areas</option>' + tagKeys.map(t => `<option value="${t}">${esc(TAG[t])} (${tagCount[t] || 0})</option>`).join('');
-  layerTagSelect.value = layerTag; document.getElementById('layer-tagbox').classList.toggle('active', !!layerTag);
-  const counts = LAYER_ORDER.map(key => layerEntries(key).filter(entry => accepts(entry.n)).length), most = Math.max(1, ...counts.slice(1));
-  layerNav.querySelectorAll('button[data-layer]').forEach((button, i) => { const meter = button.querySelector('.layer-nav-meter i');
-    button.setAttribute('aria-pressed', String(button.dataset.layer === activeLayer)); button.dataset.empty = String(!counts[i]); button.querySelector('.layer-nav-count').textContent = counts[i]; if (meter) meter.style.width = counts[i] / most * 100 + '%'; });
-  const home = shown.filter(entry => entry.group === 'home').length, extra = shown.length - home;
-  layerResults.innerHTML = `<b>${shown.length}</b>${filtered ? ` of ${scope.length}` : ''} ${shown.length === 1 && !filtered ? 'organization' : 'organizations'}${layer && !filtered && extra ? ` · ${home} based here, ${extra} also work here` : ''}`;
-  document.getElementById('layer-tokens').innerHTML = (T < Y1 ? `<button type="button" class="layer-token" data-clear-year aria-label="Showing organizations through ${T}. Show all years">Through ${T}${LAYER_ICON.cross}</button>` : '')
-    + (filtered || T < Y1 ? '<button type="button" class="layer-reset" data-clear-layer>Reset filters</button>' : '');
-  layerSortSelect.value = layerSort; layerGroups.dataset.view = layerView;
-  layerBrowser.querySelectorAll('[data-layer-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layerView === layerView)));
-  const groups = layer ? [{ key: 'home', title: 'Based in this layer' }, { key: 'also', title: 'Also works here', note: 'Based on another layer, with a foothold in this one.' }] : LAYERS.map(l => ({ key: l.key, title: l.name, layer: l }));
-  groups.forEach(group => { group.entries = shown.filter(entry => entry.group === group.key).sort(LAYER_SORTS[layerSort]); });
-  const elsewhere = layer && !shown.length ? nodes.filter(accepts).length : 0; let place = 0;
-  layerGroups.innerHTML = shown.length ? groups.filter(group => group.entries.length).map(group => `
-    <section class="layer-group" aria-labelledby="layer-group-${group.key}"${group.layer ? ` style="--layer-color:${group.layer.color}"` : ''}>
-      <div class="layer-group-heading"><h4 id="layer-group-${group.key}">${group.layer ? layerIcon(group.key) : ''}${esc(group.title)} <span>${group.entries.length}</span></h4>${group.layer ? `<button type="button" data-browse-layer="${group.key}" aria-label="Open ${esc(group.title)}">Open layer${LAYER_ICON.arrow}</button>` : ''}</div>
-      ${group.note ? `<p class="layer-group-note">${group.note}</p>` : ''}
-      <ul class="layer-cards">${group.entries.map(entry => layerCard(entry, place++, terms)).join('')}</ul>
-    </section>`).join('')
-    : `<div class="layer-empty">${LAYER_ICON.none}<h4>Nothing matches here</h4><p>${elsewhere ? `${elsewhere} ${elsewhere === 1 ? 'organization matches' : 'organizations match'} on other layers.` : 'Try a shorter search, or remove a filter.'}</p><div><button type="button" data-clear-layer>Reset filters</button>${elsewhere ? '<button type="button" data-browse-layer="">Search all layers</button>' : ''}</div></div>`;
-  const before = LAYERS[index - 2], after = LAYERS[index];
-  layerPager.innerHTML = (before ? `<button type="button" data-browse-layer="${before.key}" data-dir="prev" style="--layer-color:${before.color}"><small>Previous layer</small><strong>${esc(before.name)}</strong></button>` : '')
-    + (after ? `<button type="button" data-browse-layer="${after.key}" data-dir="next" style="--layer-color:${after.color}"><small>${layer ? 'Next layer' : 'Start at the bottom of the stack'}</small><strong>${esc(after.name)}</strong></button>` : '');
-  layerMain.style.scrollPaddingTop = document.getElementById('layer-filterbar').offsetHeight + 12 + 'px';   // keyboard focus never lands under the sticky filters
-  layerMain.classList.remove('is-entering');
-  if (layerEntering) { layerEntering = false; void layerMain.offsetWidth; layerMain.classList.add('is-entering'); layerNav.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }
-  renderLayerOverview(layer, scope);
-}
-// The column beside the list: what the open layer is made of. It describes the whole layer, so it follows the year but not the search or the filters.
-function renderLayerOverview(layer, scope) {
-  layerOverview.hidden = !!sel;
-  const key = [activeLayer, T, layerTag].join('|'); if (sel || key === layerOverviewKey) return;
-  layerOverviewKey = key; layerTip.hidden = true;
-  const home = scope.filter(entry => entry.group !== 'also').map(entry => entry.n), products = home.reduce((sum, n) => sum + (COMPANY_PRODUCTS[n.id]?.length || 0), 0);
-  const tiles = layer ? [[home.length, 'based here'], [scope.length - home.length, 'also work here'], [products, 'models &amp; products']]
-    : [[home.length, 'organizations'], [links.filter(l => l.year <= T && l.a.year <= T && l.b.year <= T).length, 'relationships'], [products, 'models &amp; products']];
-  const kinds = Object.entries(KIND).map(([id, kind]) => ({ kind, count: home.filter(n => n.kind === id).length }));
-  const years = Array.from({ length: Y1 - Y0 + 1 }, (_, i) => Y0 + i); layerYearNames = {};
-  home.forEach(n => { if (n.year >= Y0) (layerYearNames[n.year] = layerYearNames[n.year] || []).push(n.name); });
-  const dated = home.filter(n => n.year >= Y0).length, peak = Math.max(1, ...years.map(year => (layerYearNames[year] || []).length));
-  const tagCount = {}; scope.forEach(({ n }) => n.tags.forEach(t => { tagCount[t] = (tagCount[t] || 0) + 1; }));
-  const tags = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a] || TAG[a].localeCompare(TAG[b])).slice(0, 6), top = home.filter(n => n.deg).sort((a, b) => b.deg - a.deg || a.name.localeCompare(b.name)).slice(0, 5);
-  const sizes = LAYERS.map(l => l.nodes.filter(n => n.year <= T).length), largest = Math.max(1, ...sizes);
-  layerOverview.innerHTML = `<h3>At a glance${T < Y1 ? `, through ${T}` : ''}</h3>
-    <dl class="layer-tiles">${tiles.map(([value, label]) => `<div class="layer-tile"><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    ${layer ? '' : `<section class="layer-section"><h4>Organizations by layer</h4><ul class="layer-meters">${LAYERS.map((l, i) => `<li><button type="button" data-browse-layer="${l.key}" style="--layer-color:${l.color};--bar:#7d74b4"><span>${layerIcon(l.key)}${esc(l.name)}</span><b>${sizes[i]}</b><span class="layer-meter"><i style="--w:${sizes[i] / largest * 100}%"></i></span></button></li>`).join('')}</ul></section>`}
-    <section class="layer-section"><h4>${layer ? 'Who is based here' : 'Who is on the map'}</h4>
-      <div class="layer-split" role="img" aria-label="${kinds.map(item => `${item.kind.name}: ${item.count}`).join(', ')}">${kinds.filter(item => item.count).map(item => `<i style="flex:${item.count} 1 0;--c:${item.kind.color}"></i>`).join('')}</div>
-      <ul class="layer-split-list">${kinds.map(item => `<li data-empty="${!item.count}"><i style="--c:${item.kind.color}"></i><span>${esc(item.kind.name)}</span><b>${item.count}</b><em>${home.length ? Math.round(item.count / home.length * 100) + '%' : ''}</em></li>`).join('')}</ul></section>
-    <section class="layer-section"><h4>Founded since ${Y0}</h4>${dated ? `<div class="layer-years" style="--years:${years.length}"><div class="layer-years-top" aria-hidden="true"><span>${peak}</span></div>
-      <ol aria-label="Organizations founded each year">${years.map(year => { const names = layerYearNames[year] || []; return `<li>${names.length ? `<button type="button" class="layer-year-bar" data-year="${year}" tabindex="-1" aria-label="${year}: ${names.length} founded. ${esc(names.join(', '))}"><i style="--h:${names.length / peak * 100}%"></i></button>` : `<span class="sr">${year}: none</span>`}</li>`; }).join('')}</ol>
-      <div class="layer-years-axis" aria-hidden="true">${years.map(year => `<span>${(year - Y0) % 4 ? '' : year}</span>`).join('')}</div></div>
-      <p>${dated} of ${home.length} have a confirmed founding year from ${Y0} on. The rest predate ${Y0} or have no confirmed year.</p>` : `<p>No organization here has a confirmed founding year from ${Y0} on.</p>`}</section>
-    ${tags.length ? `<section class="layer-section"><h4>Common focus areas<small>organizations</small></h4><ul class="layer-meters">${tags.map(t => `<li><button type="button" data-layer-tag="${t}" aria-pressed="${layerTag === t}"><span>${esc(TAG[t])}</span><b>${tagCount[t]}</b><span class="layer-meter"><i style="--w:${tagCount[t] / tagCount[tags[0]] * 100}%"></i></span></button></li>`).join('')}</ul></section>` : ''}
-    ${top.length ? `<section class="layer-section"><h4>Most connected<small>relationships</small></h4><ol class="layer-top">${top.map(n => `<li><button type="button" data-open-org="${n.id}"><span>${esc(n.name)}</span><b>${n.deg}</b></button></li>`).join('')}</ol></section>` : ''}`;
-  layerOverview.querySelector('.layer-year-bar')?.setAttribute('tabindex', '0');
-  layerOverview.classList.remove('is-entering'); void layerOverview.offsetWidth; layerOverview.classList.add('is-entering');
-}
-function showLayerTip(bar) {   // the year under the pointer or the keyboard: how many, and who
-  const names = layerYearNames[bar.dataset.year] || [], head = document.createElement('p'), value = document.createElement('b'), list = document.createElement('span');
-  value.textContent = names.length; head.append(value, ` founded in ${bar.dataset.year}`); list.textContent = names.slice(0, 6).join(', ') + (names.length > 6 ? `, and ${names.length - 6} more` : '');
-  layerTip.replaceChildren(head, list); layerTip.hidden = false;
-  const frame = layerBrowser.getBoundingClientRect(), mark = bar.firstElementChild.getBoundingClientRect(), w = layerTip.offsetWidth, h = layerTip.offsetHeight;
-  layerTip.style.translate = `${Math.round(Math.max(8, Math.min(frame.width - w - 8, mark.left + mark.width / 2 - frame.left - w / 2)))}px ${Math.round(Math.max(8, mark.top - frame.top - h - 8))}px`;
+  layerSearch.placeholder = layer ? 'Search this layer' : 'Search all layers';
+  document.getElementById('layer-heading').textContent = layer?.name || 'All layers';
+  document.getElementById('layer-note').textContent = layer?.note || 'Browse the field from tissue imaging to drug discovery. Choose an area to explore its organizations.';
+  const icon = document.getElementById('layer-heading-icon');
+  icon.hidden = !layer;
+  if (layer) { icon.style.color = layer.color; icon.innerHTML = layerIcon(layer.key); }
+  const homeCount = groups.find(group => group.key === 'home')?.entries.length || 0;
+  const extraCount = groups.find(group => group.key === 'also')?.entries.length || 0;
+  const detail = layer ? ` · ${homeCount} based here${extraCount ? `, ${extraCount} also work here` : ''}` : '';
+  document.getElementById('layer-results').textContent = `${count} ${count === 1 ? 'organization' : 'organizations'}${detail}${T < Y1 ? ` · Through ${T}` : ''}`;
+  document.getElementById('layer-latest').hidden = T === Y1;
+  document.getElementById('layer-clear').disabled = !layerQuery && !typeCount && T === Y1;
+  layerNav.querySelectorAll('button[data-layer]').forEach(button => {
+    const key = button.dataset.layer;
+    const n = getLayerGroups(key, layerQuery, selectedKinds, T).reduce((sum, group) => sum + group.entries.length, 0);
+    button.setAttribute('aria-pressed', String(key === activeLayer));
+    button.querySelector('.layer-nav-count').textContent = n;
+  });
+  document.getElementById('layer-groups').innerHTML = count ? groups.filter(group => group.entries.length).map(group => `
+    <section class="layer-group" aria-labelledby="layer-group-${group.key}">
+      <div class="layer-group-heading"><h4 id="layer-group-${group.key}">${esc(group.title)} <span>${group.entries.length}</span></h4>${!activeLayer ? `<button type="button" data-browse-layer="${group.key}" aria-label="Browse ${esc(group.title)}">Explore layer</button>` : ''}</div>
+      ${group.key === 'also' ? '<p class="layer-group-note">These organizations are based in another layer and also work in this area.</p>' : ''}
+      <ul class="layer-cards">${group.entries.map(layerCard).join('')}</ul>
+    </section>`).join('') : `<div class="layer-empty"><h4>No organizations match these filters</h4><p>Try another search, show all organization types, or browse all layers.</p><button type="button" data-clear-layer>Clear filters</button>${activeLayer ? '<button type="button" data-browse-layer="">Search all layers</button>' : ''}</div>`;
 }
 function chooseLayer(key) {
   if (key && !LAYERS.some(layer => layer.key === key)) return;
   activeLayer = key;
   layerReturnId = null;
   select(null);
-  layerEntering = true; renderLayerBrowser();
+  renderLayerBrowser();
   layerMain.scrollTop = 0;
 }
 function syncLayerSelection(n, previous) {
@@ -9103,17 +8786,16 @@ function syncLayerSelection(n, previous) {
     const layer = LAYERS.find(l => l.key === activeLayer);
     if (layer && n.layer !== layer && !layer.extra.some(f => f.n === n)) activeLayer = n.layer.key;
     if (!matchesLayerQuery(n, layerQuery)) layerQuery = '';
-    if (layerTag && !n.tags.includes(layerTag)) layerTag = '';
   }
   renderLayerBrowser();
-  if (n) layerGroups.querySelector(`[data-org="${n.id}"]`)?.scrollIntoView({ block: 'nearest' });
+  if (n) layerBrowser.querySelector(`[data-org="${n.id}"]`)?.scrollIntoView({ block: 'nearest' });
   if (!n && previous && layerReturnId) {
-    const button = layerGroups.querySelector(`[data-open-org="${layerReturnId}"]`);
+    const button = layerBrowser.querySelector(`[data-open-org="${layerReturnId}"]`);
     if (button) { button.focus({ preventScroll: true }); button.closest('.layer-org').scrollIntoView({ block: 'nearest' }); }
   }
 }
 function clearLayerFilters() {
-  layerQuery = ''; layerTag = '';
+  layerQuery = '';
   selectedKinds.clear();
   stopPlay();
   syncKindFilters();
@@ -9121,74 +8803,42 @@ function clearLayerFilters() {
   select(null);
   renderLayerBrowser();
 }
-layerNav.innerHTML = `<button type="button" data-layer="" aria-pressed="false"><span class="layer-nav-icon">${LAYER_ICON.stack}</span><span class="layer-nav-text">All layers</span><span class="layer-nav-count"></span></button>`
-  + LAYERS.map(layer => `<button type="button" data-layer="${layer.key}" style="--layer-color:${layer.color}" aria-pressed="false"><span class="layer-nav-icon">${layerIcon(layer.key)}</span><span class="layer-nav-text">${esc(layer.name)}<span class="layer-nav-meter"><i></i></span></span><span class="layer-nav-count"></span></button>`).join('');
-layerKinds.innerHTML = Object.entries(KIND).map(([key, kind]) => `<button type="button" class="layer-kind" data-layer-kind="${key}" style="--c:${kind.color}" aria-pressed="false"><i></i>${LAYER_KIND[key][1]} <b></b></button>`).join('');
+layerNav.innerHTML = `<button type="button" data-layer="" aria-pressed="false"><span class="layer-nav-all" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg></span><span>All layers</span><span class="layer-nav-count"></span></button>` + LAYERS.map(layer => `<button type="button" data-layer="${layer.key}" style="--layer-color:${layer.color}" aria-pressed="false"><span class="layer-nav-icon">${layerIcon(layer.key)}</span><span>${esc(layer.name)}</span><span class="layer-nav-count"></span></button>`).join('');
+layerPicker.innerHTML = '<option value="">All layers</option>' + LAYERS.map(layer => `<option value="${layer.key}">${esc(layer.name)}</option>`).join('');
+layerKind.innerHTML = '<option value="">All types</option>' + Object.entries(KIND).map(([key, kind]) => `<option value="${key}">${esc({ company: 'Companies', startup: 'Startups', lab: 'Academic labs', center: 'Research centers' }[key])}</option>`).join('') + '<option value="custom" disabled>Selected map types</option>';
 layerNav.addEventListener('click', event => { const button = event.target.closest('button[data-layer]'); if (button) chooseLayer(button.dataset.layer); });
 layerNav.addEventListener('keydown', event => {
-  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-  const buttons = [...layerNav.querySelectorAll('button[data-layer]')], index = buttons.indexOf(event.target.closest('button[data-layer]'));
+  if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+  const buttons = [...layerNav.querySelectorAll('button[data-layer]')];
+  const index = buttons.indexOf(event.target.closest('button[data-layer]'));
   if (index < 0) return;
   event.preventDefault();
-  const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1)));
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : Math.max(0, Math.min(buttons.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)));
   chooseLayer(buttons[next].dataset.layer);
   buttons[next].focus();
 });
+layerPicker.addEventListener('change', () => chooseLayer(layerPicker.value));
 layerSearch.addEventListener('input', () => { layerQuery = layerSearch.value; renderLayerBrowser(); });
-layerSearch.addEventListener('keydown', event => {
-  if (event.key === 'Escape') { event.stopPropagation(); if (layerQuery) { event.preventDefault(); layerQuery = ''; renderLayerBrowser(); } }
-  else if (event.key === 'ArrowDown') { const first = layerGroups.querySelector('.layer-org-open'); if (first) { event.preventDefault(); first.focus(); } }
+layerSearch.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); if (layerQuery) { event.preventDefault(); layerQuery = ''; renderLayerBrowser(); } } });
+layerKind.addEventListener('change', () => {
+  selectedKinds.clear();
+  if (layerKind.value && layerKind.value !== 'custom') selectedKinds.add(layerKind.value);
+  syncKindFilters();
+  if (sel && !kindVisible(sel.kind)) select(null);
 });
-document.getElementById('layer-search-clear').onclick = () => { layerQuery = ''; renderLayerBrowser(); layerSearch.focus(); };
-layerKinds.addEventListener('click', event => { const button = event.target.closest('[data-layer-kind]'); if (!button) return; const key = button.dataset.layerKind;
-  selectedKinds.has(key) ? selectedKinds.delete(key) : selectedKinds.add(key); syncKindFilters(); if (sel && !kindVisible(sel.kind)) select(null); });
-layerTagSelect.addEventListener('change', () => { layerTag = layerTagSelect.value; renderLayerBrowser(); });
-layerSortSelect.addEventListener('change', () => { layerSort = layerSortSelect.value; saveLayerPrefs(); layerEntering = true; renderLayerBrowser(); });
+document.getElementById('layer-clear').onclick = clearLayerFilters;
+document.getElementById('layer-latest').onclick = () => { stopPlay(); setYear(Y1); };
 document.getElementById('layer-back').onclick = () => setMode(mapModeBeforeLayers);
-layerMain.addEventListener('scroll', () => layerMain.classList.toggle('is-scrolled', layerMain.scrollTop > document.getElementById('layer-hero').offsetHeight - 2), { passive: true });
 layerBrowser.addEventListener('click', event => {
   const button = event.target.closest('button');
-  if (!button || layerNav.contains(button)) return;
-  const data = button.dataset, keepFocus = () => { if (!layerBrowser.contains(document.activeElement)) layerResults.focus({ preventScroll: true }); };   // the button that was pressed may be gone
-  if ('browseLayer' in data) { chooseLayer(data.browseLayer); return keepFocus(); }
-  if ('layerGo' in data) return chooseLayer(data.layerGo);
-  if ('clearLayer' in data) { clearLayerFilters(); return keepFocus(); }
-  if ('clearYear' in data) { stopPlay(); setYear(Y1); return keepFocus(); }
-  if ('layerView' in data) { layerView = data.layerView; saveLayerPrefs(); layerEntering = true; return renderLayerBrowser(); }
-  if ('layerTag' in data) { layerTag = layerTag === data.layerTag ? '' : data.layerTag; layerMain.scrollTop = 0; return renderLayerBrowser(); }
-  if (data.openOrg) {
-    select(byId[data.openOrg], false);
+  if (!button) return;
+  if (button.hasAttribute('data-browse-layer')) return chooseLayer(button.dataset.browseLayer);
+  if (button.hasAttribute('data-clear-layer')) return clearLayerFilters();
+  if (button.dataset.openOrg) {
+    select(byId[button.dataset.openOrg], false);
     panel.querySelector('.close').focus({ preventScroll: true });
-  } else if (data.openProducts) openProducts(byId[data.openProducts]);
-  else if (data.openPapers) { const n = byId[data.openPapers]; openPublications(n, LAB_PUBLICATIONS[n.id]); }
-});
-layerGroups.addEventListener('keydown', event => {   // arrow keys walk the cards, by row and column
-  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
-  const current = event.target.closest('.layer-org-open'); if (!current) return;
-  const cards = [...layerGroups.querySelectorAll('.layer-org-open')], index = cards.indexOf(current), box = current.getBoundingClientRect(), down = event.key === 'ArrowDown';
-  let next = event.key === 'Home' ? cards[0] : event.key === 'End' ? cards[cards.length - 1] : event.key === 'ArrowLeft' ? cards[index - 1] : event.key === 'ArrowRight' ? cards[index + 1] : null;
-  if (event.key === 'ArrowUp' || down) {
-    const others = cards.map(card => ({ card, at: card.getBoundingClientRect() })).filter(({ at }) => down ? at.top > box.top + 4 : at.top < box.top - 4);
-    if (others.length) { const row = down ? Math.min(...others.map(o => o.at.top)) : Math.max(...others.map(o => o.at.top)), x = box.left + box.width / 2;
-      next = others.filter(o => Math.abs(o.at.top - row) < 4).sort((a, b) => Math.abs(a.at.left + a.at.width / 2 - x) - Math.abs(b.at.left + b.at.width / 2 - x))[0].card; }
-    else if (!down) { event.preventDefault(); return layerSearch.focus(); }
-  }
-  event.preventDefault(); if (next) next.focus();
-});
-addEventListener('keydown', event => {   // "/" jumps to the layer search
-  if (event.key !== '/' || mode !== 'layers' || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
-  const target = event.target; if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-  event.preventDefault(); layerSearch.focus(); layerSearch.select();
-});
-layerOverview.addEventListener('mouseover', event => { const bar = event.target.closest('.layer-year-bar'); if (bar) showLayerTip(bar); });
-layerOverview.addEventListener('mouseout', event => { if (event.target.closest('.layer-year-bar')) layerTip.hidden = true; });
-layerOverview.addEventListener('focusin', event => { const bar = event.target.closest('.layer-year-bar'); if (bar) showLayerTip(bar); });
-layerOverview.addEventListener('focusout', event => { if (event.target.closest('.layer-year-bar')) layerTip.hidden = true; });
-layerOverview.addEventListener('scroll', () => { layerTip.hidden = true; }, { passive: true });
-layerOverview.addEventListener('keydown', event => {   // one tab stop for the chart; arrow keys move between its years
-  const bar = event.target.closest('.layer-year-bar'); if (!bar || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-  const bars = [...layerOverview.querySelectorAll('.layer-year-bar')], next = bars[bars.indexOf(bar) + (event.key === 'ArrowRight' ? 1 : -1)];
-  event.preventDefault(); if (next) { bars.forEach(other => { other.tabIndex = other === next ? 0 : -1; }); next.focus(); }
+  } else if (button.dataset.openProducts) openProducts(byId[button.dataset.openProducts]);
+  else if (button.dataset.openPapers) { const n = byId[button.dataset.openPapers]; openPublications(n, LAB_PUBLICATIONS[n.id]); }
 });
 
 /* ---------- Stack view: every layer is a glass slide, every organization a dot on its slide ---------- */
