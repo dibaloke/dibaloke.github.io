@@ -471,172 +471,6 @@
     .layer-note { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 0; }
   }
 
-  /* Stack view: every layer is a glass slide, stacked from tissue at the bottom to treatment at the top, with each organization as a dot on its slide.
-     Opening a slide lays it flat with every name readable while the rest of the stack waits above and below it. */
-  @property --sy { syntax: '<number>'; inherits: true; initial-value: 1; }
-  @property --skew { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-  @property --rot { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-  .stack-view[hidden] { display: none; }
-  .stack-view { --soft: #4a4468; --edge: #ddd7ea; --stack-ms: 640ms; --stack-ease: cubic-bezier(.22,.8,.2,1);
-    position: fixed; inset: 84px 28px 68px; z-index: 3; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; min-width: 0; font: 14px/1.45 var(--sans); }
-  .stack-view button { font-family: var(--sans); }
-  .stack-view .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .stack-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; min-width: 0; }
-  .stack-kinds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-  .stack-kind { --c: var(--hema); display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 34px; padding: 5px 12px 5px 10px; border: 1px solid var(--edge); border-radius: 999px; background: #fcfbfdeb; color: var(--soft); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
-  .stack-kind:focus-visible, .stack-arrange button:focus-visible { border-radius: 999px; }
-  .stack-kind i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-  .stack-kind b { color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-  .stack-kind:hover { border-color: color-mix(in srgb, var(--c) 50%, var(--edge)); color: var(--ink); }
-  .stack-kind[aria-pressed='true'] { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1px var(--c); color: var(--ink); }
-  .stack-kinds.filtering .stack-kind[aria-pressed='false'] i { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); }
-  .stack-ringkey { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-  .stack-ringkey i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px #6d6884; }
-  .stack-arrange { display: inline-flex; align-items: center; gap: 2px; flex: none; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: #eeebf5; }
-  .stack-arrange > span { padding: 0 6px 0 10px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-  .stack-arrange button { min-height: 28px; padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
-  .stack-arrange button:hover { color: var(--ink); }
-  .stack-arrange button[aria-pressed='true'] { background: #fff; color: var(--hema); box-shadow: 0 1px 3px #231e3c1f; }
-
-  .stack-stage { position: relative; min-width: 0; min-height: 0; }
-  .stack-stage:focus { outline: none; }
-  .stack-stage.is-instant .stack-slide, .stack-stage.is-instant .stack-slide * { transition: none !important; }
-  .stack-slide { --layer-color: var(--hema); --label-w: 200px; position: absolute; margin: 0; border: 1px solid color-mix(in srgb, var(--layer-color) 46%, #fff); border-radius: 14px; cursor: pointer;
-    background: linear-gradient(100deg, color-mix(in srgb, var(--layer-color) 6%, #fff), #fffffff5 42%, color-mix(in srgb, var(--layer-color) 5%, #fdfcfe));
-    box-shadow: 0 9px 0 -2px color-mix(in srgb, var(--layer-color) 18%, #e7e3f0), 0 30px 32px -16px #231e3c3d;
-    transform: rotate(var(--rot)) skewX(var(--skew)) scaleY(var(--sy));
-    transition: top var(--stack-ms) var(--stack-ease), left var(--stack-ms) var(--stack-ease), width var(--stack-ms) var(--stack-ease), height var(--stack-ms) var(--stack-ease), --sy var(--stack-ms) var(--stack-ease), --skew var(--stack-ms) var(--stack-ease), --rot var(--stack-ms) var(--stack-ease), translate 240ms ease, opacity 360ms ease, box-shadow 300ms ease, border-color 200ms ease; }
-  .stack-slide::before { content: ''; position: absolute; inset: 0; border-radius: 13px; background: linear-gradient(112deg, transparent 46%, #ffffffb3 52%, transparent 58%); opacity: .7; pointer-events: none; transition: opacity 300ms ease; }   /* a streak of light across the glass */
-  .stack-slide.is-hidden { opacity: 0; pointer-events: none; }
-  .stack-slide.is-open { border-color: color-mix(in srgb, var(--layer-color) 55%, #fff); box-shadow: 0 3px 0 -1px color-mix(in srgb, var(--layer-color) 18%, #e7e3f0), 0 34px 60px -34px #231e3c66; cursor: default; }
-  .stack-slide.is-open::before { opacity: 0; }
-  @media (hover: hover) { .stack-slide:not(.is-open):hover { translate: 0 -5px; border-color: color-mix(in srgb, var(--layer-color) 80%, #fff); } }
-  .stack-slide.is-hot:not(.is-open) { border-color: color-mix(in srgb, var(--layer-color) 80%, #fff); }
-
-  /* The frosted label end of the slide. */
-  .stack-label { position: absolute; inset: 0 auto 0 0; width: var(--label-w); border-right: 1px solid color-mix(in srgb, var(--layer-color) 30%, #fff); border-radius: 13px 0 0 13px; background: color-mix(in srgb, var(--layer-color) 15%, #fff); transition: width var(--stack-ms) var(--stack-ease); }
-  .stack-open { position: absolute; left: 14px; bottom: 9px; display: flex; align-items: flex-end; gap: 9px; width: calc(var(--label-w) - 26px); padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink); text-align: left; cursor: pointer;
-    transform-origin: 0 100%; transform: scaleY(calc(1 / var(--sy))) skewX(calc(-1 * var(--skew))) rotate(calc(-1 * var(--rot))); }
-  .stack-ico { display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--layer-color); }
-  .stack-ico svg { width: 22px; height: 22px; }
-  .stack-name { display: flex; flex-direction: column; min-width: 0; }
-  .stack-name small { display: none; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
-  .stack-name strong { font-size: 13px; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
-  .stack-name em { order: -1; color: var(--muted); font-size: 11.5px; font-style: normal; font-variant-numeric: tabular-nums; }
-  .stack-slide.is-sliver .stack-open { bottom: 5px; align-items: center; }
-  .stack-slide.is-sliver .stack-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stack-slide.is-sliver .stack-name em { display: none; }
-  .stack-slide.is-sliver .stack-ico { width: 20px; height: 20px; }
-  .stack-slide.is-sliver .stack-ico svg { width: 18px; height: 18px; }
-  .stack-note, .stack-counts, .stack-actions, .stack-step, .stack-close { display: none; }
-  .stack-slide.is-open .stack-label { padding: 22px 18px 18px 20px; overflow: hidden auto; scrollbar-width: none; }
-  .stack-slide.is-open .stack-open { position: static; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; transform: none; cursor: default; }
-  .stack-slide.is-open .stack-ico { width: 46px; height: 46px; border: 1px solid color-mix(in srgb, var(--layer-color) 34%, #fff); border-radius: 13px; background: #fff; box-shadow: 0 8px 16px -12px color-mix(in srgb, var(--layer-color) 80%, transparent); }
-  .stack-slide.is-open .stack-ico svg { width: 27px; height: 27px; }
-  .stack-slide.is-open .stack-name small { display: block; margin-bottom: 4px; }
-  .stack-slide.is-open .stack-name strong { font: 500 23px/1.12 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
-  .stack-slide.is-open .stack-name em { display: none; }
-  .stack-slide.is-open .stack-note { display: block; margin: 10px 0 0; color: var(--soft); font-size: 13.5px; line-height: 1.45; }
-  .stack-slide.is-open .stack-counts { display: block; margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
-  .stack-slide.is-open .stack-counts b { color: var(--ink); font-weight: 600; }
-  .stack-slide.is-open .stack-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .stack-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--layer-color) 34%, #fff); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
-  .stack-actions button:hover { border-color: var(--layer-color); background: color-mix(in srgb, var(--layer-color) 8%, #fff); }
-  .stack-actions button:focus-visible, .stack-step button:focus-visible, .stack-close:focus-visible { border-radius: 999px; }
-  .stack-actions svg { width: 14px; height: 14px; }
-  .stack-slide.is-open .stack-step { position: absolute; top: 28px; right: 16px; display: inline-flex; gap: 6px; }
-  .stack-step button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--layer-color) 34%, #fff); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
-  .stack-step button:hover:not(:disabled) { border-color: var(--layer-color); background: color-mix(in srgb, var(--layer-color) 8%, #fff); }
-  .stack-step button:disabled { opacity: .4; cursor: default; }
-  .stack-step svg { width: 16px; height: 16px; }
-  .stack-slide.is-open .stack-close { position: absolute; top: 10px; right: 10px; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fffffff2; color: var(--muted); cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
-  .stack-close:hover { background: #eeebf5; color: var(--ink); }
-  .stack-close svg { width: 14px; height: 14px; }
-
-  .stack-blurb { position: absolute; top: 50%; right: 30px; width: 300px; margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; text-align: right; text-wrap: balance; opacity: 0; pointer-events: none; translate: 0 -50%;
-    transform-origin: 100% 50%; transform: scaleY(calc(1 / var(--sy))) skewX(calc(-1 * var(--skew))) rotate(calc(-1 * var(--rot))); transition: opacity 240ms ease; }
-  .stack-slide.has-blurb .stack-blurb { opacity: 1; transition-delay: 320ms; }
-  /* The clear end: organizations as dots. */
-  .stack-field { position: absolute; inset: 0 0 0 var(--label-w); transition: left var(--stack-ms) var(--stack-ease); }
-  .stack-slide.is-open.is-scroll .stack-field { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #cdc6dd transparent; -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), transparent); mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
-  .stack-plot { position: relative; width: 100%; min-height: 100%; }
-  .stack-dot { --d: 10px; --kind: var(--hema); position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center; gap: 2px; width: var(--bw, 20px); height: var(--bh, 14px); margin: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink); font: 500 12.5px/1.2 var(--sans); text-align: left; cursor: pointer;
-    transform: scaleY(calc(1 / var(--sy))) skewX(calc(-1 * var(--skew))) rotate(calc(-1 * var(--rot)));
-    transition: translate var(--stack-ms) var(--stack-ease), opacity 280ms ease, background-color 140ms ease; }
-  .stack-dot:focus-visible { border-radius: 8px; outline-offset: 1px; }
-  .stack-dot i { position: relative; flex: none; width: var(--d); height: var(--d); border-radius: 50%; background: var(--kind); transition: width 420ms ease, height 420ms ease, box-shadow 160ms ease, scale 160ms ease; }
-  .stack-dot.is-ring i { background: #fff; box-shadow: inset 0 0 0 2px var(--kind); }
-  .stack-dot span { display: none; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stack-dot small { display: none; margin-left: 5px; color: var(--muted); font-size: 11.5px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .stack-view[data-arrange='founded'] .stack-dot small:not(:empty) { display: inline; }
-  .stack-dot:hover i, .stack-dot:focus-visible i { scale: 1.3; }
-  .stack-dot.is-off { opacity: 0; pointer-events: none; }
-  .stack-dot.is-dim { opacity: .17; }
-  .stack-dot.is-quiet { opacity: .5; }
-  .stack-dot.is-quiet:hover, .stack-dot.is-quiet:focus-visible { opacity: 1; }
-  .stack-dot.is-linked i { box-shadow: 0 0 0 2px #fff, 0 0 0 3.6px color-mix(in srgb, var(--kind) 80%, #fff); }
-  .stack-dot.is-ring.is-linked i { box-shadow: inset 0 0 0 2px var(--kind), 0 0 0 2px #fff, 0 0 0 3.6px color-mix(in srgb, var(--kind) 80%, #fff); }
-  .stack-dot.is-selected i { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--kind); }
-  .stack-dot.is-ring.is-selected i { box-shadow: inset 0 0 0 2px var(--kind), 0 0 0 2.5px #fff, 0 0 0 5px var(--kind); }
-  .stack-dot.is-selected span { font-weight: 700; }
-  .stack-dot.is-new i::after { content: ''; position: absolute; inset: -5px; border: 1.2px solid var(--kind); border-radius: 50%; opacity: .6; }
-  .stack-slide[data-labels='right'] .stack-dot { justify-content: flex-start; gap: 6px; padding: 0 7px 0 4px; }
-  .stack-slide[data-labels='right'] .stack-dot i { margin: 0 calc((20px - var(--d)) / 2); }
-  .stack-slide[data-labels='right'] .stack-dot span { display: block; }
-  .stack-slide[data-labels='below'] .stack-dot { flex-direction: column; gap: 7px; padding: 4px; text-align: center; }
-  .stack-slide[data-labels='below'] .stack-dot span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; white-space: normal; font-size: 13px; }
-  .stack-slide.is-open .stack-dot:hover, .stack-slide.is-open .stack-dot.is-selected { background: color-mix(in srgb, var(--kind) 9%, transparent); }
-  .stack-cap { position: absolute; top: 0; left: 0; display: flex; align-items: flex-end; width: var(--bw, 20px); height: var(--bh, 14px); padding: 0 0 5px 9px; overflow: hidden; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; white-space: nowrap; opacity: 0; pointer-events: none; transition: translate var(--stack-ms) var(--stack-ease), opacity 200ms ease; }
-  .stack-cap b { margin-left: 6px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
-  .stack-slide.is-open[data-labels='right'] .stack-cap.is-used { opacity: 1; transition-delay: 0s, 320ms; }
-
-  .stack-threads { position: absolute; inset: 0; z-index: 20; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .stack-tip { position: fixed; top: 0; left: 0; z-index: 30; width: max-content; max-width: min(310px, calc(100vw - 24px)); padding: 12px 14px 12px; border: 1px solid var(--line); border-radius: 13px; background: #fffffffa; box-shadow: 0 20px 44px -20px #231e3c66, 0 2px 6px #231e3c14; color: var(--soft); font: 13px/1.45 var(--sans); pointer-events: none; }
-  .stack-tip[hidden] { display: none; }
-  .stack-tip strong { display: block; color: var(--ink); font: 500 18px/1.2 var(--serif); letter-spacing: -.01em; }
-  .stack-tip .meta { display: flex; align-items: baseline; gap: 7px; margin-top: 3px; color: var(--muted); font-size: 12.5px; }
-  .stack-tip .meta i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--kind); translate: 0 -1px; }
-  .stack-tip p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; }
-  .stack-tip .also { color: var(--ink); }
-  .stack-tip small { display: block; margin-top: 8px; color: var(--faint); font-size: 12px; }
-  .stack-hint { position: fixed; right: 28px; bottom: 24px; z-index: 2; display: flex; align-items: center; gap: 14px; margin: 0; color: var(--faint); font-size: 11.5px; pointer-events: none; }
-  .stack-hint span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .stack-hint svg { flex: none; }
-  .stack-hint kbd { min-width: 18px; padding: 0 4px; border: 1px solid var(--edge); border-radius: 5px; background: #fcfbfd; color: var(--muted); font: 500 11px/16px var(--sans); text-align: center; }
-  body[data-mode='stack'] .stack-hint[hidden] { display: none; }
-
-  body[data-mode='stack'] canvas, body[data-mode='stack'] .node-glow, body[data-mode='stack'] .zoom-controls, body[data-mode='stack'] .foot, body[data-mode='stack'] .veil, body[data-mode='stack'] #rail, body[data-mode='stack'] #spin, body[data-mode='stack'] #labels, body[data-mode='stack'] #map-controls > .legend { display: none !important; }
-  @media (prefers-reduced-motion: no-preference) {
-    @keyframes stack-fade { from { opacity: 0; } }
-    .stack-slide.is-open .stack-dot span, .stack-slide.is-open .stack-note, .stack-slide.is-open .stack-counts, .stack-slide.is-open .stack-actions, .stack-slide.is-open .stack-step, .stack-slide.is-open .stack-close { animation: stack-fade 320ms ease 260ms backwards; }
-  }
-  @media (pointer: coarse) {
-    .stack-slide:not(.is-open) .stack-dot { pointer-events: none; }
-    .stack-kind, .stack-arrange button, .stack-actions button { min-height: 40px; }
-    .stack-step button, .stack-slide.is-open .stack-close { width: 42px; height: 42px; }
-  }
-  @media (min-width: 1151px) and (min-height: 501px) { body.stack-detail-open .stack-view { right: 404px; } body.stack-detail-open .stack-hint { display: none; } }
-  body[data-mode='stack'] .panel { background: #fcfbfd; }   /* names on the slides must not show through the open organization */
-  @media (max-width: 1379px) { .stack-hint { display: none; } }
-  @media (max-width: 1150px), (max-height: 500px) { .stack-view { inset: calc(var(--map-header-bottom, 108px) + 10px) 12px 12px; } }
-  @media (max-width: 760px) {
-    .stack-toolbar { flex-wrap: nowrap; justify-content: flex-start; margin: 0 -12px; padding: 0 12px 2px; overflow-x: auto; scrollbar-width: none; }
-    .stack-toolbar::-webkit-scrollbar { display: none; }
-    .stack-kinds { flex: none; flex-wrap: nowrap; }
-    .stack-name em { font-size: 10.5px; white-space: nowrap; }
-    .stack-slide.is-open .stack-label { inset: 0 0 auto 0; width: auto; height: var(--label-h, 112px); padding: 12px 54px 10px 14px; border-right: 0; border-bottom: 1px solid color-mix(in srgb, var(--layer-color) 30%, #fff); border-radius: 13px 13px 0 0; }
-    .stack-slide.is-open .stack-open { flex-direction: row; align-items: center; gap: 10px; }
-    .stack-slide.is-open .stack-ico { width: 38px; height: 38px; border-radius: 11px; }
-    .stack-slide.is-open .stack-ico svg { width: 23px; height: 23px; }
-    .stack-slide.is-open .stack-name small { margin-bottom: 1px; font-size: 11px; }
-    .stack-slide.is-open .stack-name strong { font-size: 20px; }
-    .stack-slide.is-open .stack-note, .stack-slide.is-open .stack-step { display: none; }
-    .stack-blurb { display: none; }
-    .stack-slide.is-open .stack-counts { margin-top: 6px; }
-    .stack-slide.is-open .stack-actions { position: absolute; right: 12px; bottom: 9px; margin: 0; }
-    .stack-slide.is-open .stack-field { inset: var(--label-h, 112px) 0 0 0; }
-  }
-
 </style>
 </head>
 <body>
@@ -663,7 +497,7 @@
 </div>
 <div id='map-controls' class='map-controls'>
   <div class='tools'>
-    <span class='modes' role='group' aria-label='View'><button class='btn' data-mode='cloud' aria-pressed='true' title='3D similarity cloud'>Cloud</button><button class='btn' data-mode='flat' aria-pressed='false' title='Flat similarity map'>Flat</button><button class='btn' data-mode='stack' aria-pressed='false' title='Layers stacked as glass slides, organizations as dots'>Stack</button><button class='btn' data-mode='layers' aria-pressed='false' title='Browse organizations by layer'>Layers</button></span>
+    <span class='modes' role='group' aria-label='View'><button class='btn' data-mode='cloud' aria-pressed='true' title='3D similarity cloud'>Cloud</button><button class='btn' data-mode='flat' aria-pressed='false' title='Flat similarity map'>Flat</button><button class='btn' data-mode='layers' aria-pressed='false' title='Browse organizations by layer'>Layers</button></span>
     <button class='btn toggle' id='spin' aria-pressed='true' title='Rotate the cloud automatically'>Rotate</button>
     <button class='btn toggle' id='labels' aria-pressed='true' title='Show every name'>Labels</button>
     <button class='btn' id='reset' title='Reset view'>Reset</button>
@@ -702,16 +536,6 @@
       <div id="layer-groups"></div>
     </div>
   </div>
-</section>
-<section id="stack-view" class="stack-view" aria-labelledby="stack-title" hidden>
-  <h2 id="stack-title" class="sr" tabindex="-1">The field as a stack of glass slides, from tissue at the bottom to treatment at the top</h2>
-  <div class="stack-toolbar">
-    <div id="stack-kinds" class="stack-kinds" role="group" aria-label="Filter by organization type"></div>
-    <div class="stack-arrange" role="group" aria-label="Arrange the dots by"><span aria-hidden="true">Arrange by</span><button type="button" data-stack-arrange="type" aria-pressed="true">Type</button><button type="button" data-stack-arrange="similar" aria-pressed="false">Similar work</button><button type="button" data-stack-arrange="founded" aria-pressed="false">Founded</button><button type="button" data-stack-arrange="name" aria-pressed="false">A to Z</button></div>
-  </div>
-  <div id="stack-stage" class="stack-stage"><svg id="stack-threads" class="stack-threads" aria-hidden="true"></svg></div>
-  <p id="stack-hint" class="stack-hint" aria-hidden="true"></p>
-  <div id="stack-tip" class="stack-tip" role="tooltip" hidden></div>
 </section>
 <aside class="panel" id="panel" hidden></aside>
 
@@ -7386,7 +7210,7 @@ const depth = z => { const d = .28 + .72 * Math.min(1, Math.max(0, (z + 1) / 2))
 
 let away = false;
 function draw() {
-  if (mode === "layers" || mode === "stack") return;
+  if (mode === "layers") return;
   const moved = zoomK > 1.02 || Math.abs(panX) + Math.abs(panY) > 6; if (moved !== away) { away = moved; document.body.classList.toggle("zoomed", away); }   // zoomed or panned: veil the header and the lists so nothing tangles with their text
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   const focus = sel || hover, featured = featuredNode(), near = new Set();
@@ -7471,7 +7295,7 @@ function draw() {
     ctx.textBaseline = "middle"; ctx.lineWidth = 3; ctx.strokeStyle = "rgba(249,248,252,.94)"; ctx.strokeText(name, bx, f.sy); ctx.fillStyle = "#231e3c"; ctx.fillText(name, bx, f.sy); }
 }
 
-function tick() { raf = 0; if (productCatalog.open || mode === "layers" || mode === "stack") return; let again = false;
+function tick() { raf = 0; if (productCatalog.open || mode === "layers") return; let again = false;
   if (morph) { morph.t++; const e = 1 - Math.pow(1 - morph.t / 50, 3), L = (a, b) => a + (b - a) * e; mix = L(morph.m0, morph.m1); lay = L(morph.l0, morph.l1);
     yaw = L(morph.y0, morph.y1); pitch = L(morph.p0, morph.p1); if (!morph.keepPan) { panX = morph.x0 * (1 - e); panY = morph.q0 * (1 - e); }
     nodes.forEach((n, i) => { for (let k = 0; k < 3; k++) n.p[k] = L(morph.from[i][k], morph.to[i][k]); });
@@ -8541,7 +8365,7 @@ function select(n, turn = true) {
   if (n && !kindVisible(n.kind)) { selectedKinds.add(n.kind); syncKindFilters(); }
   const previous = sel;
   sel = n; if (n && n.year > T) setYear(n.year);
-  if (!n) { panel.hidden = true; syncLayerSelection(null, previous); syncStackSelection(null); draw(); kick(); return; }
+  if (!n) { panel.hidden = true; syncLayerSelection(null, previous); draw(); kick(); return; }
   const k = KIND[n.kind], kind = { owned: "Ownership", pending: "Pending deal", partner: "Partnership", origin: "Origin", affiliation: "Affiliation", alumni: "Alumni connection" };
   const rows = n.links.map(l => { const o = l.a === n ? l.b : l.a;
     return `<li><button data-id="${o.id}">${esc(o.name)}</button><em>${kind[l.type]}</em><small>${esc(l.note)}</small></li>`; }).join("");
@@ -8567,7 +8391,7 @@ function select(n, turn = true) {
     ${rows ? `<h3>Relationships (${n.links.length})</h3><ul>${rows}</ul>` : ""}
     ${n.url ? `<a class="site" href="${n.url}" target="_blank" rel="noopener">${esc(n.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : ""}`;
   panel.hidden = false; panel.scrollTop = 0;
-  syncLayerSelection(n, previous); syncStackSelection(n);
+  syncLayerSelection(n, previous);
   panel.querySelector(".close").onclick = () => select(null);
   const productButton = panel.querySelector('[data-resource="products"]');
   if (productButton) productButton.onclick = () => openProducts(n);
@@ -8582,7 +8406,6 @@ function syncKindFilters() {
   legend.classList.toggle("filtering", !!selectedKinds.size);
   legend.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", String(selectedKinds.has(b.dataset.kind))));
   if (mode === "layers") renderLayerBrowser();
-  if (mode === "stack") layoutStack();
 }
 Object.entries(KIND).forEach(([key, k]) => { const b = document.createElement("button"); b.className = "chip"; b.style.setProperty("--c", k.color);
   b.dataset.kind = key; b.setAttribute("aria-pressed", "false"); b.innerHTML = `<i></i>${k.name} <b>${nodes.filter(n => n.kind === key).length}</b>`;
@@ -8600,7 +8423,6 @@ legend.insertAdjacentHTML("beforeend", `<div class="keys">
   <span class="onlyLayers"><svg width="12" height="12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#4c466e" stroke-width="1.4"/></svg>also works here</span>
   <div id="how"></div></div>`);
 const HOW = { cloud: "Tempus AI is pinned to the center. Other dots cluster by similar work. Bigger dots have more relationships.", flat: "Tempus AI is pinned to the center. Other dots cluster by similar work. Bigger dots have more relationships.",
-  stack: "Each slide is one layer of the field, from tissue at the bottom to treatment at the top. Open a slide to read every name. A ring is an organization based on another layer that also works here.",
   layers: "Choose a layer to browse its organizations. Search by name, product or focus area; open a card for details." };
 document.getElementById("how").textContent = HOW.cloud;
 
@@ -8611,26 +8433,19 @@ function runSearch(commit) { const q = search.value.trim().toLowerCase(); if (!q
   if (n) select(n); }
 search.addEventListener("input", () => runSearch(false));
 search.addEventListener("keydown", e => { if (e.key === "Enter") runSearch(true); });
-document.getElementById("reset").onclick = () => { if (mode === "layers") { activeLayer = "ai"; layerQuery = ""; layerMain.scrollTop = 0; } if (mode === "stack") { stackOpenKey = ""; stackArrange = "type"; stackQuery = ""; } search.value = ""; selectedKinds.clear(); syncKindFilters(); zoomK = 1; panX = panY = 0; pitch = VIEW[mode].pitch; if (mode !== "cloud") yaw = VIEW[mode].yaw; stopPlay(); setYear(Y1); select(null); fitView(); };
+document.getElementById("reset").onclick = () => { if (mode === "layers") { activeLayer = "ai"; layerQuery = ""; layerMain.scrollTop = 0; } search.value = ""; selectedKinds.clear(); syncKindFilters(); zoomK = 1; panX = panY = 0; pitch = VIEW[mode].pitch; if (mode !== "cloud") yaw = VIEW[mode].yaw; stopPlay(); setYear(Y1); select(null); fitView(); };
 document.getElementById("labels").onclick = e => { showAll = !showAll; e.currentTarget.setAttribute("aria-pressed", String(showAll)); draw(); };
 const spinBtn = document.getElementById("spin"); spinBtn.setAttribute("aria-pressed", String(spinning));
 spinBtn.onclick = () => { spinning = !spinning; spinBtn.setAttribute("aria-pressed", String(spinning)); kick(); };
 
-const VIEW = { cloud: { pitch: -.18, yaw: .6, key: "p3" }, flat: { pitch: 0, yaw: 0, key: "p2" }, stack: { pitch: 0, yaw: 0, key: "p2" }, layers: { pitch: -.24, yaw: .22, key: "pL" } };
-function setMode(m) { if (m === mode) { if ((m === "layers" || m === "stack") && controlsDialog.open) controlsDialog.close(); return; } const previousMode = mode; mode = m; document.body.dataset.mode = m; flat = m === "flat"; glide = null; drag = null; hotLayer = null; zoomK = 1;
+const VIEW = { cloud: { pitch: -.18, yaw: .6, key: "p3" }, flat: { pitch: 0, yaw: 0, key: "p2" }, layers: { pitch: -.24, yaw: .22, key: "pL" } };
+function setMode(m) { if (m === mode) { if (m === "layers" && controlsDialog.open) controlsDialog.close(); return; } const previousMode = mode; mode = m; document.body.dataset.mode = m; flat = m === "flat"; glide = null; drag = null; hotLayer = null; zoomK = 1;
   document.querySelectorAll(".modes .btn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
   spinBtn.disabled = m !== "cloud"; spinBtn.style.opacity = m === "cloud" ? 1 : .45; document.getElementById("hint").textContent = flat ? "Drag to pan" : "Drag to rotate"; document.getElementById("how").textContent = HOW[m];
-  layerBrowser.hidden = m !== "layers"; stackView.hidden = m !== "stack";
+  layerBrowser.hidden = m !== "layers";
   measurePlot();
-  cv.setAttribute('aria-hidden', String(m === 'layers' || m === 'stack'));
+  cv.setAttribute('aria-hidden', String(m === 'layers'));
   document.body.classList.toggle('layer-detail-open', m === 'layers' && !!sel);
-  document.body.classList.toggle('stack-detail-open', m === 'stack' && !!sel);
-  if (m === 'stack') {   // drawn in the page, not on the canvas
-    morph = null; hover = null; panX = panY = 0;
-    document.body.classList.remove('zoomed'); away = false;
-    if (controlsDialog.open) controlsDialog.close();
-    enterStack(); kick(); return;
-  }
   if (m === 'layers') {
     mapModeBeforeLayers = previousMode;
     const currentLayer = LAYERS.find(layer => layer.key === activeLayer);
@@ -8665,7 +8480,6 @@ function setYear(y) { T = Math.max(Y0, Math.min(Y1, +y)); yearInput.value = T;
   yearLabel.innerHTML = `${T === Y0 ? "Up to 2010" : "Through " + T}<small>${shown} of ${nodes.length} shown${fresh && T > Y0 ? ", " + fresh + " new" : ""}</small>`; yearInput.style.setProperty("--fill", (T - Y0) / (Y1 - Y0) * 100 + "%");
   if (sel && sel.year > T) { sel = null; panel.hidden = true; } if (hover && hover.year > T) hover = null;
   if (mode === "layers") { document.body.classList.toggle("layer-detail-open", !!sel); renderLayerBrowser(); }
-  if (mode === "stack") { document.body.classList.toggle("stack-detail-open", !!sel); layoutStack(); }
   draw(); kick(); }
 yearInput.addEventListener("input", () => { stopPlay(); setYear(yearInput.value); });
 function stopPlay() { if (playing) { clearInterval(playing); playing = 0; playBtn.textContent = "▶"; } }
@@ -8840,262 +8654,6 @@ layerBrowser.addEventListener('click', event => {
   } else if (button.dataset.openProducts) openProducts(byId[button.dataset.openProducts]);
   else if (button.dataset.openPapers) { const n = byId[button.dataset.openPapers]; openPublications(n, LAB_PUBLICATIONS[n.id]); }
 });
-
-/* ---------- Stack view: every layer is a glass slide, every organization a dot on its slide ---------- */
-// Slides sit tilted in a stack, tissue at the bottom and treatment at the top. Opening one lays it flat, with room for every name, while the others wait in piles above and below.
-const stackView = document.getElementById('stack-view'), stackStage = document.getElementById('stack-stage'), stackThreads = document.getElementById('stack-threads');
-const stackTip = document.getElementById('stack-tip'), stackHint = document.getElementById('stack-hint'), stackKinds = document.getElementById('stack-kinds');
-let stackOpenKey = '', stackArrange = 'type', stackQuery = '', stackHover = null, stackThreadFrame = 0, stackThreadUntil = 0, stackWheel = 0, stackWheelLock = 0;
-const STACK_KIND = { company: ['Company', 'Companies'], startup: ['Startup', 'Startups'], lab: ['Academic lab', 'Academic labs'], center: ['Research center', 'Research centers'] };
-const STACK_KINDS = Object.keys(KIND), STACK_TILT = { sy: .46, skew: -22, rot: -1.6 }, STACK_TILT_NARROW = { sy: .5, skew: -14, rot: -1 };
-const stackSvg = path => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
-const stackByName = (a, b) => a.n.name.localeCompare(b.n.name, undefined, { sensitivity: 'base' });
-const stackHome = {}, stackRings = {};   // each organization's dot on its home slide, and its rings on the other slides it works on
-const stackSlides = LAYERS.map((layer, index) => {
-  const el = document.createElement('article'), up = LAYERS[index + 1], down = LAYERS[index - 1];
-  el.className = 'stack-slide'; el.dataset.layer = layer.key; el.style.setProperty('--layer-color', layer.color); el.style.zIndex = index + 1;
-  el.innerHTML = `<header class="stack-label">
-      <button class="stack-open" type="button" aria-expanded="false"><span class="stack-ico">${layerIcon(layer.key)}</span><span class="stack-name"><small>Layer ${index + 1} of ${LAYERS.length}</small><strong>${esc(layer.name)}</strong><em></em></span></button>
-      <p class="stack-note">${esc(layer.note)}</p>
-      <p class="stack-counts"></p>
-      <div class="stack-actions"><button type="button" data-stack-browse="${layer.key}">Browse as a list${stackSvg('<path d="M4 10h11m-4-4 4 4-4 4"/>')}</button>
-        <span class="stack-step"><button type="button" data-stack-go="${up ? up.key : ''}" aria-label="${up ? `Up the stack to ${esc(up.name)}` : 'Top of the stack'}" title="${up ? `Up to ${esc(up.name)}` : 'Top of the stack'}"${up ? '' : ' disabled'}>${stackSvg('<path d="m5 12 5-5 5 5"/>')}</button><button type="button" data-stack-go="${down ? down.key : ''}" aria-label="${down ? `Down the stack to ${esc(down.name)}` : 'Bottom of the stack'}" title="${down ? `Down to ${esc(down.name)}` : 'Bottom of the stack'}"${down ? '' : ' disabled'}>${stackSvg('<path d="m5 8 5 5 5-5"/>')}</button></span></div>
-    </header>
-    <div class="stack-field"><div class="stack-plot"></div></div>
-    <p class="stack-blurb" aria-hidden="true">${esc(layer.note)}</p>
-    <button class="stack-close" type="button" aria-label="Close ${esc(layer.name)} and show the whole stack" title="Back to the whole stack">${stackSvg('<path d="m5 5 10 10M15 5 5 15"/>')}</button>`;
-  const plot = el.querySelector('.stack-plot'), seen = new Set(layer.nodes.map(n => n.id));
-  const entries = [...layer.nodes.map(n => ({ n, ring: false, why: '' })), ...layer.extra.filter(f => !seen.has(f.n.id) && seen.add(f.n.id)).map(f => ({ n: f.n, ring: true, why: f.why }))];
-  entries.forEach(entry => { const n = entry.n, dot = document.createElement('button');
-    dot.type = 'button'; dot.className = 'stack-dot' + (entry.ring ? ' is-ring' : ''); dot.tabIndex = -1; dot.dataset.id = n.id; dot.style.setProperty('--kind', KIND[n.kind].color);
-    dot.setAttribute('aria-label', `${n.name}: ${STACK_KIND[n.kind][0]}, ${n.hq}${entry.ring ? `. Based in ${n.layer.name}, also works in ${layer.name}` : ''}. Open details`);
-    dot.innerHTML = `<i></i><span>${esc(n.name)}<small>${n.year ? (n.approx ? 'c. ' : '') + n.year : ''}</small></span>`;
-    entry.el = dot; entry.layer = layer; dot._entry = entry; plot.appendChild(dot);
-    if (entry.ring) (stackRings[n.id] = stackRings[n.id] || []).push(entry); else stackHome[n.id] = entry; });
-  const caps = {}; [...STACK_KINDS, 'also'].forEach(key => { const cap = document.createElement('span'); cap.className = 'stack-cap'; cap.setAttribute('aria-hidden', 'true'); caps[key] = cap; plot.appendChild(cap); });
-  return { layer, index, el, plot, field: el.querySelector('.stack-field'), entries, caps, order: entries };
-});
-stackSlides.slice().reverse().forEach(slide => stackStage.appendChild(slide.el));
-stackKinds.innerHTML = STACK_KINDS.map(key => `<button type="button" class="stack-kind" data-stack-kind="${key}" style="--c:${KIND[key].color}" aria-pressed="false"><i></i>${STACK_KIND[key][1]} <b></b></button>`).join('')
-  + '<span class="stack-ringkey" title="A ring is an organization based on another layer that also works on this one"><i></i>also works here</span>';
-
-// A closed slide: one square pitch for every slide, set by the fullest layer, so the block of dots on a slide is as long as its layer is large.
-function stackPitch(fw, fh, most) { for (let c = 44; c > 12; c--) if (Math.floor(fw / c) * Math.floor(fh / c) >= most) return c; return 12; }
-// An open slide: names under the dots when there is room for that, otherwise beside them in columns. A slide too small for its layer scrolls.
-function stackGrid(count, caps, fw, fh, narrow) {
-  if (!narrow && count <= 40) { let best = null;
-    for (let rows = 1; rows * 62 <= fh; rows++) { const cols = Math.ceil(count / rows), cw = fw / cols, ch = fh / rows; if (cw < 104) continue;
-      const room = Math.min(cw / 104, ch / 62); if (!best || room > best.room) best = { room, rows, cols, cw: Math.min(cw, 172), ch: Math.min(ch, 108) }; }
-    if (best) return { mode: 'below', ...best }; }
-  const cells = count + caps * 2, fit = Math.max(1, Math.floor(fh / 25)), cols = Math.max(1, Math.min(Math.floor(fw / 128), Math.ceil(cells / fit))), rows = Math.ceil(cells / cols), scroll = rows * 25 > fh + 1;
-  return { mode: 'right', cols, rows, cw: Math.min(fw / cols, 230), ch: scroll ? 28 : Math.min(fh / rows, 34), scroll };
-}
-// The order the cells are filled in. "Similar work" keeps neighbours from the flat map next to each other.
-function stackSequence(slide, per, rowMajor, captions) {
-  let home = slide.entries.filter(entry => !entry.ring); const rings = slide.entries.filter(entry => entry.ring).sort(stackByName), seq = [];
-  if (stackArrange === 'name') home.sort(stackByName);
-  else if (stackArrange === 'founded') home.sort((a, b) => a.n.year - b.n.year || stackByName(a, b));
-  else if (stackArrange === 'similar') { const a = rowMajor ? 1 : 0, sorted = home.sort((p, q) => p.n.p2[a] - q.n.p2[a]); home = [];
-    for (let i = 0; i < sorted.length; i += per) home.push(...sorted.slice(i, i + per).sort((p, q) => p.n.p2[1 - a] - q.n.p2[1 - a])); }
-  else home.sort((a, b) => STACK_KINDS.indexOf(a.n.kind) - STACK_KINDS.indexOf(b.n.kind) || b.n.deg - a.n.deg || stackByName(a, b));
-  if (captions && stackArrange === 'type') STACK_KINDS.forEach(kind => { const group = home.filter(entry => entry.n.kind === kind); if (group.length) seq.push({ cap: kind }, ...group); });
-  else seq.push(...home);
-  if (rings.length) { if (captions) seq.push({ cap: 'also' }); seq.push(...rings); }
-  return seq;
-}
-function layoutStack(collapsed) {
-  if (mode !== 'stack') return;
-  const SW = stackStage.clientWidth, SH = stackStage.clientHeight; if (!SW || !SH) return;
-  const narrow = SW < 720, N = LAYERS.length, tilt = narrow ? STACK_TILT_NARROW : STACK_TILT, pad = narrow ? 6 : 14;
-  const width = Math.min(SW - (narrow ? 14 : 56), 1280), left = (SW - width) / 2, openIndex = LAYERS.findIndex(layer => layer.key === stackOpenKey);
-  const most = Math.max(...stackSlides.map(slide => slide.entries.length)), weight = n => Math.sqrt(Math.min(n.deg, 12) / 12), pitches = {};
-  stackView.dataset.arrange = stackArrange;
-  stackView.querySelectorAll('[data-stack-arrange]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.stackArrange === stackArrange)));
-  let boxes;
-  if (openIndex < 0) {   // the whole stack, evenly spaced
-    const gap = Math.min((SH - 2 * pad) / (N - 1 + 1.1), 124), seen = gap * 1.1, top = (SH - ((N - 1) * gap + seen)) / 2;
-    boxes = stackSlides.map((slide, i) => ({ state: 'closed', y: top + seen / 2 + (N - 1 - i) * gap, depth: seen / tilt.sy, width }));
-  } else {               // one slide open and flat, the rest piled above and below it
-    const step = Math.max(20, Math.min(24, SH * .03)), seen = narrow ? 34 : Math.max(30, Math.min(58, SH * .075)), gap = narrow ? 10 : 14, pile = m => m ? (m - 1) * step + seen : 0;
-    const above = N - 1 - openIndex, below = openIndex, room = SH - 2 * pad - pile(above) - pile(below) - (above ? gap : 0) - (below ? gap : 0), height = Math.max(170, Math.min(room, narrow ? room : 620));
-    const top = pad + Math.max(0, (room - height) / 2), openTop = top + pile(above) + (above ? gap : 0), lower = openTop + height + (below ? gap : 0);
-    boxes = stackSlides.map((slide, i) => i === openIndex ? { state: 'open', top: openTop, height, width }
-      : { state: 'sliver', y: i > openIndex ? top + seen / 2 + (N - 1 - i) * step : lower + seen / 2 + (openIndex - 1 - i) * step, depth: seen / tilt.sy, width: width - (narrow ? 16 : 44) });
-  }
-  stackSlides.forEach((slide, i) => {
-    const box = boxes[i], open = box.state === 'open', el = slide.el, h = open ? box.height : box.depth, labelH = open && narrow ? 112 : 0;
-    const labelW = open ? (narrow ? 0 : Math.max(204, Math.min(232, box.width * .2))) : box.state === 'sliver' ? Math.min(narrow ? 190 : 262, box.width * (narrow ? .56 : .32)) : Math.max(narrow ? 150 : 156, Math.min(250, box.width * .21));
-    if (!open) slide.field.scrollTop = 0;
-    el.classList.toggle('is-open', open); el.classList.toggle('is-sliver', box.state === 'sliver'); el.classList.toggle('is-hidden', !!collapsed);
-    el.style.left = left + (width - box.width) / 2 + 'px'; el.style.width = box.width + 'px'; el.style.height = h + 'px';
-    el.style.top = (open ? box.top : (collapsed ? SH / 2 : box.y) - h / 2) + 'px'; el.style.zIndex = open ? N + 2 : i + 1;
-    el.style.setProperty('--sy', open ? 1 : tilt.sy); el.style.setProperty('--skew', (open ? 0 : tilt.skew) + 'deg'); el.style.setProperty('--rot', (open ? 0 : tilt.rot) + 'deg');
-    el.style.setProperty('--label-w', labelW + 'px'); el.style.setProperty('--label-h', labelH + 'px');
-    const padX = open ? (narrow ? 8 : 18) : 12, padY = open ? (narrow ? 8 : 16) : 8, fw = box.width - labelW - 2 * padX - (open && !narrow ? 30 : 0), fh = h - labelH - 2 * padY;
-    const place = (node, x, y) => { node.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; };
-    Object.values(slide.caps).forEach(cap => cap.classList.remove('is-used'));
-    if (!open) {
-      const key = fw.toFixed(0) + '|' + fh.toFixed(0), c = pitches[key] || (pitches[key] = stackPitch(fw, fh, most)), rows = Math.max(1, Math.floor(fh / c)), seq = stackSequence(slide, rows, false, false);
-      const cx = Math.min(c, fw / Math.ceil(seq.length / rows)), y0 = padY + (fh - rows * c) / 2, bw = Math.max(8, cx - 2), bh = Math.max(8, c * tilt.sy - 1.5), dmax = Math.max(6, Math.min(15, c * tilt.sy * .82)), dmin = Math.max(5, dmax * .55);
-      el.dataset.labels = 'none'; el.classList.remove('is-scroll'); slide.plot.style.height = ''; el.style.setProperty('--bw', bw + 'px'); el.style.setProperty('--bh', bh + 'px');
-      seq.forEach((entry, k) => { entry.el.style.setProperty('--d', (dmin + (dmax - dmin) * weight(entry.n)).toFixed(1) + 'px');
-        place(entry.el, padX + Math.floor(k / rows) * cx + cx / 2 - bw / 2, y0 + (k % rows) * c + c / 2 - bh / 2); });
-      el.classList.toggle('has-blurb', box.state === 'closed' && !narrow && fw - Math.ceil(seq.length / rows) * cx >= 350);
-      slide.order = seq; return;
-    }
-    const groups = (stackArrange === 'type' ? new Set(slide.entries.filter(entry => !entry.ring).map(entry => entry.n.kind)).size : 0) + (slide.entries.some(entry => entry.ring) ? 1 : 0);
-    const grid = stackGrid(slide.entries.length, groups, fw, fh, narrow), below = grid.mode === 'below', seq = stackSequence(slide, below ? grid.cols : grid.rows, below, !below);
-    el.dataset.labels = grid.mode; el.classList.toggle('is-scroll', !!grid.scroll); el.classList.remove('has-blurb');
-    if (below) {
-      const used = Math.ceil(seq.length / grid.cols), x0 = padX + (fw - grid.cols * grid.cw) / 2, y0 = padY + (fh - used * grid.ch) / 2, dmax = Math.max(16, Math.min(30, grid.ch - 46));
-      slide.plot.style.height = ''; el.style.setProperty('--bw', grid.cw - 6 + 'px'); el.style.setProperty('--bh', grid.ch - 4 + 'px');
-      seq.forEach((entry, k) => { entry.el.style.setProperty('--d', (dmax * (.55 + .45 * weight(entry.n))).toFixed(1) + 'px'); place(entry.el, x0 + (k % grid.cols) * grid.cw + 3, y0 + Math.floor(k / grid.cols) * grid.ch + 2); });
-    } else {
-      let cell = 0; const spots = seq.map(item => { if (item.cap && grid.rows > 1 && cell % grid.rows === grid.rows - 1) cell++; return cell++; });   // a caption never sits at the foot of a column
-      const cw = Math.min(grid.cw, fw / Math.ceil(cell / grid.rows)), top = padY + (grid.scroll ? 0 : Math.max(0, (fh - grid.rows * grid.ch) / 2));
-      slide.plot.style.height = grid.scroll ? 2 * padY + 22 + Math.min(cell, grid.rows) * grid.ch + 'px' : ''; el.style.setProperty('--bw', cw - 8 + 'px'); el.style.setProperty('--bh', grid.ch - 2 + 'px');
-      seq.forEach((item, k) => { const x = padX + Math.floor(spots[k] / grid.rows) * cw, y = top + (spots[k] % grid.rows) * grid.ch;
-        if (item.cap) { const cap = slide.caps[item.cap]; cap.classList.add('is-used'); cap.dataset.kind = item.cap; place(cap, x, y); return; }
-        item.el.style.setProperty('--d', (9 + 10 * weight(item.n)).toFixed(1) + 'px'); place(item.el, x, y + 1); });
-    }
-    slide.order = seq.filter(item => !item.cap);
-  });
-  updateStackMarks(); runStackThreads();
-}
-// Everything that depends on the year, the type filter, the search box and the open organization, without moving a dot.
-function updateStackMarks() {
-  if (mode !== 'stack') return;
-  const linked = new Set(); if (sel) sel.links.forEach(l => { if (l.year <= T && l.a.year <= T && l.b.year <= T) linked.add(l.a === sel ? l.b : l.a); });
-  stackSlides.forEach(slide => { const open = slide.layer.key === stackOpenKey, per = {}; let home = 0, rings = 0, tab = null;
-    slide.order.forEach(entry => { const n = entry.n, dot = entry.el, off = n.year > T, filtered = !kindVisible(n.kind) || (!sel && !!stackQuery && !n.name.toLowerCase().includes(stackQuery));
-      dot.classList.toggle('is-off', off); dot.classList.toggle('is-selected', sel === n); dot.classList.toggle('is-linked', !!sel && linked.has(n));
-      dot.classList.toggle('is-dim', !off && filtered); dot.classList.toggle('is-quiet', !off && !filtered && !!sel && sel !== n && !linked.has(n)); dot.classList.toggle('is-new', !off && T < Y1 && n.year === T); dot.tabIndex = -1;
-      if (off) return; if (entry.ring) { rings++; per.also = (per.also || 0) + 1; } else { home++; per[n.kind] = (per[n.kind] || 0) + 1; }
-      if (open && !filtered && (!tab || sel === n)) tab = dot; });
-    if (tab) tab.tabIndex = 0;
-    const total = home + rings, button = slide.el.querySelector('.stack-open');
-    slide.el.querySelector('.stack-name em').textContent = `${stackStage.clientWidth < 720 ? '' : `Layer ${slide.index + 1} · `}${total} ${total === 1 ? 'organization' : 'organizations'}`;
-    slide.el.querySelector('.stack-counts').innerHTML = `<b>${home}</b> based here${rings ? ` · <b>${rings}</b> also work here` : ''}${T < Y1 ? ` · through ${T}` : ''}`;
-    button.setAttribute('aria-expanded', String(open)); button.setAttribute('aria-label', `${slide.layer.name}, layer ${slide.index + 1} of ${LAYERS.length}, ${total} organizations${open ? '' : '. Open this layer'}`);
-    Object.entries(slide.caps).forEach(([key, cap]) => { cap.innerHTML = `${{ company: 'Companies', startup: 'Startups', lab: 'Labs', center: 'Centers', also: 'Also here' }[key]}<b>${per[key] || 0}</b>`; }); });
-  stackKinds.classList.toggle('filtering', !!selectedKinds.size);
-  stackKinds.querySelectorAll('[data-stack-kind]').forEach(button => { const key = button.dataset.stackKind;
-    button.setAttribute('aria-pressed', String(selectedKinds.has(key))); button.querySelector('b').textContent = nodes.filter(n => n.kind === key && n.year <= T).length; });
-  const line = dash => `<svg width="24" height="6"><line x1="1" y1="3" x2="23" y2="3" stroke="#4c466e" stroke-width="1.4" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>`;
-  stackHint.innerHTML = sel ? `<span>${line('')}owns</span><span>${line('5 4')}pending deal</span><span>${line('1.5 3.5')}other relationship</span>`
-    : stackOpenKey ? '<span><kbd>↑</kbd><kbd>↓</kbd>or scroll to change layer</span><span><kbd>Esc</kbd>back to the whole stack</span>'
-    : '<span>Click a layer to open it</span><span><kbd>↑</kbd><kbd>↓</kbd>or scroll to step through the stack</span>';
-}
-// Threads: from the organization under the pointer (or the open one) to its rings on other layers and to everyone it has a deal or tie with.
-function drawStackThreads() {
-  stackThreads.replaceChildren();
-  const pointed = stackHover && !stackHover.el.classList.contains('is-off') ? stackHover : null, focus = pointed ? pointed.n : sel;
-  if (mode !== 'stack' || !focus || focus.year > T) return;
-  const frame = stackStage.getBoundingClientRect(), usable = entry => entry && !entry.el.classList.contains('is-off');
-  const at = entry => { const box = entry.el.firstElementChild.getBoundingClientRect(); return [box.left + box.width / 2 - frame.left, box.top + box.height / 2 - frame.top]; };
-  const thread = (a, b, look) => { const dx = b[0] - a[0], dy = b[1] - a[1], length = Math.hypot(dx, dy) || 1, bend = Math.min(46, length * .16), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', `M${a[0].toFixed(1)} ${a[1].toFixed(1)}Q${((a[0] + b[0]) / 2 + dy / length * bend).toFixed(1)} ${((a[1] + b[1]) / 2 - dx / length * bend).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`);
-    path.setAttribute('fill', 'none'); path.setAttribute('stroke-linecap', 'round'); Object.entries(look).forEach(([name, value]) => path.setAttribute(name, value)); stackThreads.appendChild(path); };
-  const home = stackHome[focus.id], start = pointed || home; if (!usable(start)) return;
-  const from = at(start);
-  [home, ...(stackRings[focus.id] || [])].forEach(entry => { if (entry !== start && usable(entry)) thread(from, at(entry), { stroke: KIND[focus.kind].color, 'stroke-opacity': .32, 'stroke-width': 2.6 }); });
-  focus.links.forEach(l => { const other = l.a === focus ? l.b : l.a, entry = stackHome[other.id]; if (l.year > T || !usable(entry) || !kindVisible(other.kind)) return;
-    const look = l.type === 'owned' || l.type === 'pending' ? { stroke: '#231e3c', 'stroke-opacity': .72, 'stroke-width': 1.4 } : { stroke: '#544c78', 'stroke-opacity': .62, 'stroke-width': 1.2, 'stroke-dasharray': '1.5 3.5' };
-    if (l.type === 'pending') look['stroke-dasharray'] = '5 4'; thread(from, at(entry), look); });
-}
-function runStackThreads(ms = 800) {   // keep the threads tied to their dots while the slides are moving
-  stackThreadUntil = performance.now() + ms;
-  if (stackThreadFrame) return;
-  const frame = () => { drawStackThreads(); stackThreadFrame = performance.now() < stackThreadUntil && mode === 'stack' ? requestAnimationFrame(frame) : 0; };
-  stackThreadFrame = requestAnimationFrame(frame);
-}
-function showStackTip(entry) {
-  const n = entry.n, box = entry.el.firstElementChild.getBoundingClientRect(), ties = n.links.filter(l => l.year <= T && l.a.year <= T && l.b.year <= T).length;
-  const make = (tag, name, text) => { const node = document.createElement(tag); if (name) node.className = name; if (text != null) node.textContent = text; return node; };
-  const meta = make('span', 'meta'); meta.append(make('i'), [STACK_KIND[n.kind][0], n.hq, n.year ? `founded ${n.approx ? 'c. ' : ''}${n.year}` : ''].filter(Boolean).join(' · '));
-  stackTip.replaceChildren(make('strong', '', n.name), meta, entry.ring ? make('p', 'also', `Based in ${n.layer.name}. On this layer: ${entry.why}`) : make('p', '', n.desc),
-    make('small', '', `${ties ? `${ties} ${ties === 1 ? 'relationship' : 'relationships'} · ` : ''}Click for details`));
-  stackTip.style.setProperty('--kind', KIND[n.kind].color); stackTip.hidden = false;
-  const w = stackTip.offsetWidth, h = stackTip.offsetHeight, above = box.top - h - 12;
-  stackTip.style.translate = `${Math.round(Math.max(12, Math.min(innerWidth - w - 12, box.left + box.width / 2 - w / 2)))}px ${Math.round(above >= 8 ? above : Math.min(innerHeight - h - 8, box.bottom + 12))}px`;
-}
-function setStackHover(entry) {
-  if (entry === stackHover) return;
-  stackHover = entry; if (entry) showStackTip(entry); else stackTip.hidden = true;
-  stackSlides.forEach(slide => slide.el.classList.toggle('is-hot', !!entry && entry.layer === slide.layer));
-  drawStackThreads();
-}
-function openStackLayer(key) {
-  const slide = stackSlides.find(s => s.layer.key === key);
-  stackOpenKey = slide ? key : ''; setStackHover(null);
-  if (sel && slide && !slide.entries.some(entry => entry.n === sel)) select(null); else layoutStack();   // an organization on another slide would be left open with its dot out of sight
-}
-function stepStack(direction) {   // +1 up the stack, -1 down; past either end is the whole stack again
-  const index = LAYERS.findIndex(layer => layer.key === stackOpenKey), next = index < 0 ? (direction < 0 ? LAYERS.length - 1 : 0) : index + direction;
-  openStackLayer(LAYERS[next] ? LAYERS[next].key : '');
-}
-function syncStackSelection(n) {
-  if (mode !== 'stack') return;
-  document.body.classList.toggle('stack-detail-open', !!n);
-  if (n) { const open = stackSlides.find(slide => slide.layer.key === stackOpenKey); if (!open || !open.entries.some(entry => entry.n === n)) stackOpenKey = n.layer.key; }
-  layoutStack();
-  if (n) setTimeout(() => { const slide = stackSlides.find(s => s.layer.key === stackOpenKey), entry = sel === n && slide && slide.entries.find(e => e.n === n);   // on a slide long enough to scroll, bring its dot into view once the slide has settled
-    if (entry && slide.el.classList.contains('is-scroll')) entry.el.scrollIntoView({ block: 'nearest' }); }, 700);
-}
-function enterStack() {
-  stackQuery = search.value.trim().toLowerCase(); stackHover = null; stackTip.hidden = true;
-  if (sel) { const open = stackSlides.find(slide => slide.layer.key === stackOpenKey); if (!open || !open.entries.some(entry => entry.n === sel)) stackOpenKey = sel.layer.key; }
-  stackStage.classList.add('is-instant'); layoutStack(true); void stackStage.offsetWidth; stackStage.classList.remove('is-instant');   // the stack fans out from its middle
-  requestAnimationFrame(() => layoutStack());
-  document.getElementById('stack-title').focus({ preventScroll: true });
-}
-stackStage.addEventListener('click', event => {
-  const target = event.target, dot = target.closest('.stack-dot'), slideEl = target.closest('.stack-slide'), slide = slideEl && stackSlides.find(s => s.el === slideEl);
-  if (dot) { const entry = dot._entry; stackTip.hidden = true; if (sel === entry.n) return select(null);
-    if (stackOpenKey !== slide.layer.key) stackOpenKey = slide.layer.key;
-    return select(entry.n, false); }
-  const go = target.closest('[data-stack-go]'); if (go) return openStackLayer(go.dataset.stackGo);
-  const browse = target.closest('[data-stack-browse]'); if (browse) { activeLayer = browse.dataset.stackBrowse; return setMode('layers'); }
-  if (target.closest('.stack-close')) return openStackLayer('');
-  if (slide) { if (slide.layer.key !== stackOpenKey) openStackLayer(slide.layer.key); else if (target.closest('.stack-open') && event.detail === 0) openStackLayer(''); return; }
-  if (sel) select(null); else if (stackOpenKey) openStackLayer('');
-});
-stackStage.addEventListener('mouseover', event => { const dot = event.target.closest('.stack-dot'); if (dot) setStackHover(dot._entry); });
-stackStage.addEventListener('mouseout', event => { const dot = event.target.closest('.stack-dot'); if (dot && !(event.relatedTarget instanceof Node && dot.contains(event.relatedTarget))) setStackHover(null); });
-stackStage.addEventListener('focusin', event => { const dot = event.target.closest('.stack-dot'); if (dot && dot.matches(':focus-visible')) setStackHover(dot._entry); });
-stackStage.addEventListener('focusout', event => { if (event.target.closest('.stack-dot')) setStackHover(null); });
-stackStage.addEventListener('wheel', event => {
-  if (event.ctrlKey) return;
-  const now = performance.now(), field = event.target.closest('.stack-slide.is-scroll .stack-field');
-  if (field && (event.deltaY > 0 ? field.scrollTop + field.clientHeight < field.scrollHeight - 1 : field.scrollTop > 0)) { stackWheelLock = now + 500; stackWheel = 0; return; }   // a long slide scrolls first
-  event.preventDefault(); if (now < stackWheelLock) return;
-  stackWheel += event.deltaMode === 1 ? event.deltaY * 32 : event.deltaY; if (Math.abs(stackWheel) < 70) return;
-  stepStack(stackWheel > 0 ? -1 : 1); stackWheel = 0; stackWheelLock = now + 480;
-}, { passive: false });
-addEventListener('keydown', event => {   // capture: this runs before the page's own Escape handler closes the open organization
-  if (mode !== 'stack' || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]')) return;
-  const target = event.target instanceof Element ? event.target : document.body, typing = target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-  if (event.key === 'Escape') { if (!sel && stackOpenKey && !typing) openStackLayer(''); return; }
-  if (typing || (target !== document.body && !stackView.contains(target))) return;
-  const dot = target.closest('.stack-dot');
-  if (dot && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {   // arrow keys walk the dots of the open slide
-    const dots = dot._entry && stackSlides.find(slide => slide.layer === dot._entry.layer).order.map(entry => entry.el).filter(el => !el.classList.contains('is-off')), box = dot.getBoundingClientRect(), mid = b => [b.left + b.width / 2, b.top + b.height / 2];
-    const [x, y] = mid(box), vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown', forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
-    let next = event.key === 'Home' ? dots[0] : event.key === 'End' ? dots[dots.length - 1] : null;
-    if (!next && event.key.startsWith('Arrow')) { let best = Infinity;
-      dots.forEach(other => { if (other === dot) return; const [ox, oy] = mid(other.getBoundingClientRect()), along = vertical ? oy - y : ox - x, across = vertical ? ox - x : oy - y;
-        if ((forward ? along : -along) < 4) return; const cost = Math.abs(along) + Math.abs(across) * 3; if (cost < best) { best = cost; next = other; } }); }
-    event.preventDefault(); if (next) { dots.forEach(other => { other.tabIndex = other === next ? 0 : -1; }); next.focus(); }
-    return;
-  }
-  if (event.key === 'ArrowDown' || event.key === 'PageDown') { event.preventDefault(); stepStack(-1); }
-  else if (event.key === 'ArrowUp' || event.key === 'PageUp') { event.preventDefault(); stepStack(1); }
-}, true);
-stackView.querySelector('.stack-arrange').addEventListener('click', event => { const button = event.target.closest('[data-stack-arrange]'); if (button) { stackArrange = button.dataset.stackArrange; layoutStack(); } });
-stackKinds.addEventListener('click', event => { const button = event.target.closest('[data-stack-kind]'); if (!button) return; const key = button.dataset.stackKind;
-  selectedKinds.has(key) ? selectedKinds.delete(key) : selectedKinds.add(key); syncKindFilters(); if (sel && !kindVisible(sel.kind)) select(null); });
-search.addEventListener('input', () => { if (mode === 'stack') { stackQuery = search.value.trim().toLowerCase(); updateStackMarks(); drawStackThreads(); } });
-new ResizeObserver(() => { if (mode === 'stack') layoutStack(); }).observe(stackStage);
 
 
 setYear(Y1);
