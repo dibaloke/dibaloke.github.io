@@ -1,91 +1,3 @@
-- title: RAGViz
-  image: /assets/images/projects/rag-pipeline.png
-  image_width: 1254
-  image_height: 1254
-  category: Retrieval-augmented generation
-  description: An interactive map of vanilla RAG, GraphRAG variants, and agentic retrieval, with stage-by-stage explanations, worked mathematics, and code examples.
-  url: https://ragviz.github.io/
-  tags:
-    - RAG
-    - GraphRAG
-    - Agents
-- title: LLMViz
-  image: /assets/images/projects/transformer.png
-  image_width: 1254
-  image_height: 1254
-  category: Language model internals
-  description: A visual guide to the design choices inside language models. Explore the forward pass, compare architecture families, and trace real model configurations through the design space.
-  url: https://llmviz.github.io/
-  tags:
-    - LLMs
-    - Transformers
-    - Architecture
-- title: RL Cheatsheet
-  image: /assets/images/projects/reinforcement-learning.png
-  image_width: 1254
-  image_height: 1254
-  category: Reinforcement learning
-  description: An interactive explorer of reinforcement learning concepts and algorithm families, bringing together a navigable taxonomy, equations, notation, and visual comparisons.
-  url: https://dibalokechanda.github.io/rl-cheatsheet/
-  tags:
-    - Reinforcement learning
-    - Algorithms
-    - Equations
-- title: Pathology Foundation Models
-  image: /assets/images/projects/pathology-foundation-models-illustration.png
-  image_width: 1254
-  image_height: 1254
-  category: Computational pathology
-  description: An interactive catalog of pathology foundation models, organized by model family and application, with summaries of pretraining data, key ideas, and links to papers, code, and model releases.
-  url: https://dibalokechanda.github.io/PFMs/
-  tags:
-    - Foundation models
-    - Vision-language
-    - Model taxonomy
-- title: Agentic AI in Computational Pathology
-  image: /assets/images/projects/agentic-ai-cpath-illustration.png
-  image_width: 1254
-  image_height: 1254
-  category: Agents & computational pathology
-  description: An interactive catalog of pathology agents and copilots, covering diagnostic reasoning, slide navigation, multi-agent systems, tool use, and evaluation, with links to the underlying research.
-  url: https://researchsubmissions66.github.io/Agentic-AI-CPath/
-  tags:
-    - Agentic AI
-    - Computational pathology
-    - Research catalog
-- title: FM-Bench
-  image: /assets/images/projects/fm-bench-wsi.png
-  image_width: 1254
-  image_height: 1254
-  category: Whole-slide pathology benchmarking
-  description: 200 TB+ of WSI data processed, with inventories spanning 47 WSI datasets and 20 patch-level datasets across diverse organs and pathology tasks.
-  url: /fm-bench/
-  tags:
-    - 200 TB+ processed
-    - 47 WSI datasets
-    - 20 patch datasets
-- title: SSL Methods in CPath
-  image: /assets/images/projects/ssl-methods-coca.png
-  image_width: 1617
-  image_height: 870
-  category: Computational pathology
-  description: An illustrated guide to self-supervised learning methods, with pseudocode and a closer look at how DINOv2 is adapted for pathology foundation models.
-  url: /ssl-methods-cpath/
-  tags:
-    - Self-supervised learning
-    - Foundation models
-    - Computational pathology
-- title: OncoPathNexus
-  image: /assets/images/projects/oncopath-atlas.png
-  image_width: 1600
-  image_height: 1200
-  category: Oncology & pathology ecosystem
-  description: An interactive atlas of companies, startups, academic labs, and research centers across oncology and pathology, with organization profiles, selected models and products, and a founding-year timeline.
-  url: /oncopathnexus/
-  tags:
-    - Oncology
-    - Computational pathology
-    - Interactive atlas
 - title: Scaleable Training
   image: /assets/images/projects/scaleable-training.png
   image_width: 1598
@@ -97,3 +9,91 @@
     - PyTorch
     - Distributed training
     - Experiment tracking
+- title: OncoPathNexus
+  image: /assets/images/projects/oncopath-atlas.png
+  image_width: 1600
+  image_height: 1200
+  category: Oncology & pathology ecosystem
+  description: An interactive atlas of companies, startups, academic labs, and research centers across oncology and pathology, with organization profiles, selected models and products, and a founding-year timeline.
+  url: /oncopathnexus/
+  tags:
+    - Oncology
+    - Computational pathology
+    - Interactive atlas
+- title: SSL Methods in CPath
+  image: /assets/images/projects/ssl-methods-coca.png
+  image_width: 1617
+  image_height: 870
+  category: Computational pathology
+  description: An illustrated guide to self-supervised learning methods, with pseudocode and a closer look at how DINOv2 is adapted for pathology foundation models.
+  url: /ssl-methods-cpath/
+  tags:
+    - Self-supervised learning
+    - Foundation models
+    - Computational pathology
+- title: FM-Bench
+  image: /assets/images/projects/fm-bench-wsi.png
+  image_width: 1254
+  image_height: 1254
+  category: Whole-slide pathology benchmarking
+  description: 200 TB+ of WSI data processed, with inventories spanning 47 WSI datasets and 20 patch-level datasets across diverse organs and pathology tasks.
+  url: /fm-bench/
+  tags:
+    - 200 TB+ processed
+    - 47 WSI datasets
+    - 20 patch datasets
+- title: Agentic AI in Computational Pathology
+  image: /assets/images/projects/agentic-ai-cpath-illustration.png
+  image_width: 1254
+  image_height: 1254
+  category: Agents & computational pathology
+  description: An interactive catalog of pathology agents and copilots, covering diagnostic reasoning, slide navigation, multi-agent systems, tool use, and evaluation, with links to the underlying research.
+  url: https://researchsubmissions66.github.io/Agentic-AI-CPath/
+  tags:
+    - Agentic AI
+    - Computational pathology
+    - Research catalog
+- title: Pathology Foundation Models
+  image: /assets/images/projects/pathology-foundation-models-illustration.png
+  image_width: 1254
+  image_height: 1254
+  category: Computational pathology
+  description: An interactive catalog of pathology foundation models, organized by model family and application, with summaries of pretraining data, key ideas, and links to papers, code, and model releases.
+  url: https://dibalokechanda.github.io/PFMs/
+  tags:
+    - Foundation models
+    - Vision-language
+    - Model taxonomy
+- title: RL Cheatsheet
+  image: /assets/images/projects/reinforcement-learning.png
+  image_width: 1254
+  image_height: 1254
+  category: Reinforcement learning
+  description: An interactive explorer of reinforcement learning concepts and algorithm families, bringing together a navigable taxonomy, equations, notation, and visual comparisons.
+  url: https://dibalokechanda.github.io/rl-cheatsheet/
+  tags:
+    - Reinforcement learning
+    - Algorithms
+    - Equations
+- title: LLMViz
+  image: /assets/images/projects/transformer.png
+  image_width: 1254
+  image_height: 1254
+  category: Language model internals
+  description: A visual guide to the design choices inside language models. Explore the forward pass, compare architecture families, and trace real model configurations through the design space.
+  url: https://llmviz.github.io/
+  tags:
+    - LLMs
+    - Transformers
+    - Architecture
+- title: RAGViz
+  image: /assets/images/projects/rag-pipeline.png
+  image_width: 1254
+  image_height: 1254
+  category: Retrieval-augmented generation
+  description: An interactive map of vanilla RAG, GraphRAG variants, and agentic retrieval, with stage-by-stage explanations, worked mathematics, and code examples.
+  url: https://ragviz.github.io/
+  tags:
+    - RAG
+    - GraphRAG
+    - Agents
