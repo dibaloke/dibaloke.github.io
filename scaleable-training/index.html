@@ -98,24 +98,6 @@
       --stage-background: linear-gradient(180deg, #dcd6e3, #e2dee7 35%, #e9e6ec 68%, #efeef1);
       background: var(--stage-background);
     }
-    .stage::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      right: clamp(-100px, -5cqw, -32px);
-      bottom: clamp(-120px, -9dvh, -44px);
-      width: clamp(220px, 37cqw, 590px);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      background:
-        radial-gradient(ellipse at 31% 16%, #fbfdff 5%, #eff6ff 14%, #eff6ff00 42%),
-        radial-gradient(ellipse at 76% 54%, #e9f2ff 3%, #dae7fc 12%, #dae7fc00 36%),
-        radial-gradient(ellipse at 39% 87%, #294d89 4%, #5072ab 17%, #5072ab00 52%),
-        radial-gradient(circle closest-side, #bdcde7 34%, #acbfdf 72%, #7692bd 94%, #a9c2e4);
-      box-shadow: inset 2px 7px 14px #ffffffc9, 0 16px 48px #2a4a7a19;
-      opacity: .62;
-      pointer-events: none;
-    }
     .slide {
       --u: min(1cqw, 1.7dvh);
       --top-space: max(72px, calc(6.3 * var(--u)));
