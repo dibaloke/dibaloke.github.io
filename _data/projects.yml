@@ -86,3 +86,14 @@
     - Oncology
     - Computational pathology
     - Interactive atlas
+- title: Scaleable Training
+  image: /assets/images/projects/scaleable-training.png
+  image_width: 1598
+  image_height: 1116
+  category: Distributed deep learning
+  description: An illustrated deck on scaling PyTorch training from one GPU to a cluster, covering DDP and FSDP, memory and performance tuning, SLURM, DeepSpeed and Ray, hyperparameter search, and experiment tracking.
+  url: /scaleable-training/
+  tags:
+    - PyTorch
+    - Distributed training
+    - Experiment tracking
