@@ -1,7 +1,7 @@
 - title: A Trip to CNN Fundamentals
-  image: /assets/images/projects/cnn-fundamentals.png
-  image_width: 1966
-  image_height: 688
+  image: /assets/images/projects/cnn-fundamentals-map.png
+  image_width: 2048
+  image_height: 1019
   category: Convolutional neural networks
   description: An interactive visual guide to convolutional networks, exploring convolution operations, building blocks, multi-scale architectures, and attention through illustrated explanations and PyTorch examples.
   url: /cnn-fundamentals/
