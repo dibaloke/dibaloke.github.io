@@ -38,19 +38,17 @@ redirect_from:
   <div class="section-heading"><div><h2 id="projects-title">Selected Projects</h2></div></div>
   <div class="project-grid">
     {% for project in site.data.projects %}
-    {% assign project_url = project.url | relative_url %}{% if project.url contains '://' %}{% assign project_url = project.url %}{% endif %}
-    <article class="resource-card project-card">
-      <a class="project-visual" href="{{ project_url }}" aria-label="Explore {{ project.title }}"><img src="{{ project.image | relative_url }}" alt="" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy" decoding="async"></a>
-      <div class="project-content">
-      <p class="card-label">{{ project.category }}</p>
-      <h3><a href="{{ project_url }}">{{ project.title }} {% include academic/icon.html name="arrow-up-right" %}</a></h3>
-      <p>{{ project.description }}</p>
-      <div class="tag-list" aria-label="Project topics">{% for tag in project.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>
-      <a class="text-link" href="{{ project_url }}" aria-label="Explore {{ project.title }}">Explore project {% include academic/icon.html name="arrow-up-right" %}</a>
-      </div>
-    </article>
+    {% include academic/project-card.html project=project %}
     {% endfor %}
   </div>
+  <section class="project-series" aria-labelledby="llm-architecture-title">
+    <div class="section-heading"><div><h3 id="llm-architecture-title">Deep Dive into LLM Architecture’s</h3><p>Interactive visual guides to the building blocks of language models, from text and attention to experts and state space methods.</p></div></div>
+    <div class="project-grid">
+      {% for project in site.data.llm_architecture_projects %}
+      {% include academic/project-card.html project=project heading="h4" %}
+      {% endfor %}
+    </div>
+  </section>
 </section>
 
 <section class="home-section notes-section" aria-labelledby="news-title">

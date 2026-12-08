@@ -1,0 +1,77 @@
+- title: Tokenization
+  image: /assets/images/projects/llm-tokenization.png
+  image_width: 1408
+  image_height: 800
+  category: Text & token representations
+  description: Explore how text becomes token IDs and embeddings, with interactive explanations of BPE, WordPiece, SentencePiece, special tokens, and vocabulary trade-offs.
+  url: /llm-architecture/tokenization/
+  tags:
+    - Tokenization
+    - BPE
+    - Embeddings
+- title: Attention
+  image: /assets/images/projects/llm-attention.png
+  image_width: 1408
+  image_height: 800
+  category: Attention mechanisms
+  description: Follow queries, keys, and values through self-attention, then compare multi-head, grouped-query, sliding-window, latent, sparse, linear, and differential attention.
+  url: /llm-architecture/attention/
+  tags:
+    - Attention
+    - KV cache
+    - Efficiency
+- title: Positional Encoding
+  image: /assets/images/projects/llm-positional-encoding.png
+  image_width: 1408
+  image_height: 800
+  category: Position & context
+  description: Discover how language models represent order, from sinusoidal and learned positions to ALiBi, RoPE, NoPE, and context extension with YaRN and LongRoPE.
+  url: /llm-architecture/positional-encoding/
+  tags:
+    - RoPE
+    - Positional encoding
+    - Long context
+- title: Norms
+  image: /assets/images/projects/llm-norms.png
+  image_width: 1408
+  image_height: 800
+  category: Normalization & stability
+  description: Build intuition for LayerNorm, RMSNorm, pre-norm and post-norm placement, QK-Norm, and QK-Clip through visual explanations and code.
+  url: /llm-architecture/norms/
+  tags:
+    - LayerNorm
+    - RMSNorm
+    - Training stability
+- title: Mixture of Experts
+  image: /assets/images/projects/llm-mixture-of-experts.png
+  image_width: 1408
+  image_height: 800
+  category: Feed-forward networks & routing
+  description: Trace feed-forward networks and SwiGLU into dense and sparse expert models, including routing, load balancing, latent experts, and binary-tree routing.
+  url: /llm-architecture/mixture-of-experts/
+  tags:
+    - MoE
+    - SwiGLU
+    - Expert routing
+- title: Residual Stream & LM Head
+  image: /assets/images/projects/llm-residual-stream-lm-head.png
+  image_width: 1408
+  image_height: 800
+  category: Residual connections & prediction
+  description: Connect the residual stream to next-token prediction, exploring the LM head, autoregressive loss, training and generation, and stable hyper-connections.
+  url: /llm-architecture/residual-stream-lm-head/
+  tags:
+    - Residual stream
+    - LM head
+    - Next-token prediction
+- title: State Space Methods
+  image: /assets/images/projects/llm-state-space-methods.png
+  image_width: 1408
+  image_height: 800
+  category: State space sequence models
+  description: Work from states and continuous dynamics to discrete recurrences, then explore HiPPO, S4, selection, and Mamba with diagrams and code.
+  url: /llm-architecture/state-space-methods/
+  tags:
+    - State space models
+    - S4
+    - Mamba
