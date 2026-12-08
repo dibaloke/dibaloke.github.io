@@ -564,3 +564,5 @@ html:not(.js) .work-arrow{display:none}
 .project-series .project-content .card-label{font-size:.875rem}
 .project-series .project-card .tag{font-size:.875rem}
 .project-series .project-content>p:not(.card-label){font-size:1rem;line-height:1.7}
+
+.project-visual picture{display:block;width:100%;height:100%}

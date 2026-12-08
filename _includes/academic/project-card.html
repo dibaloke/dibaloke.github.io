@@ -2,7 +2,7 @@
 {% assign heading = include.heading | default: "h3" %}
     {% assign project_url = project.url | relative_url %}{% if project.url contains '://' %}{% assign project_url = project.url %}{% endif %}
     <article class="resource-card project-card">
-      <a class="project-visual" href="{{ project_url }}" aria-label="Explore {{ project.title }}"><img src="{{ project.image | relative_url }}" alt="" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy" decoding="async"></a>
+      <a class="project-visual" href="{{ project_url }}" aria-label="Explore {{ project.title }}">{% if project.image_static %}<picture><source media="(prefers-reduced-motion: reduce)" srcset="{{ project.image_static | relative_url }}">{% endif %}<img src="{{ project.image | relative_url }}" alt="" width="{{ project.image_width }}" height="{{ project.image_height }}" loading="lazy" decoding="async">{% if project.image_static %}</picture>{% endif %}</a>
       <div class="project-content">
       <p class="card-label">{{ project.category }}</p>
       <{{ heading }}><a href="{{ project_url }}">{{ project.title }} {% include academic/icon.html name="arrow-up-right" %}</a></{{ heading }}>

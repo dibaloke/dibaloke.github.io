@@ -24,7 +24,7 @@ Node.js is not needed for the redesigned site. The existing `package.json` and l
 | `_data/publications.yml` | Publication titles, authors, venues, and resource links |
 | `_data/research.yml` | Research interests |
 | `_data/projects.yml` | Selected project cards |
-| `_data/llm_architecture_projects.yml` | LLM architecture project cards and slide thumbnails |
+| `_data/llm_architecture_projects.yml` | LLM architecture project cards and animated concept thumbnails |
 | `llm-architecture/` | Standalone LLM architecture presentations |
 | `_data/news.yml` | Dated research updates |
 | `_data/writing.yml` | Technical writing and learning resources |
