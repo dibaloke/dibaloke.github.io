@@ -80,6 +80,7 @@ redirect_from:
     <li>International Journal of Computational Intelligence Systems</li>
     <li>International Journal of Multimedia Information Retrieval</li>
     <li>Artificial Intelligence Review</li>
+    <li>Signal, Image and Video Processing</li>
   </ul>
 </section>
 
