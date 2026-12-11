@@ -6212,6 +6212,11 @@
       .slide.ddp-walk.sc-nocode .dino-eq .walk-note { min-height: 0; font-size: clamp(13px, min(1.16vw, 2.06dvh), 24px); }
       .slide.ddp-walk.sc-nocode .walk-points { gap: 6px; }
     }
+    @media (min-width: 901px) {
+      /* Let wrapped explanations set the card height on the tokenizer comparison. */
+      #tk-levels .dino-side { height: auto; min-height: 0; }
+      #tk-levels .dino-eq { flex: 1 0 auto; }
+    }
     /* /SCALE:NOCODE */
     /* SCALE:SURFACES per-rank loss surfaces on the local-gradients slide */
     .sc-sf-mesh path { stroke-linejoin: round; }
