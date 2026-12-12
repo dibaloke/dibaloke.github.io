@@ -291,7 +291,7 @@
   .publication-year { margin: 24px 0 6px; font: 500 25px/1.2 var(--serif); }
   .publication-list { list-style: none; margin: 0; padding: 0; }
   .publication-list li { padding: 11px 0; border-bottom: 1px solid var(--line); }
-  .publication-list a { font-weight: 600; }
+  .publication-list li > a { font-weight: 600; }
   .publication-project { display: block; color: var(--ink); font-weight: 700; }
   .publication-meta { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
   @media (max-width: 480px) {
@@ -6539,7 +6539,8 @@ const COMPANY_PRODUCT_REVIEWS = {
 };
 
 
-// Selected publications by organization, newest year first. Entries are title, venue, link, and optional project name.
+// Selected lab-led papers, newest year first.
+// Entries are title, venue, paper URL, optional project name, and optional attribution source.
 const LAB_PUBLICATIONS = {
   ai4path: {
     catalogUrl: "https://u.osu.edu/niazilab/publications/",
@@ -6551,7 +6552,10 @@ const LAB_PUBLICATIONS = {
         ["Morphology-Aware Prognostic Model for Five-Year Survival Prediction in Colorectal Cancer from H&E Whole Slide Images: A Study Using Multi-Center Clinical Trial Cohort", "Cancers", "https://doi.org/10.3390/cancers18071150"],
         ["Unified Multi-Foundation-Model Slide Representation for Pan-Cancer Recognition and Text-Guided Tumor Localization", "arXiv preprint", "https://arxiv.org/abs/2604.22846"],
         ["MorphDistill: Distilling Unified Morphological Knowledge from Pathology Foundation Models for Colorectal Cancer Survival Prediction", "arXiv preprint", "https://arxiv.org/abs/2604.06390"],
-        ["PathoScribe: Transforming Pathology Data into a Living Library with a Unified LLM-Driven Framework for Semantic Retrieval and Clinical Integration", "arXiv preprint", "https://arxiv.org/abs/2603.08935"]
+        ["PathoScribe: Transforming Pathology Data into a Living Library with a Unified LLM-Driven Framework for Semantic Retrieval and Clinical Integration", "arXiv preprint", "https://arxiv.org/abs/2603.08935"],
+        ["A spatially aware deep learning framework for multiscale cellular ecology profiling to predict 5-year recurrence in invasive lung adenocarcinoma", "npj Digital Medicine", "https://doi.org/10.1038/s41746-026-03264-3", "PathRosetta", "https://github.com/AI4Path-Lab/PathRosetta"],
+        ["Inferring clinically relevant molecular subtypes of pancreatic cancer from routine histopathology using deep learning", "Communications Medicine", "https://doi.org/10.1038/s43856-026-01952-5", "PanSubNet", "https://github.com/AI4Path-Lab/PanSubNet"],
+        ["GenoGlyph: Pan-cancer genomic mutation inference and risk stratification from diagnostic histopathology slides", "Research Square preprint", "https://doi.org/10.21203/rs.3.rs-10158096/v1", "GenoGlyph", "https://abrehmaaan.github.io/"]
       ] },
       { year: 2025, papers: [
         ["HistoChat: Instruction-tuning multimodal vision language assistant for colorectal histopathology on limited data", "Patterns", "https://doi.org/10.1016/j.patter.2025.101284"]
@@ -6574,6 +6578,9 @@ const LAB_PUBLICATIONS = {
       { year: 2023, papers: [
         ["Synthetic whole-slide image tile generation with gene expression profile-infused deep generative models", "Cell Reports Methods", "https://pubmed.ncbi.nlm.nih.gov/37671024/", "RNA-GAN"],
         ["Spatial cellular architecture predicts prognosis in glioblastoma", "Nature Communications", "https://www.nature.com/articles/s41467-023-39933-0", "GBM360"]
+      ] },
+      { year: 2019, papers: [
+        ["Deep learning with multimodal representation for pancancer prognosis prediction", "Bioinformatics", "https://doi.org/10.1093/bioinformatics/btz342", "", "https://github.com/gevaertlab/MultimodalPrognosis"]
       ] }
     ]
   },
@@ -6582,11 +6589,10 @@ const LAB_PUBLICATIONS = {
     years: [
       { year: 2026, papers: [
         ["A comprehensive computational pathology atlas for multi-cancer tumor microenvironment characterization and prognosis prediction", "npj Digital Medicine", "https://www.nature.com/articles/s41746-026-03181-5"],
-        ["Deep-learning triage of three-dimensional pathology datasets for comprehensive and efficient pathologist assessments", "Nature Biomedical Engineering", "https://doi.org/10.1038/s41551-026-01760-1", "TRICARE"],
         ["A deep learning framework to iDentify prOgnostically releVant cancEr Regions (DOVER) within whole slide histopathology images", "Cancer Letters", "https://doi.org/10.1016/j.canlet.2025.218134", "DOVER"]
       ] },
       { year: 2025, papers: [
-        ["Development and Validation of an Artificial Intelligence Digital Pathology Biomarker to Predict Benefit of Long-Term Hormonal Therapy and Radiotherapy in Men With High-Risk Prostate Cancer Across Multiple Phase III Trials", "Journal of Clinical Oncology", "https://doi.org/10.1200/JCO.24.00365"]
+        ["A Computational Pathology Model to Predict Docetaxel Benefit in Localized High-Risk and Metastatic Prostate Cancer", "Clinical Cancer Research (online first)", "https://doi.org/10.1158/1078-0432.CCR-25-3327", "APIC", "https://github.com/srmedinac/APIC"]
       ] }
     ]
   },
@@ -6594,18 +6600,8 @@ const LAB_PUBLICATIONS = {
     catalogUrl: "https://octopath.org/publications.html",
     years: [
       { year: 2026, papers: [
-        ["Training-Free Out-of-Distribution Detection for Pathology Whole-Slide Images", "arXiv preprint", "https://arxiv.org/abs/2608.01407", "ZIO"]
-      ] },
-      { year: 2024, papers: [
-        ["Demographic bias in misdiagnosis by computational pathology models", "Nature Medicine", "https://www.nature.com/articles/s41591-024-02885-z"]
-      ] },
-      { year: 2022, papers: [
-        ["Artificial intelligence for multimodal data integration in oncology", "Cancer Cell", "https://doi.org/10.1016/j.ccell.2022.09.012"],
-        ["Pan-cancer integrative histology-genomic analysis via multimodal deep learning", "Cancer Cell", "https://www.sciencedirect.com/science/article/pii/S1535610822003178", "PORPOISE"],
-        ["Federated learning for computational pathology on gigapixel whole slide images", "Medical Image Analysis", "https://www.sciencedirect.com/science/article/pii/S1361841521003431", "HistoFL"]
-      ] },
-      { year: 2021, papers: [
-        ["AI-based pathology predicts origins for cancers of unknown primary", "Nature", "https://doi.org/10.1038/s41586-021-03512-4", "TOAD"]
+        ["Training-Free Out-of-Distribution Detection for Pathology Whole-Slide Images", "arXiv preprint", "https://arxiv.org/abs/2608.01407", "ZIO", "https://github.com/muskahya/ZIO"],
+        ["Outcome-Guided Contrastive Learning for Survival Prediction from Histopathology Images", "arXiv preprint", "https://arxiv.org/abs/2612.08446", "TRACE", "https://github.com/OctopathLab/TRACE"]
       ] }
     ]
   },
@@ -6617,6 +6613,9 @@ const LAB_PUBLICATIONS = {
         ["nnMIL: a generalizable multiple instance learning framework for computational pathology", "Nature Biomedical Engineering", "https://doi.org/10.1038/s41551-026-01767-8"],
         ["Cellular architecture and neighborhood-informed virtual spatial tumor profiling from histopathology", "Cell", "https://doi.org/10.1016/j.cell.2026.05.031", "CANVAS"],
         ["AI-enabled virtual spatial proteomics from histopathology for interpretable biomarker discovery in lung cancer", "Nature Medicine", "https://www.nature.com/articles/s41591-025-04060-4"]
+      ] },
+      { year: 2025, papers: [
+        ["A vision–language foundation model for precision oncology", "Nature", "https://doi.org/10.1038/s41586-024-08378-w", "MUSK", "https://github.com/lilab-stanford/MUSK"]
       ] }
     ]
   },
@@ -6627,7 +6626,7 @@ const LAB_PUBLICATIONS = {
         ["A multimodal foundation model for molecular and morphologic data in oncology", "Nature Cancer", "https://www.nature.com/articles/s43018-026-01252-w", "THREADS"],
         ["Discrete Neural Interlingua for Ontology-Agnostic EHR Modeling", "arXiv preprint", "https://arxiv.org/abs/2610.27047", "MEDIATOR"],
         ["Beyond Sparse Captions: Aligning Slide-Level Text and Patch-Level Vision in Pathology", "arXiv preprint", "https://arxiv.org/abs/2610.17233", "LIMIT / CONCH-Z"],
-        ["VIPER: An Expert-Curated Benchmark for Vision-Language Models in Veterinary Pathology", "arXiv preprint", "https://arxiv.org/abs/2608.26382"],
+        ["VIPER: An Expert-Curated Benchmark for Vision-Language Models in Veterinary Pathology", "NeurIPS · Co-led with Jaume Lab", "https://arxiv.org/abs/2608.26382", "VIPER", "https://github.com/mahmoodlab/viper#acknowledgements"],
         ["Mixture of Mini Experts: Overcoming the Linear Layer Bottleneck in Multiple Instance Learning", "ICLR", "https://proceedings.iclr.cc/paper_files/paper/2026/hash/87425754bcc35f2bc62ef4a421a772d6-Abstract-Conference.html"],
         ["Towards Spatial Transcriptomics-driven Pathology Foundation Models", "arXiv preprint", "https://arxiv.org/abs/2602.14177", "SEAL"]
       ] },
@@ -6635,7 +6634,8 @@ const LAB_PUBLICATIONS = {
         ["A multimodal whole-slide foundation model for pathology", "Nature Medicine", "https://doi.org/10.1038/s41591-025-03982-3", "TITAN"],
         ["A Foundation Model for Spatial Proteomics", "arXiv preprint", "https://arxiv.org/abs/2506.03373", "KRONOS"],
         ["AI-driven 3D Spatial Transcriptomics", "arXiv preprint", "https://arxiv.org/abs/2502.17761", "VORTEX"],
-        ["Accelerating Data Processing and Benchmarking of AI Models for Pathology", "arXiv preprint", "https://arxiv.org/abs/2502.06750", "TRIDENT / Patho-Bench"]
+        ["Accelerating Data Processing and Benchmarking of AI Models for Pathology", "arXiv preprint", "https://arxiv.org/abs/2502.06750", "TRIDENT / Patho-Bench"],
+        ["Do Multiple Instance Learning Models Transfer?", "ICML", "https://arxiv.org/abs/2506.09022", "MIL-Lab", "https://github.com/mahmoodlab/MIL-Lab"]
       ] },
       { year: 2024, papers: [
         ["Towards a general-purpose foundation model for computational pathology", "Nature Medicine", "https://www.nature.com/articles/s41591-024-02857-3", "UNI"],
@@ -6647,7 +6647,9 @@ const LAB_PUBLICATIONS = {
         ["Multistain Pretraining for Slide Representation Learning in Pathology", "ECCV", "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/4788_ECCV_2024_paper.php", "MADELEINE"],
         ["Modeling Dense Multimodal Interactions Between Biological Pathways and Histology for Survival Prediction", "CVPR", "https://openaccess.thecvf.com/content/CVPR2024/html/Jaume_Modeling_Dense_Multimodal_Interactions_Between_Biological_Pathways_and_Histology_for_Survival_Prediction_CVPR_2024_paper.html", "SurvPath"],
         ["Multimodal Prototyping for cancer survival prediction", "ICML", "https://proceedings.mlr.press/v235/song24b.html", "MMP"],
-        ["MAPS: pathologist-level cell type annotation from tissue images through machine learning", "Nature Communications", "https://www.nature.com/articles/s41467-023-44188-w"]
+        ["MAPS: pathologist-level cell type annotation from tissue images through machine learning", "Nature Communications", "https://www.nature.com/articles/s41467-023-44188-w"],
+        ["Morphological Prototyping for Unsupervised Slide Representation Learning in Computational Pathology", "CVPR", "https://openaccess.thecvf.com/content/CVPR2024/html/Song_Morphological_Prototyping_for_Unsupervised_Slide_Representation_Learning_in_Computational_Pathology_CVPR_2024_paper.html", "PANTHER", "https://github.com/mahmoodlab/PANTHER"],
+        ["Transcriptomics-guided Slide Representation Learning in Computational Pathology", "CVPR", "https://openaccess.thecvf.com/content/CVPR2024/html/Jaume_Transcriptomics-guided_Slide_Representation_Learning_in_Computational_Pathology_CVPR_2024_paper.html", "TANGLE", "https://github.com/mahmoodlab/TANGLE"]
       ] },
       { year: 2023, papers: [
         ["Visual Language Pretrained Multiple Instance Zero-Shot Transfer for Histopathology Images", "CVPR", "https://openaccess.thecvf.com/content/CVPR2023/html/Lu_Visual_Language_Pretrained_Multiple_Instance_Zero-Shot_Transfer_for_Histopathology_Images_CVPR_2023_paper.html", "MI-Zero"]
@@ -6656,12 +6658,183 @@ const LAB_PUBLICATIONS = {
         ["Scaling Vision Transformers to Gigapixel Images via Hierarchical Self-Supervised Learning", "CVPR", "https://openaccess.thecvf.com/content/CVPR2022/html/Chen_Scaling_Vision_Transformers_to_Gigapixel_Images_via_Hierarchical_Self-Supervised_Learning_CVPR_2022_paper.html", "HIPT"],
         ["Pan-cancer integrative histology-genomic analysis via multimodal deep learning", "Cancer Cell", "https://doi.org/10.1016/j.ccell.2022.07.004", "PORPOISE"],
         ["Deep learning-enabled assessment of cardiac allograft rejection from endomyocardial biopsies", "Nature Medicine", "https://www.nature.com/articles/s41591-022-01709-2", "CRANE"],
-        ["Pathomic Fusion: An Integrated Framework for Fusing Histopathology and Genomic Features for Cancer Diagnosis and Prognosis", "IEEE Transactions on Medical Imaging", "https://ieeexplore.ieee.org/document/9186053"]
+        ["Pathomic Fusion: An Integrated Framework for Fusing Histopathology and Genomic Features for Cancer Diagnosis and Prognosis", "IEEE Transactions on Medical Imaging", "https://ieeexplore.ieee.org/document/9186053"],
+        ["Fast and scalable search of whole-slide images via self-supervised deep learning", "Nature Biomedical Engineering", "https://doi.org/10.1038/s41551-022-00929-8", "SISH", "https://github.com/mahmoodlab/SISH"],
+        ["Federated learning for computational pathology on gigapixel whole slide images", "Medical Image Analysis", "https://www.sciencedirect.com/science/article/pii/S1361841521003431", "HistoFL", "https://github.com/mahmoodlab/HistoFL"],
+        ["Artificial intelligence for multimodal data integration in oncology", "Cancer Cell · Review", "https://doi.org/10.1016/j.ccell.2022.09.012", "", "https://richarizardd.github.io/publications/#lipkova2022artificial"]
       ] },
       { year: 2021, papers: [
         ["Multimodal Co-Attention Transformer for Survival Prediction in Gigapixel Whole Slide Images", "ICCV", "https://openaccess.thecvf.com/content/ICCV2021/html/Chen_Multimodal_Co-Attention_Transformer_for_Survival_Prediction_in_Gigapixel_Whole_Slide_ICCV_2021_paper.html", "MCAT"],
         ["AI-based pathology predicts origins for cancers of unknown primary", "Nature", "https://www.nature.com/articles/s41586-021-03512-4", "TOAD"],
-        ["Data-efficient and weakly supervised computational pathology on whole-slide images", "Nature Biomedical Engineering", "https://www.nature.com/articles/s41551-020-00682-w", "CLAM"]
+        ["Data-efficient and weakly supervised computational pathology on whole-slide images", "Nature Biomedical Engineering", "https://www.nature.com/articles/s41551-020-00682-w", "CLAM"],
+        ["Whole Slide Images are 2D Point Clouds: Context-Aware Survival Prediction using Patch-based Graph Convolutional Networks", "MICCAI", "https://doi.org/10.1007/978-3-030-87237-3_33", "Patch-GCN", "https://github.com/mahmoodlab/Patch-GCN"]
+      ] }
+    ]
+  },
+  jaume: {
+    catalogUrl: "https://guillaumejaume.github.io/publications/",
+    years: [
+      { year: 2026, papers: [
+        ["VIPER: An Expert-Curated Benchmark for Vision-Language Models in Veterinary Pathology", "NeurIPS · Co-led with Mahmood Lab", "https://arxiv.org/abs/2608.26382", "VIPER", "https://github.com/mahmoodlab/viper#acknowledgements"]
+      ] }
+    ]
+  },
+  kimia: {
+    years: [
+      { year: 2026, papers: [
+        ["WILSON – a pathology foundation model framework for patient-level analysis and diagnostic text generation", "arXiv preprint", "https://arxiv.org/abs/2609.25123", "WILSON", "https://saghiralfasly.github.io/"]
+      ] },
+      { year: 2025, papers: [
+        ["Validation of Histopathology Foundation Models through Whole Slide Image Retrieval", "Scientific Reports", "https://doi.org/10.1038/s41598-025-87878-z", "", "https://saghiralfasly.github.io/"],
+        ["Semantic and Visual Crop-Guided Diffusion Models for Heterogeneous Tissue Synthesis in Histopathology", "NeurIPS", "https://arxiv.org/abs/2509.17847", "HeteroTissueDiffuse", "https://github.com/KimiaLabMayo/hetero_tissue_diffuse"]
+      ] },
+      { year: 2024, papers: [
+        ["Rotation-Agnostic Image Representation Learning for Digital Pathology", "CVPR", "https://openaccess.thecvf.com/content/CVPR2024/html/Alfasly_Rotation-Agnostic_Image_Representation_Learning_for_Digital_Pathology_CVPR_2024_paper.html", "PathDino", "https://github.com/KimiaLabMayo/PathDino"],
+        ["Foundation Models for Histopathology—Fanfare or Flair", "Mayo Clinic Proceedings: Digital Health", "https://doi.org/10.1016/j.mcpdig.2024.02.003", "", "https://github.com/KimiaLabMayo/HistopathologyFeatureExtractors"]
+      ] }
+    ]
+  },
+  shen: {
+    years: [
+      { year: 2026, papers: [
+        ["TRIAGE-MIL: Multi-Axis Instance Selection and Semantic Hypergraph Modeling for Survival Prediction from Whole-Slide Images", "MICCAI", "https://doi.org/10.1007/978-3-032-38172-9_62", "TRIAGE-MIL", "https://github.com/barathi-1993/TRIAGE-MIL"]
+      ] },
+      { year: 2025, papers: [
+        ["STARC-9: A Large-scale Dataset for Multi-Class Tissue Classification for CRC Histopathology", "NeurIPS Datasets and Benchmarks", "https://openreview.net/forum?id=rGWjTlK6Ev", "STARC-9", "https://github.com/barathi-1993/STARC-9"]
+      ] }
+    ]
+  },
+  kather: {
+    years: [
+      { year: 2026, papers: [
+        ["Counterfactual Diffusion Models Provide Interpretable Explanations of Artificial Intelligence Models in Pathology", "Cancer Research", "https://doi.org/10.1158/0008-5472.CAN-25-5645", "MoPaDi", "https://github.com/KatherLab/mopadi#reference"]
+      ] },
+      { year: 2025, papers: [
+        ["Unsupervised Foundation Model-Agnostic Slide-Level Representation Learning", "CVPR", "https://openaccess.thecvf.com/content/CVPR2025/html/Lenz_Unsupervised_Foundation_Model-Agnostic_Slide-Level_Representation_Learning_CVPR_2025_paper.html", "COBRA", "https://github.com/KatherLab/COBRA#citation"]
+      ] },
+      { year: 2024, papers: [
+        ["From whole-slide image to biomarker prediction: end-to-end weakly supervised deep learning in computational pathology", "Nature Protocols (online first)", "https://doi.org/10.1038/s41596-024-01047-2", "STAMP", "https://github.com/KatherLab/STAMP#citation"]
+      ] }
+    ]
+  },
+  yu: {
+    catalogUrl: "https://yulab.hms.harvard.edu/publications/",
+    years: [
+      { year: 2025, papers: [
+        ["Contrastive learning enhances fairness in pathology artificial intelligence systems", "Cell Reports Medicine", "https://pubmed.ncbi.nlm.nih.gov/41406939/", "FAIR-Path", "https://github.com/hms-dbmi/fairpath"],
+        ["Uncertainty-aware ensemble of foundation models differentiates glioblastoma from its mimics", "Nature Communications", "https://doi.org/10.1038/s41467-025-64249-6", "PICTURE", "https://github.com/hms-dbmi/PICTURE"]
+      ] },
+      { year: 2024, papers: [
+        ["A pathology foundation model for cancer diagnosis and prognosis prediction", "Nature", "https://doi.org/10.1038/s41586-024-07894-z", "CHIEF", "https://github.com/hms-dbmi/CHIEF"]
+      ] },
+      { year: 2023, papers: [
+        ["Machine learning for cryosection pathology predicts the 2021 WHO classification of glioma", "Med", "https://pubmed.ncbi.nlm.nih.gov/37421953/", "CHARM", "https://github.com/hms-dbmi/charm"],
+        ["Histopathology images predict multi-omics aberrations and prognoses in colorectal cancer patients", "Nature Communications", "https://pubmed.ncbi.nlm.nih.gov/37055393/", "MOMA", "https://github.com/hms-dbmi/MOMA"]
+      ] },
+      { year: 2021, papers: [
+        ["Integrative multiomics-histopathology analysis for breast cancer classification", "npj Breast Cancer", "https://pubmed.ncbi.nlm.nih.gov/34845230/", "", "https://github.com/hms-dbmi/breastCaPathologyTranscriptomics"]
+      ] }
+    ]
+  },
+  radboud: {
+    catalogUrl: "https://www.computationalpathologygroup.eu/publications/",
+    years: [
+      { year: 2026, papers: [
+        ["DALPHIN: Benchmarking Digital Pathology AI Copilots Against Pathologists on an Open Multicentric Dataset", "arXiv preprint", "https://arxiv.org/abs/2605.03544", "DALPHIN", "https://github.com/computationalpathologygroup/DALPHIN"]
+      ] },
+      { year: 2022, papers: [
+        ["Artificial intelligence for diagnosis and Gleason grading of prostate cancer: the PANDA challenge", "Nature Medicine", "https://doi.org/10.1038/s41591-021-01620-2", "PANDA", "https://github.com/DIAGNijmegen/panda-challenge"]
+      ] },
+      { year: 2021, papers: [
+        ["Neural Image Compression for Gigapixel Histopathology Image Analysis", "IEEE Transactions on Pattern Analysis and Machine Intelligence", "https://doi.org/10.1109/TPAMI.2019.2936841", "", "https://github.com/DIAGNijmegen/neural-image-compression"]
+      ] },
+      { year: 2020, papers: [
+        ["Automated deep-learning system for Gleason grading of prostate cancer using biopsies: a diagnostic study", "The Lancet Oncology", "https://doi.org/10.1016/S1470-2045(19)30739-9", "", "https://www.computationalpathologygroup.eu/publications/bult20/"]
+      ] },
+      { year: 2019, papers: [
+        ["From Detection of Individual Metastases to Classification of Lymph Node Status at the Patient Level: The CAMELYON17 Challenge", "IEEE Transactions on Medical Imaging", "https://doi.org/10.1109/TMI.2018.2867350", "CAMELYON17", "https://www.computationalpathologygroup.eu/projects/camelyon17/"]
+      ] },
+      { year: 2017, papers: [
+        ["Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer", "JAMA", "https://doi.org/10.1001/jama.2017.14585", "CAMELYON16", "https://github.com/computationalpathologygroup/Camelyon16"]
+      ] }
+    ]
+  },
+  atlaslab: {
+    catalogUrl: "https://atlasanalyticslab.github.io/publications/",
+    years: [
+      { year: 2026, papers: [
+        ["Masked Feature Encoding for Large-Scale Whole Slide Image Representation", "ACCV", "https://arxiv.org/abs/2610.10225", "MFE-MIL", "https://github.com/AtlasAnalyticsLab/MFE-MIL"],
+        ["Gated Spatial Redundancy Projection for Pathology Transformer Attentions", "BMVC", "https://arxiv.org/abs/2608.08374", "GatedSRP", "https://github.com/AtlasAnalyticsLab/GatedSRP"],
+        ["WSI-Lab: A Pathologist-Inspired, High-Throughput RL Environment for Sequential Whole-Slide Analysis", "NeurIPS Workshop on Reinforcement Learning for Experimental Sciences", "https://openreview.net/forum?id=y5vMVs7QSp", "WSI-Lab", "https://atlasanalyticslab.github.io/publications/"],
+        ["Simple Token-Efficient Vision-Language Model for Case-level Pathology Synoptic Report Generation", "DeLTA", "https://arxiv.org/abs/2605.30716", "PathoSynVLM", "https://github.com/AtlasAnalyticsLab/PathoSynVLM"],
+        ["MOOZY: A Patient-First Foundation Model for Computational Pathology", "ECCV", "https://arxiv.org/abs/2603.27048", "MOOZY", "https://github.com/AtlasAnalyticsLab/MOOZY"],
+        ["AtlasPatch: Efficient Tissue Detection and High-throughput Patch Extraction for Computational Pathology at Scale", "arXiv preprint", "https://arxiv.org/abs/2602.03998", "AtlasPatch", "https://github.com/AtlasAnalyticsLab/AtlasPatch"]
+      ] },
+      { year: 2024, papers: [
+        ["Vim4Path: Self-Supervised Vision Mamba for Histopathology Images", "CVPR Workshops", "https://doi.org/10.1109/CVPRW63382.2024.00683", "Vim4Path", "https://github.com/AtlasAnalyticsLab/Vim4Path"]
+      ] }
+    ]
+  },
+  zhihuang: {
+    years: [
+      { year: 2026, papers: [
+        ["PathCowork: Learning from real-world pathology practice to build AI copilots", "arXiv preprint", "https://arxiv.org/abs/2610.39441", "PathCowork", "https://github.com/zhihuanglab/PathCowork"],
+        ["Melan-Dx: a knowledge-enhanced vision-language framework improves differential diagnosis of melanocytic neoplasm pathology", "npj Digital Medicine", "https://doi.org/10.1038/s41746-026-02357-3", "Melan-Dx", "https://github.com/zhihuanglab/Melan-Dx-code"],
+        ["CytoFormer: A Molecularly Supervised Cell Foundation Model for Histopathology Cell Classification", "arXiv preprint", "https://arxiv.org/abs/2608.16718", "CytoFormer", "https://github.com/zhihuanglab/CytoFormer"],
+        ["Linking spatial biology and clinical histology via Haiku", "arXiv preprint", "https://arxiv.org/abs/2605.00925", "Haiku", "https://github.com/zhihuanglab/Haiku"],
+        ["iSight: Towards expert-AI co-assessment for improved immunohistochemistry staining interpretation", "arXiv preprint", "https://arxiv.org/abs/2602.04063", "iSight", "https://github.com/zhihuanglab/iSight"],
+        ["VISTA-PATH: An interactive foundation model for pathology image segmentation and quantitative analysis in computational pathology", "arXiv preprint", "https://arxiv.org/abs/2601.16451", "VISTA-PATH", "https://github.com/zhihuanglab/VISTA-PATH"]
+      ] },
+      { year: 2025, papers: [
+        ["Pathology-CoT: Learning Visual Chain-of-Thought Agent from Expert Whole Slide Image Diagnosis Behavior", "arXiv preprint", "https://arxiv.org/abs/2510.04587", "Pathology-CoT", "https://github.com/zhihuanglab/Pathology-CoT"],
+        ["A co-evolving agentic AI system for medical imaging analysis", "arXiv preprint", "https://arxiv.org/abs/2509.20279", "TissueLab", "https://github.com/zhihuanglab/TissueLab"]
+      ] }
+    ]
+  },
+  cooper: {
+    years: [
+      { year: 2024, papers: [
+        ["A population-level digital histologic biomarker for enhanced prognosis of invasive breast cancer", "Nature Medicine", "https://doi.org/10.1038/s41591-023-02643-7", "HiPS", "https://github.com/PathologyDataScience/HiPS"],
+        ["A panoptic segmentation dataset and deep-learning approach for explainable scoring of tumor-infiltrating lymphocytes", "npj Breast Cancer", "https://doi.org/10.1038/s41523-024-00663-1", "MuTILs", "https://github.com/PathologyDataScience/MuTILs_Panoptic"]
+      ] }
+    ]
+  },
+  yuan: {
+    years: [
+      { year: 2026, papers: [
+        ["Histopathology-based spatial profiling of immune and molecular features predicts cancer risk in Barrett’s esophagus", "Cancer Research", "https://doi.org/10.1158/0008-5472.CAN-26-1476", "BEACON", "https://github.com/caner-ercan/BEACON"],
+        ["AI-derived tumor-infiltrating lymphocytes enhance the prediction of pathologic complete response in early-stage triple-negative breast cancer", "npj Breast Cancer", "https://doi.org/10.1038/s41523-026-01040-w", "", "https://xi11.github.io/"]
+      ] }
+    ]
+  },
+  zou: {
+    years: [
+      { year: 2024, papers: [
+        ["A pathologist–AI collaboration framework for enhancing diagnostic accuracies and efficiencies", "Nature Biomedical Engineering (online first)", "https://pubmed.ncbi.nlm.nih.gov/38898173/", "nuclei.io", "https://huangzhii.github.io/nuclei-HAI/"]
+      ] },
+      { year: 2023, papers: [
+        ["A visual–language foundation model for pathology image analysis using medical Twitter", "Nature Medicine", "https://doi.org/10.1038/s41591-023-02504-3", "PLIP", "https://github.com/PathologyFoundation/plip"]
+      ] }
+    ]
+  },
+  swang: {
+    years: [
+      { year: 2025, papers: [
+        ["Pisces: A multi-modal data augmentation approach for drug combination synergy prediction", "Cell Genomics", "https://www.cell.com/cell-genomics/fulltext/S2666-979X(25)00148-X", "Pisces", "https://github.com/HanwenXuTHU/Pisces"]
+      ] }
+    ]
+  },
+  haochen: {
+    catalogUrl: "https://hkustsmartlab.github.io/publications/",
+    years: [
+      { year: 2026, papers: [
+        ["Learning from genomics to predict molecular features from histology images", "Nature Communications", "https://doi.org/10.1038/s41467-026-78947-2", "PathLUPI", "https://github.com/HKUSTSMARTLab/HKUSTSMARTLab.github.io/blob/main/_posts/2026-11-02-pathlupi.md"],
+        ["A clinically oriented foundation model for intraoperative pathology", "Nature Medicine", "https://doi.org/10.1038/s41591-026-04703-0", "CRISP", "https://github.com/HKUSTSMARTLab/HKUSTSMARTLab.github.io/blob/main/_posts/2026-09-10-crisp.md"],
+        ["Segment anything in pathology images with natural language", "Nature Computational Science", "https://doi.org/10.1038/s43588-026-01042-5", "PathSegmentor", "https://github.com/HKUSTSMARTLab/HKUSTSMARTLab.github.io/blob/main/_posts/2026-09-10-pathsegmentor.md"]
+      ] },
+      { year: 2025, papers: [
+        ["A generalizable pathology foundation model using a unified knowledge distillation pretraining framework", "Nature Biomedical Engineering", "https://doi.org/10.1038/s41551-025-01488-4", "GPFM", "https://github.com/HKUSTSMARTLab/HKUSTSMARTLab.github.io/blob/main/_posts/2025-09-02-gpfm.md"],
+        ["A multimodal knowledge-enhanced whole-slide pathology foundation model", "Nature Communications", "https://doi.org/10.1038/s41467-025-66220-x", "mSTAR", "https://github.com/HKUSTSMARTLab/HKUSTSMARTLab.github.io/blob/main/_publications/2024_mstar.md"]
       ] }
     ]
   }
@@ -8346,14 +8519,16 @@ function openPublications(n, publications) {
   const years = publications.years.map(({ year, papers }) => `
     <section aria-labelledby='publication-year-${year}'>
       <h3 class='publication-year' id='publication-year-${year}'>${year}</h3>
-      <ul class='publication-list'>${papers.map(([title, venue, url, project]) => `
+      <ul class='publication-list'>${papers.map(([title, venue, url, project, source]) => `
         <li>
           <a href='${esc(url)}' target='_blank' rel='noopener noreferrer'>${project ? `<strong class='publication-project'>${esc(project)}</strong>` : ''}${esc(title)}</a>
-          <p class='publication-meta'>${esc(venue)}</p>
+          <p class='publication-meta'>${esc(venue)}${source ? ` · <a href="${esc(source)}" target="_blank" rel="noopener noreferrer" aria-label="Attribution source for ${esc(title)}">Attribution source</a>` : ''}</p>
         </li>`).join('')}
       </ul>
     </section>`).join('');
-  const catalog = `<a class='publications-catalog' href='${esc(publications.catalogUrl)}' target='_blank' rel='noopener noreferrer'>Visit the lab’s publication catalog</a>`;
+  const catalog = publications.catalogUrl
+    ? `<a class='publications-catalog' href="${esc(publications.catalogUrl)}" target="_blank" rel="noopener noreferrer">Visit the lab’s publication catalog</a>`
+    : '';
   openResourcePanel(n, 'Selected publications', 'Close publications', catalog + years);
 }
 resourceClose.onclick = () => productsPanel.close();
