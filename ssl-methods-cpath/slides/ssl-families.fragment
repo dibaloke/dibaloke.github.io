@@ -1,0 +1,59 @@
+<section class="slide dino-slide ssl-slide" id="ssl-families" data-section="Big picture" aria-labelledby="ssl-title" data-title="Self-supervised learning families" tabindex="-1" hidden>
+          <h2 id="ssl-title">Self-supervised learning</h2>
+          <div class="ssl-layout" style="--ch:760">
+            <div class="dino-canvas ssl-canvas">
+              <svg class="dino-wires ssl-links" viewBox="0 0 1536 760" aria-hidden="true" focusable="false">
+                  <g data-dino-step="2" hidden data-family="pretext"><path pathLength="1" d="M618 360 C554.0 360 554.0 96 490 96"/></g>
+                  <g data-dino-step="3" hidden data-family="contrastive"><path pathLength="1" d="M618 360 C554.0 360 554.0 345 490 345"/></g>
+                  <g data-dino-step="4" hidden data-family="clustering"><path pathLength="1" d="M618 360 C554.0 360 554.0 598 490 598"/></g>
+                  <g data-dino-step="5" hidden data-family="redundancy"><path pathLength="1" d="M918 360 C982.0 360 982.0 670 1046 670"/></g>
+                  <g data-dino-step="6" hidden data-family="masked"><path pathLength="1" d="M918 360 C982.0 360 982.0 123 1046 123"/></g>
+                  <g data-dino-step="7" hidden data-family="distill"><path pathLength="1" d="M918 360 C982.0 360 982.0 412 1046 412"/></g>
+              </svg>
+
+              <div class="dino-b ssl-center" data-dino-step="1" style="--x:618;--y:300;--w:300;--h:120">
+                <b>Self-supervised learning</b>
+                <span>The training signal comes from the images, not labels</span>
+              </div>
+
+                <section class="dino-b ssl-node" data-family="pretext" data-dino-step="2" hidden style="--x:30;--y:0;--w:460;--h:192;--wait:120ms">
+                  <h3>Pretext tasks</h3>
+                  <p>Solve a hand-made puzzle, such as predicting an image’s rotation</p>
+                  <ul class="ssl-methods"><li>Context prediction <small>’15</small></li><li>Jigsaw <small>’16</small></li><li>Colorization <small>’16</small></li><li>Rotation <small>’18</small></li></ul>
+
+                </section>
+                <section class="dino-b ssl-node" data-family="contrastive" data-dino-step="3" hidden style="--x:30;--y:220;--w:460;--h:250;--wait:120ms">
+                  <h3><span class="vx-ttl">Contrastive learning<button type="button" class="vx-open" data-vx-open="vx-contrastive" aria-label="How contrastive learning works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></span></h3>
+                  <p>Pull two views of an image together, push other images apart</p>
+                  <ul class="ssl-methods"><li>CPC <small>’18</small></li><li>MoCo <small>’19</small></li><li>SimCLR <small>’20</small></li><li>MoCo v3 <small>’21</small></li></ul>
+                  <div class="ssl-path"><span>In pathology</span><ul><li>CTransPath (MoCo v3-based), Lunit MoCo v2</li></ul></div>
+                </section>
+                <section class="dino-b ssl-node" data-family="clustering" data-dino-step="4" hidden style="--x:30;--y:500;--w:460;--h:196;--wait:120ms">
+                  <h3><span class="vx-ttl">Clustering and prototypes<button type="button" class="vx-open" data-vx-open="vx-clustering" aria-label="How clustering and prototypes works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></span></h3>
+                  <p>Group features into clusters or prototypes and predict each view’s assignment</p>
+                  <ul class="ssl-methods"><li>DeepCluster <small>’18</small></li><li>SwAV <small>’20</small><i data-family="contrastive" title="Also contrastive learning"></i> <span class="sr-only">(also contrastive learning)</span></li></ul>
+                  <div class="ssl-path"><span>In pathology</span><ul><li>Lunit SwAV</li></ul></div>
+                </section>
+                <section class="dino-b ssl-node" data-family="redundancy" data-dino-step="5" hidden style="--x:1046;--y:578;--w:460;--h:184;--wait:120ms">
+                  <h3><span class="vx-ttl">Redundancy reduction<button type="button" class="vx-open" data-vx-open="vx-redundancy" aria-label="How redundancy reduction works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></span></h3>
+                  <p>Keep embedding dimensions informative and decorrelated</p>
+                  <ul class="ssl-methods"><li>Barlow Twins <small>’21</small></li><li>VICReg <small>’21</small></li></ul>
+                  <div class="ssl-path"><span>In pathology</span><ul><li>Lunit Barlow Twins</li></ul></div>
+                </section>
+                <section class="dino-b ssl-node" data-family="masked" data-dino-step="6" hidden style="--x:1046;--y:0;--w:460;--h:246;--wait:120ms">
+                  <h3><span class="vx-ttl">Masked image modeling<button type="button" class="vx-open" data-vx-open="vx-masked" aria-label="How masked image modeling works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></span></h3>
+                  <p>Predict hidden patches from the visible ones: pixels, tokens or features</p>
+                  <ul class="ssl-methods"><li>BEiT <small>’21</small></li><li>MAE <small>’21</small></li><li>SimMIM <small>’21</small></li><li>BEiT v2 <small>’22</small></li><li>BEiT-3 <small>’22</small></li><li>I-JEPA <small>’23</small><i data-family="distill" title="Also self-distillation"></i> <span class="sr-only">(also self-distillation)</span></li></ul>
+                  <div class="ssl-path"><span>In pathology</span><ul><li>Campanella et al. (MAE), BEPH (BEiT v2), MUSK (BEiT-3)</li></ul></div>
+                </section>
+                <section class="dino-b ssl-node" data-family="distill" data-dino-step="7" hidden style="--x:1046;--y:256;--w:460;--h:312;--wait:120ms">
+                  <h3><span class="vx-ttl">Self-distillation<button type="button" class="vx-open" data-vx-open="vx-distill" aria-label="How self-distillation works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></span> <em class="ssl-next">Most pathology FMs</em></h3>
+                  <p>A student predicts a teacher’s output for another view, with no negatives; the teacher is usually an EMA copy</p>
+                  <ul class="ssl-methods"><li>BYOL <small>’20</small></li><li>SimSiam <small>’20</small></li><li>DINO <small>’21</small></li><li>iBOT <small>’21</small><i data-family="masked" title="Also masked image modeling"></i> <span class="sr-only">(also masked image modeling)</span></li><li>DINOv2 <small>’23</small><i data-family="masked" title="Also masked image modeling"></i><i data-family="clustering" title="Also clustering and prototypes"></i> <span class="sr-only">(also masked image modeling, clustering and prototypes)</span></li><li>DINOv3 <small>’25</small><i data-family="masked" title="Also masked image modeling"></i><i data-family="clustering" title="Also clustering and prototypes"></i> <span class="sr-only">(also masked image modeling, clustering and prototypes)</span></li></ul>
+                  <div class="ssl-path"><span>In pathology</span><ul><li>Phikon (iBOT); UNI, Prov-GigaPath, H-optimus-0 (DINOv2)</li></ul></div>
+                </section>
+
+              <p class="dino-b ssl-legend" data-dino-step="7" hidden style="--x:588;--y:610;--w:360;--h:70;--wait:400ms"><i data-family="masked"></i><i data-family="clustering"></i> Colored dots mark a method that also belongs to another family</p>
+            </div>
+          </div>
+        </section>

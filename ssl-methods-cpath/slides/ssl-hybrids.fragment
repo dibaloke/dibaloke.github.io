@@ -1,0 +1,49 @@
+<section class="slide dino-slide ssl-slide venn-slide" id="ssl-hybrids" aria-labelledby="venn-title" data-title="SSL methods that combine families" tabindex="-1" hidden>
+          <h2 id="venn-title">Methods that combine families</h2>
+          <div class="ssl-layout" style="--ch:760">
+            <div class="dino-canvas ssl-canvas">
+              <svg class="venn-circles" viewBox="0 0 1536 760" aria-hidden="true" focusable="false">
+                <g data-dino-step="1" data-family="distill"><circle cx="768" cy="262" r="255"/></g>
+                <g data-dino-step="1" data-family="clustering"><circle cx="600" cy="470" r="255"/></g>
+                <g data-dino-step="1" data-family="masked"><circle cx="936" cy="470" r="255"/></g>
+                <g data-dino-step="1" data-family="contrastive"><circle cx="240" cy="560" r="190"/></g>
+                <g data-dino-step="1" data-family="redundancy"><circle cx="185" cy="178" r="140"/></g>
+                <g class="venn-pointer" data-dino-step="1" data-family="distill"><path d="M1022 70L984.2 98.6"/><polygon points="975.4,105.2 981.2,94.6 987.2,102.6"/></g>
+                <g class="venn-pointer" data-dino-step="1" data-family="masked"><path d="M1104 721L1086.7 695.2"/><polygon points="1080.6,686.1 1090.9,692.4 1082.6,698.0"/></g>
+                <g class="venn-pointer" data-dino-step="1" data-family="clustering"><path d="M482.0 733.0L486.4 715.9"/><polygon points="489.2,705.2 491.3,717.1 481.6,714.6"/></g>
+                <g class="venn-pointer" data-dino-step="1" data-family="contrastive"><path d="M104.0 367.0L123.9 389.9"/><polygon points="131.1,398.2 120.1,393.2 127.7,386.6"/></g>
+                <g class="venn-pointer" data-dino-step="1" data-family="redundancy"><path d="M332.0 48.0L301.9 74.7"/><polygon points="293.6,81.9 298.5,70.9 305.2,78.4"/></g>
+              </svg>
+              <p class="venn-label" data-family="distill" data-dino-step="1" style="--cx:1112;--cy:58">Self-distillation<button type="button" class="vx-open" data-vx-open="vx-distill" aria-label="How self-distillation works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></p>
+              <p class="venn-label" data-family="clustering" data-dino-step="1" style="--cx:470;--cy:746">Clustering and prototypes<button type="button" class="vx-open" data-vx-open="vx-clustering" aria-label="How clustering and prototypes works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></p>
+              <p class="venn-label" data-family="masked" data-dino-step="1" style="--cx:1080;--cy:738">Masked image modeling<button type="button" class="vx-open" data-vx-open="vx-masked" aria-label="How masked image modeling works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></p>
+              <p class="venn-label" data-family="contrastive" data-dino-step="1" style="--cx:100;--cy:352">Contrastive<button type="button" class="vx-open" data-vx-open="vx-contrastive" aria-label="How contrastive learning works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></p>
+              <p class="venn-label" data-family="redundancy" data-dino-step="1" style="--cx:446;--cy:32">Redundancy reduction<button type="button" class="vx-open" data-vx-open="vx-redundancy" aria-label="How redundancy reduction works" title="How it works"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg></button></p>
+              <ul class="venn-item" data-dino-step="2" hidden style="--cx:768;--cy:128"><li>BYOL <small>’20</small></li><li>DINO <small>’21</small></li></ul>
+              <ul class="venn-item" data-dino-step="2" hidden style="--cx:1085;--cy:520"><li>BEiT <small>’21</small></li><li>MAE <small>’21</small></li><li>BEiT v2 <small>’22</small></li><li>BEiT-3 <small>’22</small></li></ul>
+              <ul class="venn-item" data-dino-step="2" hidden style="--cx:178;--cy:560"><li>MoCo <small>’19</small></li><li>SimCLR <small>’20</small></li><li>MoCo v3 <small>’21</small></li></ul>
+              <ul class="venn-item" data-dino-step="2" hidden style="--cx:185;--cy:178"><li>Barlow Twins <small>’21</small></li><li>VICReg <small>’21</small></li></ul>
+              <ul class="venn-item venn-pair" data-dino-step="3" hidden style="--cx:905;--cy:294"><li>iBOT <small>’21</small></li><li>I-JEPA <small>’23</small></li></ul>
+              <ul class="venn-item venn-triple" data-dino-step="4" hidden style="--cx:768;--cy:398"><li>DINOv2 <small>’23</small></li><li>DINOv3 <small>’25</small></li></ul>
+
+              <div class="dino-b venn-panel" data-dino-step="4" hidden style="--x:1236;--y:14;--w:290;--h:384;--wait:300ms">
+                <h3>DINOv2 and DINOv3 combine three</h3>
+                <ul>
+                  <li data-family="distill"><b>EMA teacher</b> from self-distillation</li>
+                  <li data-family="masked"><b>iBOT masking</b> from masked image modeling</li>
+                  <li data-family="clustering"><b>Sinkhorn-Knopp centering</b> from clustering</li>
+                  <li class="venn-extra"><b>DINOv3 adds Gram anchoring</b> to keep patch features sharp</li>
+                </ul>
+              </div>
+              <div class="dino-b venn-panel venn-path" data-dino-step="5" hidden style="--x:1236;--y:418;--w:290;--h:330;--wait:200ms">
+                <h3>In pathology</h3>
+                <dl>
+                  <div><dt>DINOv2</dt><dd>UNI, Prov-GigaPath, H-optimus-0</dd></div>
+                  <div><dt>iBOT</dt><dd>Phikon</dd></div>
+                  <div><dt>MoCo v3-based</dt><dd>CTransPath</dd></div>
+                  <div><dt>MAE, BEiT</dt><dd>Campanella et al., BEPH</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
