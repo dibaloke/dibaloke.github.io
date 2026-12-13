@@ -1077,7 +1077,7 @@
       border: max(1px, calc(2 * var(--d))) solid #fff;
       border-radius: calc(6 * var(--d));
       box-shadow: 0 0 0 max(.5px, calc(.8 * var(--d))) #2730425c, 0 calc(4 * var(--d)) calc(8 * var(--d)) calc(-3 * var(--d)) #27304280;
-      background: url("dino-wsi-patch.jpg") calc(var(--x) * 100%) calc(var(--y) * 100%) / calc(var(--s) * 100%) auto;
+      background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") calc(var(--x) * 100%) calc(var(--y) * 100%) / calc(var(--s) * 100%) auto;
     }
     .dino-chip {
       display: grid;
@@ -2076,7 +2076,7 @@
     .mae-recon { gap: max(1px, calc(3 * var(--d))); background: #fff; border-radius: calc(4 * var(--d)); }
     .mae-grid > span, .mae-visible > span, .mae-tile {
       position: relative;
-      background: url("dino-wsi-patch.jpg") var(--px) var(--py) / 700% 700%;
+      background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") var(--px) var(--py) / 700% 700%;
     }
     .mae-mask {
       position: absolute;
@@ -2597,7 +2597,7 @@
       box-shadow: 0 0 0 max(1px, calc(2 * var(--d))) #fff, 0 calc(3 * var(--d)) calc(9 * var(--d)) #17263b33;
     }
     .beit-slide:has(.beit-patchify:not([hidden])) .beit-grid { gap: max(1px, calc(3 * var(--d))); background: #fff; border-radius: calc(4 * var(--d)); }
-    .beit-grid > span { position: relative; background: url("dino-wsi-patch.jpg") var(--px) var(--py) / 700% 700%; }
+    .beit-grid > span { position: relative; background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") var(--px) var(--py) / 700% 700%; }
     .beit-mask {
       position: absolute;
       inset: 0;
@@ -2709,7 +2709,7 @@
     .path-tile {
       display: block;
       border-radius: calc(6 * var(--d));
-      background-image: url("dino-wsi-patch.jpg");
+      background-image: url("../ssl-methods-cpath/dino-wsi-patch.jpg");
       background-repeat: no-repeat;
       box-shadow: 0 0 0 max(1px, calc(2 * var(--d))) #fff, 0 calc(3 * var(--d)) calc(9 * var(--d)) #17263b33;
     }
@@ -2911,7 +2911,7 @@
 
     .sfm-rank { grid-template-columns: repeat(8, 1fr); align-items: end; height: 100%; }
     .slide .dino-canvas .sfm-rank li { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: end; gap: calc(4 * var(--d)); height: 100%; }
-    .sfm-mini { width: calc(48 * var(--d)); aspect-ratio: 1; border-radius: calc(4 * var(--d)); background: url("dino-wsi-patch.jpg") calc(var(--k) * 14%) calc(var(--k) * 9%) / 400% 400%; box-shadow: 0 0 0 1px #d6dbe5; }
+    .sfm-mini { width: calc(48 * var(--d)); aspect-ratio: 1; border-radius: calc(4 * var(--d)); background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") calc(var(--k) * 14%) calc(var(--k) * 9%) / 400% 400%; box-shadow: 0 0 0 1px #d6dbe5; }
     .sfm-rank li > i { width: calc(18 * var(--d)); height: calc(var(--a) * 88 * var(--d)); border-radius: calc(3 * var(--d)) calc(3 * var(--d)) 0 0; background: #82c0b6; }
     .sfm-rank .is-top > i { background: #2e5d55; }
     .sfm-rank .is-bot > i { background: #c9ced8; }
@@ -3031,7 +3031,7 @@
     .sfm-d-seg button.is-on { border-color: #2e5d55; background: #2e5d55; color: #fff; }
     .sfm-d-tiles { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: 8px; height: 140px; max-width: 460px; justify-self: center; width: 100%; margin: 0; padding: 0; list-style: none; }
     .sfm-d-tiles li { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; align-items: end; gap: 4px; height: 100%; }
-    .sfm-d-tiles li span { width: 100%; aspect-ratio: 1; border-radius: 6px; background: url("dino-wsi-patch.jpg") calc(var(--k) * 14%) calc(var(--k) * 9%) / 400% 400%; order: 2; }
+    .sfm-d-tiles li span { width: 100%; aspect-ratio: 1; border-radius: 6px; background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") calc(var(--k) * 14%) calc(var(--k) * 9%) / 400% 400%; order: 2; }
     .sfm-d-tiles li i { width: 60%; height: calc(var(--a, .3) * 56px); border-radius: 4px 4px 0 0; background: #2e5d55; transition: height 300ms ease; order: 1; }
     .sfm-d-tiles li b { order: 3; font-size: 12px; font-variant-numeric: tabular-nums; }
     .sfm-d-long { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -5062,7 +5062,7 @@
     .csd[data-mode="center"] .cs-status .is-center, .csd[data-mode="sharpen"] .cs-status .is-sharpen, .csd[data-mode="both"] .cs-status .is-both { opacity: 1; transform: none; }
     .cs-row { display: grid; grid-template-columns: clamp(38px, 4vw, 52px) clamp(78px, 8vw, 112px) minmax(0, 1fr); align-items: center; min-height: 0; gap: clamp(8px, 1vw, 14px); }
     .cs-row > b { color: #3d2d55; font-size: clamp(12.5px, 1vw, 15px); font-weight: 650; }
-    .cs-thumb { width: auto; height: min(100%, clamp(38px, 4vw, 52px)); justify-self: start; aspect-ratio: 1; border-radius: 8px; background: url("dino-wsi-patch.jpg") no-repeat; background-size: 320%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e0d2f2; }
+    .cs-thumb { width: auto; height: min(100%, clamp(38px, 4vw, 52px)); justify-self: start; aspect-ratio: 1; border-radius: 8px; background: url("../ssl-methods-cpath/dino-wsi-patch.jpg") no-repeat; background-size: 320%; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #e0d2f2; }
     .cs-thumb.cs-sum { display: grid; place-items: center; background: #efe6fb; color: #6b3bb0; font-size: 12px; font-weight: 700; filter: none; }
     .cs-row.is-avg { padding-top: clamp(6px, .9vh, 12px); border-top: 1.5px dashed #d9c9ef; }
     .cs-bars { display: grid; grid-template-columns: repeat(8, 1fr); align-items: end; gap: clamp(4px, .5vw, 7px); height: 100%; max-height: 80px; box-sizing: border-box; padding: 0 4px; border-bottom: 2px solid #c9b6e3; }
