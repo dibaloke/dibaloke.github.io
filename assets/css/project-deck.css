@@ -1,0 +1,19 @@
+#deck-status {
+  position: fixed;
+  z-index: 21;
+  inset-inline: 16px;
+  bottom: 86px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 8px 14px;
+  color: var(--ink, #151b29);
+  background: var(--surface, #f9faff);
+  border: 1px solid var(--line, #b3bbcda6);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+#deck-status:empty {
+  padding: 0;
+  border: 0;
+}

@@ -1,0 +1,19 @@
+<dialog class="sc-lab" id="sc-batch-lab" aria-labelledby="sc-batch-lab-title">
+      <div class="sc-lab-head">
+        <h3 id="sc-batch-lab-title">How a batch is built</h3>
+        <p>18 samples, 4 ranks, batch size 2: small enough to follow every index</p>
+        <button type="button" class="sc-lab-close" aria-label="Close">✕</button>
+      </div>
+      <div class="sc-lab-tabs" role="tablist" aria-label="Stages"></div>
+      <div class="sc-lab-body">
+        <div class="sc-lab-scene"><svg viewBox="0 0 800 600" role="img" aria-label="Animated view of the current stage"><g class="sc-lab-cubes"></g><g class="sc-lab-over"></g></svg></div>
+        <div class="sc-lab-text" aria-live="polite"></div>
+      </div>
+      <div class="sc-lab-foot">
+        <div class="grp"><button type="button" class="flash" aria-pressed="false" title="Flash the cubes each stage works on">Flash cubes</button></div>
+        <div class="grp ranks"><span>rank</span></div>
+        <div class="grp"><span>epoch</span><button type="button" class="ep-dn" aria-label="Previous epoch">−</button><b class="ep">0</b><button type="button" class="ep-up" aria-label="Next epoch">+</button></div>
+        <div class="grp"><button type="button" class="drop" aria-pressed="false">drop_last</button></div>
+        <div class="grp nav"><button type="button" class="prev">Back</button><button type="button" class="next">Next</button></div>
+      </div>
+    </dialog>

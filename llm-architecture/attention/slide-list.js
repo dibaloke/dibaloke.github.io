@@ -1,0 +1,23 @@
+export const slideList = [
+  ["at-roadmap", "Attention, eight ways", "Overview"],
+  ["at-self", "Self-attention, step by step", "Fundamentals"],
+  ["at-self-code", "Self-attention in code", null],
+  ["at-cost", "Why attention is quadratic", null],
+  ["at-kvcache", "The KV cache", null],
+  ["at-mha", "Multi-head attention", "Heads"],
+  ["at-mha-code", "Multi-head attention in code", null],
+  ["at-gqa", "Grouped-query attention", null],
+  ["at-gqa-code", "Grouped-query attention in code", null],
+  ["at-swa", "Sliding-window attention", "Window"],
+  ["at-swa-code", "Sliding windows in code", null],
+  ["at-mla", "Multi-head latent attention", "Latent"],
+  ["at-mla-code", "Latent attention in code", null],
+  ["at-dsa", "DeepSeek Sparse Attention", "Sparse"],
+  ["at-dsa-code", "Sparse attention in code", null],
+  ["at-linear", "Linear attention", "Linear"],
+  ["at-linear-code", "Linear attention in code", null],
+  ["at-diff", "Differential attention", "Differential"],
+  ["at-diff-code", "Differential attention in code", null],
+  ["at-compare", "Comparing the variants", "Summary"],
+  ["at-map", "How the pieces connect", "Map", true]
+];
