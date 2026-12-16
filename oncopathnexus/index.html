@@ -6182,6 +6182,32 @@ const COMPANY_PRODUCTS = {
       "checked": "2026-11-27"
     }
   ],
+  "arc": [
+    {
+      "name": "State",
+      "category": "molecular",
+      "subtype": "virtual-cell",
+      "type": "Single-cell perturbation model",
+      "summary": "Predicts how gene expression changes after a perturbation across different cellular contexts. Arc documents a State model trained on Tahoe-100M.",
+      "sources": [
+        { "label": "Arc Institute State repository", "url": "https://github.com/ArcInstitute/state" },
+        { "label": "State preprint", "url": "https://doi.org/10.1101/2025.06.26.661135" }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "name": "Arc Virtual Cell Atlas",
+      "category": "dataset",
+      "subtype": "biological-atlas",
+      "type": "Open single-cell data collection",
+      "summary": "Collects observational and perturbation datasets for virtual-cell research. Its initial datasets include Arc’s scBaseCount and Tahoe Therapeutics’ Tahoe-100M.",
+      "sources": [
+        { "label": "Arc Virtual Cell Atlas documentation", "url": "https://github.com/ArcInstitute/arc-virtual-cell-atlas" },
+        { "label": "Arc Virtual Cell Atlas project page", "url": "https://arcinstitute.org/tools/virtualcellatlas" }
+      ],
+      "checked": "2026-12-16"
+    }
+  ],
   "bioptimus": [
     {
       "name": "M-Optimus",
@@ -6393,6 +6419,37 @@ const COMPANY_PRODUCTS = {
       "checked": "2026-11-27"
     }
   ],
+  "tahoe": [
+    {
+      "name": "Tahoe-100M",
+      "category": "dataset",
+      "subtype": "biological-atlas",
+      "type": "Single-cell perturbation dataset",
+      "summary": "An open collection of single-cell gene expression profiles that records how cancer cell lines respond to drug perturbations. It is one of the datasets used to train Tahoe-x1.",
+      "sources": [
+        { "label": "Tahoe-100M dataset card", "url": "https://huggingface.co/datasets/tahoebio/Tahoe-100M" },
+        { "label": "Tahoe-100M preprint", "url": "https://doi.org/10.1101/2025.02.20.639398" },
+        { "label": "Arc’s Tahoe-100M documentation", "url": "https://github.com/ArcInstitute/arc-virtual-cell-atlas/tree/main/tahoe-100M" }
+      ],
+      "checked": "2026-12-16"
+    },
+    {
+      "name": "Tahoe-x1",
+      "category": "molecular",
+      "subtype": "virtual-cell",
+      "type": "Single-cell foundation models",
+      "summary": "A family of foundation models trained on single-cell gene expression data, including Tahoe-100M, and fine-tuned for cancer research tasks.",
+      "features": [
+        "Includes model variants with up to 3 billion parameters",
+        "Public research code and pretrained models"
+      ],
+      "sources": [
+        { "label": "Official Tahoe-x1 repository", "url": "https://github.com/tahoebio/tahoe-x1" },
+        { "label": "Tahoe-x1 preprint", "url": "https://doi.org/10.1101/2025.10.23.683759" }
+      ],
+      "checked": "2026-12-16"
+    }
+  ],
   "xaira": [
     {
       "name": "X-Cell",
@@ -6542,6 +6599,14 @@ const COMPANY_PRODUCT_REVIEWS = {
 // Selected lab-led papers, newest year first.
 // Entries are title, venue, paper URL, optional project name, and optional attribution source.
 const LAB_PUBLICATIONS = {
+  arc: {
+    years: [
+      { year: 2025, papers: [
+        ["Predicting cellular responses to perturbation across diverse contexts with State", "bioRxiv preprint", "https://doi.org/10.1101/2025.06.26.661135", "State", "https://github.com/ArcInstitute/state"],
+        ["scBaseCount: An AI agent-curated, uniformly processed, and continually expanding single cell data repository", "bioRxiv preprint", "https://doi.org/10.1101/2025.02.27.640494", "scBaseCount", "https://github.com/ArcInstitute/scBaseCount_analysis"]
+      ] }
+    ]
+  },
   ai4path: {
     catalogUrl: "https://u.osu.edu/niazilab/publications/",
     years: [
@@ -6947,6 +7012,7 @@ const C = [
  ["recursion","Recursion","company","Salt Lake City, US","Public","Phenomics-driven drug discovery; combined with Exscientia in 2024.","https://www.recursion.com","drug multi omics"],
  ["insitro","insitro","startup","South San Francisco, US","Private","Machine-learning drug discovery that includes histopathology-derived phenotypes.","https://www.insitro.com","drug omics wsi"],
  ["noetik","Noetik","startup","South San Francisco, US","Private","Trains foundation models on spatial tumor data to guide cancer therapeutics.","https://www.noetik.ai","drug stx fm tme"],
+ ["tahoe","Tahoe Therapeutics","startup","San Francisco Bay Area, US","Private","Formerly Vevo Therapeutics. Uses single-cell gene expression data from cancer drug screens to train foundation models for drug discovery. Its research releases include the Tahoe-100M dataset and the Tahoe-x1 models.","https://www.tahoebio.ai","drug omics fm"],
  ["isomorphic","Isomorphic Labs","company","London, UK","Alphabet company (spun out of DeepMind, 2021)","AI-driven drug discovery built on its drug design engine (IsoDDE); co-released AlphaFold 3 with Google DeepMind. Partners include Novartis, Eli Lilly, Johnson & Johnson and, since November 2026, Merck on an oncology target. A general drug-discovery company, not oncology-specific.","https://www.isomorphiclabs.com","drug omics"],
  ["xaira","Xaira Therapeutics","startup","South San Francisco, US","Private","AI drug discovery and development company that launched in April 2024 with more than $1 billion in committed funding. Builds models for protein and antibody design and a virtual cell model, X-Cell (March 2026), trained on its own genome-wide perturbation datasets, and develops its own medicines; an October 2026 job posting describes an oncology portfolio moving from discovery into the clinic. A general drug-discovery company, not oncology-specific.","https://www.xaira.com","drug omics"],
  ["genbio","GenBio AI","startup","Palo Alto, US","Private","Biological AI company developing models across molecular, cellular and tissue scales. Its pathology and oncology research offerings include GenBio-PathFM for histology, AIDO.Tissue for spatial transcriptomics, and the AIDO Cell virtual-cell simulator.","https://genbio.ai/","fm wsi omics multi drug"],
@@ -7011,6 +7077,7 @@ const C = [
  ["weillcornell","Weill Cornell Medicine","center","New York, US","Academic medical institution","New York academic medical institution. Its Computational and Systems Pathology division studies pathology images and combines genomic, other molecular and clinical data. Co-developed language-model tools for digital pathology with Dana-Farber (2024).","https://weill.cornell.edu","wsi omics multi vlm"],
  ["sinai","Mount Sinai","center","New York, US","Academic medical center","Academic health system in New York with seven hospitals, built around the Icahn School of Medicine at Mount Sinai. Its researchers ran a clinical benchmark of public pathology foundation models with Memorial Sloan Kettering (Nature Communications, 2025), and PreciseDx was spun out of it.","https://www.mountsinai.org","fm open wsi"],
  ["biohub","Biohub","center","Redwood City, California, US","Nonprofit research institute","Nonprofit research organization funded by Mark Zuckerberg and Priscilla Chan, founded in 2016 as the Chan Zuckerberg Biohub; since November 2025 all of their science work runs under this name. Builds AI models of biology (the ESM protein models, virtual cells) and advanced imaging tools. A general biology institute, not oncology- or pathology-specific.","https://www.biohub.org","omics multi open drug"],
+ ["arc","Arc Institute","center","Palo Alto, US","Nonprofit research institute","Develops open models and datasets for studying how cells respond to perturbations. Its State model predicts changes in gene expression, and the Arc Virtual Cell Atlas includes its own scBaseCount dataset alongside Tahoe Therapeutics’ Tahoe-100M.","https://arcinstitute.org","omics fm open"],
  ["mayo","Mayo Clinic","center","Rochester, US","Medical center","Nonprofit academic medical center based in Rochester, Minnesota. Its digital pathology program draws on a large digitized slide archive, and it co-developed the Atlas foundation models with Aignostics and Charité.","https://www.mayoclinic.org","fm wsi lab"],
  ["msk","Memorial Sloan Kettering","center","New York, US","Cancer center","Cancer treatment and research center in New York. Its pathology AI research includes DeepLIIF, an open-source tool for scoring IHC slides, and Paige was founded on its slide archive.","https://www.mskcc.org","ihc mplex open wsi"],
  ["mdanderson","MD Anderson","center","Houston, US","Cancer center","The University of Texas's cancer center in Houston. Home of Yinyin Yuan's Computational Pathology Program; its researchers have also built AI frameworks that detect and classify tertiary lymphoid structures in spatial omics data and routine pathology slides.","https://www.mdanderson.org","stx multi wsi tme"],
@@ -7151,11 +7218,11 @@ const LAYERS = [
   { key: "sp",   name: "Spatial biology",               note: "Multiplex imaging and spatial transcriptomics that add molecules to morphology",
     ids: "tenx vizgen bruker biotechne akoya quanterix lunaphore standardbio miltenyi ionpath enable" },
   { key: "gx",   name: "Genomics & liquid biopsy",      note: "Sequencing platforms, tumor profiling, MRD monitoring and blood-based screening",
-    ids: "illumina thermo qiagen fmi myriad veracyte agendia castle ambry guardant natera personalis grail freenome exact delfi abbott broad biohub tan omanta eigenbio" },
+    ids: "illumina thermo qiagen fmi myriad veracyte agendia castle ambry guardant natera personalis grail freenome exact delfi abbott broad biohub arc tan omanta eigenbio" },
   { key: "pm",   name: "Precision medicine & data",     note: "Multimodal platforms, real-world data, reference labs and the cancer centers and hospitals that combine the signals for a patient",
     ids: "tempus caris bostongene sophia aevius bioslife neogenomics labcorp quest flatiron concertai sonrai danafarber moffitt mdanderson msk mayo mgh ucla nyu weillcornell sinai cedars" },
   { key: "tx",   name: "Therapeutics & drug discovery", note: "Pharma and AI-driven discovery that turn those signals into treatments",
-    ids: "pathos recursion insitro noetik isomorphic xaira genbio genentech roche az jnj merck bms gilead daiichi takeda pfizer gsk sanofi bayer dags bards novartis lilly abbvie amgen" }
+    ids: "pathos recursion insitro noetik tahoe isomorphic xaira genbio genentech roche az jnj merck bms gilead daiichi takeda pfizer gsk sanofi bayer dags bards novartis lilly abbvie amgen" }
 ];
 
 
@@ -7204,7 +7271,7 @@ const YEAR = { waiv: 2026, fmi: 2010, personalis: 2011, indica: 2011, sophia: 20
   recursion: 2013, techcyte: 2013, proscia: 2014, lunaphore: 2014, ionpath: 2014, freenome: 2014, clarapath: 2014, tempus: 2015, bostongene: 2015, deepbio: 2015, grundium: 2015, akoya: 2015, pathai: 2016, owkin: 2016, ibex: 2016, grail: 2015,
   paige: 2017, nucleai: 2017, qritive: 2017, gestalt: 2017, pathpresenter: 2017, concertai: 2017, aignostics: 2018, mindpeak: 2018, primaa: 2018, insitro: 2018,
   panakeia: 2018, "4dpath": 2016, stratipath: 2019, pictor: 2019, vizgen: 2019, delfi: 2019, epredia: 2019, precisedx: 2020, enable: 2019,
-  mahmood: 2019, imagene: 2020, pathos: 2020, domore: 2020, lgai: 2020, kaiko: 2021, artera: 2021, valar: 2021, pramana: 2021, isomorphic: 2021, noetik: 2022,
+  mahmood: 2019, imagene: 2020, pathos: 2020, domore: 2020, lgai: 2020, arc: 2021, kaiko: 2021, artera: 2021, valar: 2021, pramana: 2021, isomorphic: 2021, noetik: 2022, tahoe: 2022,
   ataraxis: 2023, bioptimus: 2024, modella: 2024, sophont: 2025, aevius: 2026, tremont: 2026, bioslife: 2026, omanta: 2026, cpace: 2024, kimia: 2024, jaume: 2026, songlab: 2026, biohub: 2016, xaira: 2023, histai: 2023, deciphex: 2017, eigenbio: 2025, sonrai: 2018 };
 const APPROX = new Set(["grail", "tremont", "precisedx", "modella", "mahmood", "concertai", "nucleai", "domore", "gestalt"]);
 // Year each deal or partnership began (first announcement). Links not listed appear as soon as both ends exist.
