@@ -7052,6 +7052,17 @@
     .section-progress a[href="#cn-aspp"] { --section-color: #1f7a78; }
     .section-progress a[href="#cn-stab"] { --section-color: #4b5563; }
     .section-progress a[href="#cn-rep"] { --section-color: #0f766e; }
+    .section-progress a[href="#cn-vgg"] { --section-color: #1f6f8b; }
+    .section-progress a[href="#cn-resnet"] { --section-color: #8a4f7d; }
+    .section-progress a[href="#cn-googlenet"] { --section-color: #2f7d6b; }
+    .section-progress a[href="#cn-mobilenetv2"] { --section-color: #b5651d; }
+    .section-progress a[href="#cn-xception"] { --section-color: #3f6fb8; }
+    .section-progress a[href="#cn-densenet"] { --section-color: #8a5a2b; }
+    .section-progress a[href="#cn-convnext"] { --section-color: #0f766e; }
+    .section-progress a[href="#cn-senet"] { --section-color: #b45309; }
+    .section-progress a[href="#cn-efficientnet"] { --section-color: #4d7c0f; }
+    .section-progress a[href="#cn-gradcam"] { --section-color: #be123c; }
+    .section-progress a[href="#cn-cam"] { --section-color: #be123c; }
     .section-progress a[href="#cn-fmap"] { --section-color: #6d28d9; }
     .section-progress a[href="#cn-bneck"] { --section-color: #2d6f6c; }
     .section-progress a[href="#cn-inv"] { --section-color: #8a4424; }
@@ -7113,6 +7124,7 @@
     /* option chips with typeset labels: the math follows the chip's state (inline colour is set at render time, so override it) */
     .ddp-scene .tkl-opt .mt-r svg { color: #4a5a72 !important; transition: color .2s; }
     .ddp-scene .tkl-opt.is-on .mt-r svg { color: #fff !important; }
+
 
 /* RESP:KIT */
 :root body .slide .dino-layout div.dino-side > .dino-code { flex-shrink: 1000 !important; min-height: min(172px, 28dvh) !important; }
