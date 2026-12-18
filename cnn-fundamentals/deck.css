@@ -7151,3 +7151,12 @@
 :root body .slide .dino-layout div.dino-side > .dino-eqs.rk-scroll.rk-more { --rk-b: 26px; }
 @media print { :root body .slide .dino-layout div.dino-side > .dino-eqs.rk-scroll { overflow: visible !important; } }
 /* /RESP:KIT */
+
+/* On small screens, give the interactive slide the full content width. */
+@media screen and (max-width: 900px) {
+  .slide.ddp-walk { padding-inline: 16px; }
+  .slide.ddp-walk .dino-layout { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .slide.ddp-walk .dino-layout > .dino-side,
+  .sc-gist { display: none !important; }
+  .slide.ddp-walk .walk-figure { width: 100%; }
+}
