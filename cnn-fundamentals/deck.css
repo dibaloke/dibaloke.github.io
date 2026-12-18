@@ -7155,8 +7155,16 @@
 /* On small screens, give the interactive slide the full content width. */
 @media screen and (max-width: 900px) {
   .slide.ddp-walk { padding-inline: 16px; }
-  .slide.ddp-walk .dino-layout { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .slide.ddp-walk .dino-layout { grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 12px; }
   .slide.ddp-walk .dino-layout > .dino-side,
   .sc-gist { display: none !important; }
   .slide.ddp-walk .walk-figure { width: 100%; }
+  .slide.ddp-walk .dino-side > .dino-code { display: none !important; }
+  .slide.ddp-walk.cn-mobile-explanations .dino-layout > .dino-side { display: block !important; }
+  :root body .slide.cn-mobile-explanations .dino-layout div.dino-side > .dino-eqs {
+    height: auto; max-height: none; overflow: visible !important;
+    mask-image: none; -webkit-mask-image: none;
+  }
+  .slide.cn-mobile-explanations .dino-eq[hidden] { display: none !important; }
+  .slide.cn-mobile-explanations .walk-points li { font-size: clamp(13px, 3.3vw, 15px); line-height: 1.4; }
 }

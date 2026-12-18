@@ -179,6 +179,22 @@ startDeck({ slideList, baseUrl: import.meta.url, initializeSlide });
     let L = s.querySelector('.dino-layout'), generic = false;
     if (!L) { const kids = [...s.children].filter(c => !/^(H1|H2|H3|HEADER|SCRIPT|STYLE)$/.test(c.tagName) && c.getBoundingClientRect().height > 100); L = kids[kids.length - 1]; generic = true; }
     if (!L) return;
+    if (innerWidth <= 900) {
+      // Keep the figure at full width. Add the current explanation only when
+      // the whole card fits in the spare height above the fixed navigation.
+      L.style.scale = '';
+      const panel = s.querySelector('.dino-side > .dino-eqs');
+      s.classList.toggle('cn-mobile-explanations', !!panel && !s.classList.contains('cn-wide'));
+      if (panel && !s.classList.contains('cn-wide')) {
+        panel.classList.remove(...LV, 'rk-more', 'rk-less');
+        panel.querySelectorAll('.rk-fold').forEach(card => card.classList.remove('rk-fold'));
+        const navigation = document.querySelector('.controls .pagination');
+        const limit = navigation ? navigation.getBoundingClientRect().top - 16 : innerHeight - 82;
+        const card = panel.getBoundingClientRect();
+        s.classList.toggle('cn-mobile-explanations', card.height > 0 && card.bottom + scrollY <= limit);
+      }
+      return;
+    }
     const key = innerWidth + 'x' + innerHeight + ':' + s.id;
     if (L.rkKey !== key) { L.rkKey = key; L.rkMin = 1; }
     L.style.scale = '';
@@ -194,7 +210,7 @@ startDeck({ slideList, baseUrl: import.meta.url, initializeSlide });
     k = Math.min(k, L.rkMin); L.rkMin = k;
     if (k < 0.999) { L.style.transformOrigin = '50% 0'; L.style.scale = k.toFixed(4); }
   };
-  const step = () => { fitLayout(); cols().forEach(fit); };
+  const step = () => { fitLayout(); if (innerWidth > 900) cols().forEach(fit); };
   let raf = 0; const all = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
   const later = () => { all(); setTimeout(all, 380); setTimeout(all, 900); };
   addEventListener('resize', all); addEventListener('hashchange', later);
