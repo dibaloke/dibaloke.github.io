@@ -1,3 +1,14 @@
+- title: ADVENT
+  image: /assets/images/projects/advent-board.jpg
+  image_width: 1363
+  image_height: 936
+  category: AI-driven drug & therapeutics discovery
+  description: An interactive atlas of the AI-driven drug and therapeutic discovery landscape, connecting target biology, virtual cells, protein engineering, molecular design, binding affinity, lead optimization, preclinical research, regulatory filing, and clinical trials.
+  url: /advent/
+  tags:
+    - Drug discovery
+    - Therapeutic AI
+    - Interactive atlas
 - title: A Trip to CNN Fundamentals
   image: /assets/images/projects/cnn-fundamentals-resnet18.webp
   image_static: /assets/images/projects/cnn-fundamentals-resnet18-still.webp
