@@ -1,3 +1,4 @@
+import "../mobile.js";
 import { startDeck } from "/assets/js/project-deck.js";
 
 const slideList = [
