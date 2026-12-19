@@ -1,3 +1,4 @@
+import "./mobile.js";
 import { startDeck } from "/assets/js/project-deck.js";
 import { slideList } from "./slide-list.js";
 import { initializeStepSlider } from "./step-slider.js";
