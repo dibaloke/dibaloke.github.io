@@ -9,7 +9,7 @@
     'moco-neg-dialog': 'Negative examples', 'vq-dialog': 'VQ-KD tokenizer',
     'dv-dialog': 'dVAE tokenizer', 'mw-dialog': 'Multiway routing',
     'gram-dialog': 'Gram loss', 'sg-dialog': 'Sigmoid loss',
-    'ijq-dialog': 'Target blocks', 'vx-stg': 'Straight-through gradient',
+    'ijq-dialog': 'Predictor queries', 'vx-stg': 'Straight-through gradient',
     'vx-cocac': 'Similarity matrix', 'vx-cocav': 'Decoder outputs',
     'vx-contrastive': 'Contrastive learning', 'vx-clustering': 'Clustering & prototypes',
     'vx-redundancy': 'Redundancy reduction', 'vx-masked': 'Masked modeling',

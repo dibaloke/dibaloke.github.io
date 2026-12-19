@@ -32,6 +32,13 @@
   .barlow-slide .barlow-panel:has(.barlow-legend .is-diag:not([hidden])) .barlow-cells .is-diag,
   .barlow-slide .barlow-legend .is-diag::before { box-shadow: 0 0 0 calc(2 * var(--d)) #10524e; }
 
+  /* The query-building strip scales with the diagram; its action lives below it. */
+  .slide .dino-canvas .ijq-strip {
+    grid-template-columns: calc(140 * var(--d)) calc(26 * var(--d)) calc(140 * var(--d)) calc(26 * var(--d)) calc(140 * var(--d));
+  }
+  .ijq-strip .ijq-lb { font-size: calc(18 * var(--d)); }
+  .ijq-strip .ijq-act { display: none; }
+
   .slide button[aria-haspopup="dialog"]:not(.ssl-panel-button),
   .slide button[data-vx-open]:not(.ssl-panel-button) { display: none !important; }
   .ssl-mobile-panels:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
