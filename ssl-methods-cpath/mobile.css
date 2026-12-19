@@ -22,6 +22,16 @@
     grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: 12px;
   }
   .slide.dino-slide .dino-figure { width: max-content; max-width: 100%; }
+  /* Keep the Barlow grids and their captions inside the bottom diagram card. */
+  .barlow-slide .barlow-panel { padding-block: calc(10 * var(--d)); }
+  .barlow-slide .barlow-zmat { gap: calc(1.5 * var(--d)); }
+  .barlow-slide .barlow-cells {
+    grid-template: repeat(8, calc(14 * var(--d))) / repeat(8, calc(14 * var(--d)));
+    gap: calc(2 * var(--d));
+  }
+  .barlow-slide .barlow-panel:has(.barlow-legend .is-diag:not([hidden])) .barlow-cells .is-diag,
+  .barlow-slide .barlow-legend .is-diag::before { box-shadow: 0 0 0 calc(2 * var(--d)) #10524e; }
+
   .slide button[aria-haspopup="dialog"]:not(.ssl-panel-button),
   .slide button[data-vx-open]:not(.ssl-panel-button) { display: none !important; }
   .ssl-mobile-panels:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
