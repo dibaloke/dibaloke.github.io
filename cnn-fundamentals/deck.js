@@ -136,6 +136,7 @@ startDeck({ slideList, baseUrl: import.meta.url, initializeSlide });
 
 (() => {
   // RESP:KIT  scroll a card column only when it overflows, and keep the current card in view
+  const mobileView = matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse) and (max-height: 600px)');
   const cols = () => document.querySelectorAll('.slide:not([hidden]) div.dino-side > .dino-eqs');
   const LV = ['rk-t1', 'rk-t2', 'rk-t3', 'rk-compact', 'rk-scroll'];
   const fit = (q) => {
@@ -179,17 +180,31 @@ startDeck({ slideList, baseUrl: import.meta.url, initializeSlide });
     let L = s.querySelector('.dino-layout'), generic = false;
     if (!L) { const kids = [...s.children].filter(c => !/^(H1|H2|H3|HEADER|SCRIPT|STYLE)$/.test(c.tagName) && c.getBoundingClientRect().height > 100); L = kids[kids.length - 1]; generic = true; }
     if (!L) return;
-    if (innerWidth <= 900) {
-      // Keep the figure at full width. Add the current explanation only when
+    if (mobileView.matches) {
+      // Fit the figure to the available mobile viewport. Add the explanation when
       // the whole card fits in the spare height above the fixed navigation.
       L.style.scale = '';
+      const navigation = document.querySelector('.controls .pagination');
+      const limit = navigation ? navigation.getBoundingClientRect().top - 16 : innerHeight - 82;
+      const figure = L.querySelector('.walk-figure');
+      if (figure) {
+        figure.style.removeProperty('--cn-mobile-figure-width');
+        const svg = [...figure.querySelectorAll('svg.ddp-scene')].find(scene => scene.getClientRects().length);
+        if (svg) {
+          const box = figure.getBoundingClientRect(), scene = svg.getBoundingClientRect();
+          const chrome = box.height - scene.height;
+          const room = Math.max(1, limit - box.top - scrollY - chrome);
+          if (scene.height > room) {
+            const width = scene.width * room / scene.height + box.width - scene.width;
+            figure.style.setProperty('--cn-mobile-figure-width', `${Math.max(1, width)}px`);
+          }
+        }
+      }
       const panel = s.querySelector('.dino-side > .dino-eqs');
       s.classList.toggle('cn-mobile-explanations', !!panel && !s.classList.contains('cn-wide'));
       if (panel && !s.classList.contains('cn-wide')) {
         panel.classList.remove(...LV, 'rk-more', 'rk-less');
         panel.querySelectorAll('.rk-fold').forEach(card => card.classList.remove('rk-fold'));
-        const navigation = document.querySelector('.controls .pagination');
-        const limit = navigation ? navigation.getBoundingClientRect().top - 16 : innerHeight - 82;
         const card = panel.getBoundingClientRect();
         s.classList.toggle('cn-mobile-explanations', card.height > 0 && card.bottom + scrollY <= limit);
       }
@@ -210,10 +225,11 @@ startDeck({ slideList, baseUrl: import.meta.url, initializeSlide });
     k = Math.min(k, L.rkMin); L.rkMin = k;
     if (k < 0.999) { L.style.transformOrigin = '50% 0'; L.style.scale = k.toFixed(4); }
   };
-  const step = () => { fitLayout(); if (innerWidth > 900) cols().forEach(fit); };
+  const step = () => { fitLayout(); if (!mobileView.matches) cols().forEach(fit); };
   let raf = 0; const all = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
   const later = () => { all(); setTimeout(all, 380); setTimeout(all, 900); };
   addEventListener('resize', all); addEventListener('hashchange', later);
+  if (window.visualViewport) visualViewport.addEventListener('resize', all);
   addEventListener('load', later); if (document.fonts) document.fonts.ready.then(later);
   new MutationObserver((ms) => { if (ms.some(m => m.target.closest && m.target.closest('.slide'))) { step(); later(); } })
     .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-current'] });

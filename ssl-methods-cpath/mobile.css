@@ -1,0 +1,38 @@
+/* Mobile-only overrides; the original desktop styles remain in index.html. */
+@media screen and (max-width: 900px), screen and (hover: none) and (pointer: coarse) and (max-height: 600px) {
+  .presentation { --edge: 12px; }
+  .topbar { inset: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left)); }
+  .section-progress a { min-height: 44px; }
+  #contents-button { width: 44px; min-height: 44px; padding: 0; }
+  #contents-button span { display: none; }
+  .contents-panel { max-height: calc(100dvh - 124px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .contents-list a { min-height: 44px; }
+  .controls { inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .controls .icon-button { width: 44px; min-height: 44px; }
+  .slide.dino-slide {
+    --top-space: calc(76px + env(safe-area-inset-top));
+    height: auto; min-height: 100dvh;
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  .slide.dino-slide h2 { font-size: clamp(28px, 9vw, 36px); }
+  .slide.dino-slide :is(.dino-layout, .ssl-layout) {
+    --d: var(--ssl-mobile-d, calc((100cqw - 46px) / 1536));
+    grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: 12px;
+  }
+  .slide.dino-slide .dino-figure { width: max-content; max-width: 100%; }
+  .slide.dino-slide .dino-layout > div.dino-side,
+  .slide.dino-slide .dino-code { display: none !important; }
+  .slide.ssl-mobile-explanations .dino-layout > div.dino-side {
+    display: block !important; width: 100%; height: auto; min-height: 0;
+  }
+  :root body .slide.ssl-mobile-explanations .dino-layout div.dino-side > .dino-eqs {
+    height: auto; max-height: none; overflow: visible !important;
+    mask-image: none; -webkit-mask-image: none;
+  }
+  .slide.ssl-mobile-explanations .dino-eq[hidden] { display: none !important; }
+  .slide.ssl-mobile-explanations .dino-eq :is(p, li, dd) { font-size: clamp(13px, 3.3vw, 15px); line-height: 1.4; }
+}
+@media screen and (max-width: 900px) and (max-height: 500px), screen and (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  .slide.dino-slide { --top-space: calc(66px + env(safe-area-inset-top)); }
+  .slide.dino-slide h2 { font-size: clamp(22px, 4.5vw, 30px); margin-bottom: 8px; }
+}

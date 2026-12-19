@@ -1,5 +1,6 @@
 (() => {
   // RESP:KIT  scroll a card column only when it overflows, and keep the current card in view
+  const mobileView = matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse) and (max-height: 600px)');
   const cols = () => document.querySelectorAll('.slide:not([hidden]) div.dino-side > .dino-eqs');
   const LV = ['rk-t1', 'rk-t2', 'rk-t3', 'rk-compact', 'rk-scroll'];
   const fit = (q) => {
@@ -40,9 +41,33 @@
   const fitLayout = () => {
     const s = document.querySelector('.slide:not([hidden])'); if (!s) return;
     // the slide's main block: the figure + text layout, or else its last large block below the heading
-    let L = s.querySelector('.dino-layout'), generic = false;
+    let L = s.querySelector(mobileView.matches ? '.dino-layout, .ssl-layout' : '.dino-layout'), generic = false;
     if (!L) { const kids = [...s.children].filter(c => !/^(H1|H2|H3|HEADER|SCRIPT|STYLE)$/.test(c.tagName) && c.getBoundingClientRect().height > 100); L = kids[kids.length - 1]; generic = true; }
     if (!L) return;
+    if (mobileView.matches) {
+      L.style.scale = '';
+      const navigation = document.querySelector('.controls .pagination');
+      const limit = navigation ? navigation.getBoundingClientRect().top - 16 : innerHeight - 82;
+      const canvas = L.querySelector('.dino-canvas');
+      if (canvas) {
+        L.style.removeProperty('--ssl-mobile-d');
+        const figure = canvas.closest('.dino-figure') || canvas;
+        const box = figure.getBoundingClientRect(), art = canvas.getBoundingClientRect();
+        const height = parseFloat(getComputedStyle(canvas).getPropertyValue('--ch'));
+        const widthScale = (L.clientWidth - box.width + art.width) / 1536;
+        const heightScale = (limit - box.top - scrollY - box.height + art.height) / height;
+        L.style.setProperty('--ssl-mobile-d', `${Math.max(.01, Math.min(widthScale, heightScale))}px`);
+      }
+      const panel = s.querySelector('div.dino-side > .dino-eqs');
+      s.classList.toggle('ssl-mobile-explanations', !!panel);
+      if (panel) {
+        panel.classList.remove(...LV, 'rk-more', 'rk-less');
+        panel.querySelectorAll('.rk-fold').forEach(card => card.classList.remove('rk-fold'));
+        const card = panel.getBoundingClientRect();
+        s.classList.toggle('ssl-mobile-explanations', card.height > 0 && card.bottom + scrollY <= limit);
+      }
+      return;
+    }
     const key = innerWidth + 'x' + innerHeight + ':' + s.id;
     if (L.rkKey !== key) { L.rkKey = key; L.rkMin = 1; }
     L.style.scale = '';
@@ -58,10 +83,11 @@
     k = Math.min(k, L.rkMin); L.rkMin = k;
     if (k < 0.999) { L.style.transformOrigin = '50% 0'; L.style.scale = k.toFixed(4); }
   };
-  const step = () => { fitLayout(); cols().forEach(fit); };
+  const step = () => { fitLayout(); if (!mobileView.matches) cols().forEach(fit); };
   let raf = 0; const all = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(step); };
   const later = () => { all(); setTimeout(all, 380); setTimeout(all, 900); };
   addEventListener('resize', all); addEventListener('hashchange', later);
+  if (window.visualViewport) visualViewport.addEventListener('resize', all);
   addEventListener('load', later); if (document.fonts) document.fonts.ready.then(later);
   new MutationObserver((ms) => { if (ms.some(m => m.target.closest && m.target.closest('.slide:not([hidden])'))) later(); })
     .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-current'] });
