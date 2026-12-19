@@ -1,6 +1,67 @@
 (() => {
   // RESP:KIT  scroll a card column only when it overflows, and keep the current card in view
   const mobileView = matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse) and (max-height: 600px)');
+  const panelLabels = {
+    'pj-dialog': 'Projection head', 'ntx-dialog': 'Contrastive loss',
+    'cs-why-dialog': 'Centering & sharpening', 'kde-why-dialog': 'Kernel density',
+    'sk-dialog': 'Sinkhorn–Knopp', 'koleo-dialog': 'KoLeo',
+    'rrc-why-dialog': 'Resized crops', 'rg-why-dialog': 'Why registers?',
+    'moco-neg-dialog': 'Negative examples', 'vq-dialog': 'VQ-KD tokenizer',
+    'dv-dialog': 'dVAE tokenizer', 'mw-dialog': 'Multiway routing',
+    'gram-dialog': 'Gram loss', 'sg-dialog': 'Sigmoid loss',
+    'ijq-dialog': 'Target blocks', 'vx-stg': 'Straight-through gradient',
+    'vx-cocac': 'Similarity matrix', 'vx-cocav': 'Decoder outputs',
+    'vx-contrastive': 'Contrastive learning', 'vx-clustering': 'Clustering & prototypes',
+    'vx-redundancy': 'Redundancy reduction', 'vx-masked': 'Masked modeling',
+    'vx-distill': 'Self-distillation', 'vx-ijmask': 'Block sampling',
+    'vx-ijpred': 'Predictor', 'vx-ijloss': 'Prediction loss', 'vx-dhead': 'Projection head'
+  };
+  const panelLabel = (button, id) => {
+    if (id.startsWith('vx-ema-')) return 'EMA update';
+    if (id === 'vr-dialog') return ['Invariance', 'Variance', 'Covariance'][Number(button.dataset.vrStep) - 1];
+    if (id === 'pool-dialog') return button.dataset.mode === 'gen' ? 'Generative pooler' : 'Contrastive pooler';
+    if (id === 'vx-ijenc') return button.dataset.vxPage === '1' ? 'Target encoder' : 'Context encoder';
+    if (id === 'vx-lin') return button.dataset.vxPage === '2' ? 'Output projection' : 'Patch embedding';
+    if (id === 'vx-mpe') return button.dataset.vxPage === '3' ? 'Decoder positions' : 'Positional embeddings';
+    return panelLabels[id] || button.getAttribute('aria-label') || button.textContent.trim();
+  };
+  const syncMobilePanels = (slide, layout) => {
+    let bar = layout.querySelector('.ssl-mobile-panels');
+    const seen = new Set();
+    const sources = [...layout.querySelectorAll('.dino-canvas button[aria-haspopup="dialog"], .dino-canvas button[data-vx-open]')].filter(button => {
+      if (button.closest('[hidden]') || button.disabled) return false;
+      const id = button.dataset.vxOpen || button.getAttribute('aria-controls');
+      const key = JSON.stringify([id, button.dataset.vxPage, button.dataset.vrStep, button.dataset.mode]);
+      if (!id || seen.has(key)) return false;
+      seen.add(key); return true;
+    });
+    if (!sources.length) { if (bar && !bar.hidden) bar.hidden = true; return bar; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'ssl-mobile-panels';
+      bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Explore slide details');
+      const canvas = layout.querySelector('.dino-canvas');
+      (canvas.closest('.dino-figure') || canvas).after(bar);
+    }
+    const signature = JSON.stringify(sources.map(button => [...button.attributes].map(a => [a.name, a.value])));
+    if (bar.panelSignature !== signature) {
+      bar.panelSignature = signature;
+      bar.replaceChildren(...sources.map(source => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'ssl-panel-button';
+        for (const name of ['aria-controls', 'data-vx-open', 'data-vx-page', 'data-vr-step', 'data-mode']) {
+          if (source.hasAttribute(name)) button.setAttribute(name, source.getAttribute(name));
+        }
+        const id = source.dataset.vxOpen || source.getAttribute('aria-controls');
+        const label = panelLabel(source, id);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', source.getAttribute('aria-label') || label);
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg>';
+        const text = document.createElement('span'); text.textContent = label; button.append(text);
+        return button;
+      }));
+    }
+    if (bar.hidden) bar.hidden = false;
+    return bar;
+  };
   const cols = () => document.querySelectorAll('.slide:not([hidden]) div.dino-side > .dino-eqs');
   const LV = ['rk-t1', 'rk-t2', 'rk-t3', 'rk-compact', 'rk-scroll'];
   const fit = (q) => {
@@ -48,6 +109,8 @@
       L.style.scale = '';
       const navigation = document.querySelector('.controls .pagination');
       const limit = navigation ? navigation.getBoundingClientRect().top - 16 : innerHeight - 82;
+      const actions = syncMobilePanels(s, L);
+      const actionSpace = actions && !actions.hidden ? actions.getBoundingClientRect().height + (parseFloat(getComputedStyle(L).rowGap) || 0) : 0;
       const canvas = L.querySelector('.dino-canvas');
       if (canvas) {
         L.style.removeProperty('--ssl-mobile-d');
@@ -55,7 +118,7 @@
         const box = figure.getBoundingClientRect(), art = canvas.getBoundingClientRect();
         const height = parseFloat(getComputedStyle(canvas).getPropertyValue('--ch'));
         const widthScale = (L.clientWidth - box.width + art.width) / 1536;
-        const heightScale = (limit - box.top - scrollY - box.height + art.height) / height;
+        const heightScale = (limit - actionSpace - box.top - scrollY - box.height + art.height) / height;
         L.style.setProperty('--ssl-mobile-d', `${Math.max(.01, Math.min(widthScale, heightScale))}px`);
       }
       const panel = s.querySelector('div.dino-side > .dino-eqs');

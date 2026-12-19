@@ -1,3 +1,5 @@
+.ssl-mobile-panels { display: none; }
+
 /* Mobile-only overrides; the original desktop styles remain in index.html. */
 @media screen and (max-width: 900px), screen and (hover: none) and (pointer: coarse) and (max-height: 600px) {
   .presentation { --edge: 12px; }
@@ -20,6 +22,21 @@
     grid-template-columns: minmax(0, 1fr); justify-items: center; min-width: 0; gap: 12px;
   }
   .slide.dino-slide .dino-figure { width: max-content; max-width: 100%; }
+  .slide button[aria-haspopup="dialog"]:not(.ssl-panel-button),
+  .slide button[data-vx-open]:not(.ssl-panel-button) { display: none !important; }
+  .ssl-mobile-panels:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+  .ssl-mobile-panels .ssl-panel-button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    flex: 1 1 145px; max-width: 100%; min-height: 44px; padding: 8px 10px;
+    border: 1px solid #bdcce0; border-radius: 10px; background: #ffffffdf; color: #2c507f;
+    font: 600 13px/1.3 "DM Sans", "Segoe UI", sans-serif; cursor: pointer; touch-action: manipulation;
+  }
+  .ssl-mobile-panels .ssl-panel-button svg {
+    position: static; flex: 0 0 16px; width: 16px; height: 16px;
+    fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ssl-mobile-panels .ssl-panel-button:active { background: #e6eef9; }
+
   .slide.dino-slide .dino-layout > div.dino-side,
   .slide.dino-slide .dino-code { display: none !important; }
   .slide.ssl-mobile-explanations .dino-layout > div.dino-side {
