@@ -4442,6 +4442,27 @@ const COMPANY_PRODUCTS = {
       "checked": "2026-11-26"
     }
   ],
+  "predxbio": [
+    {
+      "name": "SpaceIQ",
+      "category": "spatial",
+      "subtype": "spatial-tme",
+      "additionalSubtypes": ["spatial-omics-analysis"],
+      "type": "Spatial analysis & interpretable predictive modeling platform",
+      "summary": "Co-analyzes tissue morphology, molecular signals and spatial organization to study tumor biology and develop biomarker candidates for oncology programs. Available through software access, scientific support and workflow integration.",
+      "features": [
+        "Quantitative QC assesses tissue fitness, signal integrity and analytical reliability",
+        "Identifies cell states, spatial neighborhoods and recurrent multicellular microdomains",
+        "Interpretable models investigate links between tissue architecture, treatment response and resistance",
+        "Distills spatial discoveries into focused biomarker signatures for further assay development and validation"
+      ],
+      "sources": [
+        {"label": "Official PredxBio / SpaceIQ overview", "url": "https://predxbio.com/"},
+        {"label": "Spatial Medicine platform and research applications", "url": "https://predxbio.com/spatial-medicine/"}
+      ],
+      "checked": "2026-12-21"
+    }
+  ],
   "nucleai": [
     {
       "name": "Nucleai Insight",
@@ -6980,6 +7001,7 @@ const C = [
  ["miltenyi","Miltenyi Biotec","company","Bergisch Gladbach, Germany","Private","German biotech tools company; its MACSima platform does cyclic multiplex imaging of tissue.","https://www.miltenyibiotec.com","mplex"],
  ["ionpath","Ionpath (MIBIscope)","company","Beaverton, Oregon, US","Platform run by Oregon Physics since September 2025","MIBI multiplexed ion-beam imaging of tissue. Oregon Physics took over manufacturing, service and development of the MIBIscope in September 2025, and Ionpath's site now redirects there.","https://mibiscope.com","mplex tme"],
  ["enable","Enable Medicine","startup","Menlo Park, California, US","Part of General Inception (acquired December 2024)","Licenses an AI-ready index of clinical, spatial, cellular and molecular data across more than 20 disease areas.","https://www.enablemedicine.com","mplex stx tme bio"],
+ ["predxbio","PredxBio","startup","Pittsburgh, US","University of Pittsburgh spin-out","Spatial medicine company whose SpaceIQ platform combines tissue morphology, molecular signals and spatial organization for oncology drug development, patient stratification and biomarker research.","https://predxbio.com","mplex stx tme multi bio"],
 
  // ----- Precision oncology & molecular diagnostics
  ["tempus","Tempus AI","company","Chicago, US","Public (Nasdaq: TEM)","Precision-medicine company combining sequencing, a large multimodal oncology dataset and AI; owns Paige and Ambry Genetics.","https://www.tempus.com","ngs lbx rwd multi fm lab bio"],
@@ -7218,7 +7240,7 @@ const LAYERS = [
   { key: "ai",   name: "Pathology AI",                  note: "Foundation models, AI diagnosis and biomarkers read from the slide",
     ids: "paige pathai bioptimus aignostics sophont tremont mahmood kimia jaume octopathlab gevaert yu ai4path atlaslab swang haochen msr msrne lgai modella kaiko zhihuang zou rli cpace ibex deepbio primaa qritive aira pathtools radboud octopath lunit mindpeak visiopharm indica aiforia tia pictor artera ataraxis stratipath domore valar precisedx pathomiq 4dpath shen madabhushi cooper owkin waiv imagene panakeia kather yuan songlab pan nucleai google histai" },
   { key: "sp",   name: "Spatial biology",               note: "Multiplex imaging and spatial transcriptomics that add molecules to morphology",
-    ids: "tenx vizgen bruker biotechne akoya quanterix lunaphore standardbio miltenyi ionpath enable" },
+    ids: "tenx vizgen bruker biotechne akoya quanterix lunaphore standardbio miltenyi ionpath enable predxbio" },
   { key: "gx",   name: "Genomics & liquid biopsy",      note: "Sequencing platforms, tumor profiling, MRD monitoring and blood-based screening",
     ids: "illumina thermo qiagen fmi myriad veracyte agendia castle ambry guardant natera personalis grail freenome exact delfi abbott broad biohub arc tan omanta eigenbio" },
   { key: "pm",   name: "Precision medicine & data",     note: "Multimodal platforms, real-world data, reference labs and the cancer centers and hospitals that combine the signals for a patient",
@@ -7231,6 +7253,7 @@ const LAYERS = [
 // Some organizations work on more than one layer. Each keeps one home (above), chosen by what the organization is; ALSO lists its footholds on other layers
 // as [id, layer, what it does there], every one taken from the organization's own card. They are drawn as rings on those slides.
 const ALSO = [
+  ["predxbio","ai","SpaceIQ combines computational pathology and interpretable predictive modeling for spatial biomarker research"],
   ["genbio","ai","GenBio-PathFM histopathology foundation model"],
   ["genbio","sp","AIDO.Tissue spatial transcriptomics foundation model"],
   ["weillcornell","ai","Computational and Systems Pathology; language-model tools developed with Dana-Farber (2024)"],
@@ -7271,7 +7294,7 @@ const ALSO = [
 // and is shown across the whole timeline. APPROX marks years where sources disagree or that rest on a single source.
 const YEAR = { waiv: 2026, fmi: 2010, personalis: 2011, indica: 2011, sophia: 2011, guardant: 2012, tenx: 2012, flatiron: 2012, lunit: 2013, aiforia: 2013,
   recursion: 2013, techcyte: 2013, proscia: 2014, lunaphore: 2014, ionpath: 2014, freenome: 2014, clarapath: 2014, tempus: 2015, bostongene: 2015, deepbio: 2015, grundium: 2015, akoya: 2015, pathai: 2016, owkin: 2016, ibex: 2016, grail: 2015,
-  paige: 2017, nucleai: 2017, qritive: 2017, gestalt: 2017, pathpresenter: 2017, concertai: 2017, aignostics: 2018, mindpeak: 2018, primaa: 2018, insitro: 2018,
+  paige: 2017, nucleai: 2017, predxbio: 2017, qritive: 2017, gestalt: 2017, pathpresenter: 2017, concertai: 2017, aignostics: 2018, mindpeak: 2018, primaa: 2018, insitro: 2018,
   panakeia: 2018, "4dpath": 2016, stratipath: 2019, pictor: 2019, vizgen: 2019, delfi: 2019, epredia: 2019, precisedx: 2020, enable: 2019,
   mahmood: 2019, imagene: 2020, pathos: 2020, domore: 2020, lgai: 2020, arc: 2021, kaiko: 2021, artera: 2021, valar: 2021, pramana: 2021, isomorphic: 2021, noetik: 2022, tahoe: 2022,
   ataraxis: 2023, bioptimus: 2024, modella: 2024, sophont: 2025, aevius: 2026, tremont: 2026, bioslife: 2026, omanta: 2026, cpace: 2024, kimia: 2024, jaume: 2026, songlab: 2026, biohub: 2016, xaira: 2023, histai: 2023, deciphex: 2017, eigenbio: 2025, sonrai: 2018 };
