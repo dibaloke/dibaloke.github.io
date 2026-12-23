@@ -632,6 +632,34 @@ const KIND = {
 
 // Selected company models and products. Add dated, source-backed entries by organization ID.
 const COMPANY_PRODUCTS = {
+  "jax": [
+    {
+        "name": "Patient-Derived Xenograft (PDX) Models & Studies",
+        "category": "service",
+        "subtype": "preclinical-cancer-models",
+        "type": "Preclinical oncology models, biospecimens & research services",
+        "summary": "Patient-derived tumor models and associated biospecimens for studying cancer biology and evaluating therapeutic candidates in preclinical research. JAX offers PDX model access, tumor tissue resources and preclinical study services.",
+        "sources": [
+            {
+                "label": "Official JAX PDX models and studies",
+                "url": "https://www.jax.org/jax-mice-and-services/preclinical-research-services/oncology-services/pdx-tumors"
+            }
+        ]
+    },
+    {
+        "name": "Mouse Models of Human Cancer Database (MMHCdb)",
+        "category": "dataset",
+        "subtype": "cancer-model-database",
+        "type": "Open cancer model research database",
+        "summary": "Formerly the Mouse Tumor Biology Database. Integrates tumor genetics, incidence, pathology reports and images, and patient-derived xenograft information to support the use of mouse models in cancer research.",
+        "sources": [
+            {
+                "label": "Official JAX MMHCdb resource",
+                "url": "https://www.jax.org/research-and-faculty/resources/mouse-models-of-human-cancer"
+            }
+        ]
+    }
+],
   "histai": [
     {
       "name": "Hibou-B",
@@ -6930,6 +6958,7 @@ const LAB_PUBLICATIONS = {
 
 // id, name, kind, location / affiliation, status, description, website, focus tags
 const C = [
+ ["jax","The Jackson Laboratory","center","Bar Harbor, Maine, US","Independent nonprofit biomedical research institution","Founded in 1929 to study the genetic basis of cancer. Combines mouse genetics, human genomics and computational biology, with an NCI-designated Cancer Center, patient-derived xenograft resources and the Mouse Models of Human Cancer Database.","https://www.jax.org","omics ngs drug open"],
  // ----- Pathology AI
  ["paige","Paige","company","New York, US","Part of Tempus AI (acquired 2025)","Pathology AI company founded out of Memorial Sloan Kettering. Built the Virchow foundation models and Paige Prostate, the first AI pathology product to receive FDA marketing authorization (2021).","https://paige.ai","fm dx prostate breast wsi multi"],
  ["pathai","PathAI","startup","Boston, US","Roche agreed to acquire (May 2026)","AI pathology for labs and biopharma: the PLUTO foundation models and the AISight image management system.","https://www.pathai.com","fm ims ihc bio cdx wsi"],
@@ -7242,7 +7271,7 @@ const LAYERS = [
   { key: "sp",   name: "Spatial biology",               note: "Multiplex imaging and spatial transcriptomics that add molecules to morphology",
     ids: "tenx vizgen bruker biotechne akoya quanterix lunaphore standardbio miltenyi ionpath enable predxbio" },
   { key: "gx",   name: "Genomics & liquid biopsy",      note: "Sequencing platforms, tumor profiling, MRD monitoring and blood-based screening",
-    ids: "illumina thermo qiagen fmi myriad veracyte agendia castle ambry guardant natera personalis grail freenome exact delfi abbott broad biohub arc tan omanta eigenbio" },
+    ids: "illumina thermo qiagen fmi myriad veracyte agendia castle ambry guardant natera personalis grail freenome exact delfi abbott broad biohub arc tan omanta eigenbio jax" },
   { key: "pm",   name: "Precision medicine & data",     note: "Multimodal platforms, real-world data, reference labs and the cancer centers and hospitals that combine the signals for a patient",
     ids: "tempus caris bostongene sophia aevius bioslife neogenomics labcorp quest flatiron concertai sonrai danafarber moffitt mdanderson msk mayo mgh ucla nyu weillcornell sinai cedars" },
   { key: "tx",   name: "Therapeutics & drug discovery", note: "Pharma and AI-driven discovery that turn those signals into treatments",
@@ -7253,6 +7282,7 @@ const LAYERS = [
 // Some organizations work on more than one layer. Each keeps one home (above), chosen by what the organization is; ALSO lists its footholds on other layers
 // as [id, layer, what it does there], every one taken from the organization's own card. They are drawn as rings on those slides.
 const ALSO = [
+  ["jax","tx","Patient-derived xenograft models, biospecimens and preclinical oncology research services"],
   ["predxbio","ai","SpaceIQ combines computational pathology and interpretable predictive modeling for spatial biomarker research"],
   ["genbio","ai","GenBio-PathFM histopathology foundation model"],
   ["genbio","sp","AIDO.Tissue spatial transcriptomics foundation model"],
@@ -7292,7 +7322,7 @@ const ALSO = [
 
 // Founding year for organizations founded in 2010 or later. Anything not listed predates 2010 or has no confirmed year,
 // and is shown across the whole timeline. APPROX marks years where sources disagree or that rest on a single source.
-const YEAR = { waiv: 2026, fmi: 2010, personalis: 2011, indica: 2011, sophia: 2011, guardant: 2012, tenx: 2012, flatiron: 2012, lunit: 2013, aiforia: 2013,
+const YEAR = { jax: 1929, waiv: 2026, fmi: 2010, personalis: 2011, indica: 2011, sophia: 2011, guardant: 2012, tenx: 2012, flatiron: 2012, lunit: 2013, aiforia: 2013,
   recursion: 2013, techcyte: 2013, proscia: 2014, lunaphore: 2014, ionpath: 2014, freenome: 2014, clarapath: 2014, tempus: 2015, bostongene: 2015, deepbio: 2015, grundium: 2015, akoya: 2015, pathai: 2016, owkin: 2016, ibex: 2016, grail: 2015,
   paige: 2017, nucleai: 2017, predxbio: 2017, qritive: 2017, gestalt: 2017, pathpresenter: 2017, concertai: 2017, aignostics: 2018, mindpeak: 2018, primaa: 2018, insitro: 2018,
   panakeia: 2018, "4dpath": 2016, stratipath: 2019, pictor: 2019, vizgen: 2019, delfi: 2019, epredia: 2019, precisedx: 2020, enable: 2019,
@@ -7810,6 +7840,8 @@ const PRODUCT_FAMILIES = {
   "hardware": "Lab hardware & digitization"
 };
 const PRODUCT_SUBTYPES = {
+  "preclinical-cancer-models": {"label":"Preclinical cancer models & studies","family":"discovery"},
+  "cancer-model-database": {"label":"Cancer model research databases","family":"discovery"},
   "skin-pathology": {
     "label": "Skin cancer detection & measurements",
     "family": "analysis"
