@@ -249,7 +249,7 @@ function mol(g,name,x,y,s,o={}){const m=D.mols[name],w=o.w||1.5,c=o.c||INK,u=o.u
   return P}
 const img={};
 
-/* Small WebGL renderer for the protein, its surface and the drug. Draws into one hidden canvas that the board copies from. */
+/* Small 3D renderer for the protein, its surface and the drug. WebGL draws into one hidden canvas that the board copies from; without WebGL a software renderer draws the same scenes. */
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const i16=(s,k)=>Float32Array.from(new Int16Array(b64(s).buffer),v=>v/k);
 const CA=i16(D.ca,100), OX=i16(D.o,100), NR=CA.length/3;
@@ -257,8 +257,8 @@ const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+
 const caOf=r=>{const i=r-D.first;return[CA[i*3],CA[i*3+1],CA[i*3+2]]};
 const cr3=(a,b,c,d,t)=>a.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t));
 /* ribbon: helices flat and wide, strands as arrows, loops as tubes */
-function ribbon(P,S,ss,colour){
-  const n=P.length,SUB=5,M=8,pos=[],nor=[],col=[],par=[],idx=[];
+function ribbon(P,S,ss,colour,SUB=5,M=8){
+  const n=P.length,pos=[],nor=[],col=[],par=[],idx=[];
   const Q=P.map((p,i)=>ss[i]==='E'&&i&&i<n-1?p.map((v,k)=>(P[i-1][k]+2*v+P[i+1][k])/4):p);
   const side=[];for(let i=0;i<n;i++){const tg=V3.norm(V3.sub(Q[Math.min(n-1,i+1)],Q[Math.max(0,i-1)]));let d=V3.sub(S[i],V3.mul(tg,V3.dot(S[i],tg)));d=V3.norm(d);if(i&&V3.dot(d,side[i-1])<0)d=V3.mul(d,-1);side.push(d)}
   const sm=side.map((d,i)=>V3.norm(V3.add(V3.add(side[Math.max(0,i-1)],V3.mul(d,2)),side[Math.min(n-1,i+1)])));
@@ -279,36 +279,25 @@ function tubes(atoms,bonds,ra,rb,colour){const pos=[],nor=[],col=[],par=[],idx=[
 const LC=[0,1,2].map(k=>D.lig.x.reduce((v,p)=>v+p[k]/D.lig.x.length,0));
 const LIG=D.lig.x.map((p,i)=>({p,e:D.lig.e[i]}));
 const ligCol=e=>hex({C:'#c026a8',N:'#2b39d6',O:'#e0405a'}[e]||'#888888'),sideCol=e=>hex({C:'#a9aed0',N:'#5868d8',O:'#cf6d8d',S:'#d9a441'}[e]||'#a9aed0');
-const GL=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=900;const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!gl)return null;
-  gl.getExtension('OES_element_index_uint');
-  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o},pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p};
-  const VS=`attribute vec3 p,q,n,m,c,e;attribute float s;uniform mat3 R,L;uniform vec3 T,O;uniform float k,u,w,t,v,h;varying vec3 N,C;varying float Z;
-  void main(){float f=smoothstep(s*.55,s*.55+.45,u);vec3 a=mix(q,p,f),b=normalize(mix(m,n,f)+1e-4);a+=b*h;
-  a+=w*vec3(sin(a.y*.23+t*1.1+a.z*.17),sin(a.z*.21+t*.9+a.x*.19),sin(a.x*.22+t*1.3+a.y*.13));
-  vec3 x=R*(L*a+T-O);N=R*(L*b);C=mix(c,e,v);Z=x.z;float d=1./(1.-x.z*.0062);gl_Position=vec4(x.xy*k*d,-x.z*.012,1.);}`;
-  const FS=`precision mediump float;varying vec3 N,C;varying float Z;uniform float A,g,H;uniform vec3 G;
-  void main(){if(H>0.){vec3 i=mix(vec3(.07,.07,.2),vec3(.7,.69,.83),clamp((-Z-2.)*.035,0.,.8));gl_FragColor=vec4(i,1.);return;}vec3 n=normalize(N);if(n.z<0.)n=-n;float d=max(0.,dot(n,normalize(vec3(-.45,.7,.75)))),s=pow(max(0.,dot(n,normalize(vec3(-.3,.5,1.)))),34.),r=pow(1.-n.z,2.4);
-  vec3 c=mix(C,G,g)*(.62+.46*d)+.2*s;c=mix(c,vec3(.93,.92,1.),r*.42);c=mix(c,vec3(.965,.955,.985),clamp((-Z-4.)*.017,0.,.5));float a=A<.99?A*(.35+.9*r):1.;gl_FragColor=vec4(c*a,a);}`;
-  const M=pr(VS,FS),PV=`attribute vec3 p,q,c;attribute float s;uniform mat3 R;uniform vec3 O;uniform float k,u,z;varying vec3 C;varying float Z;void main(){float e=smoothstep(s*.3,s*.3+.7,u);vec3 x=R*(mix(q,p,e)-O);C=c;Z=x.z;float d=1./(1.-x.z*.0062);gl_Position=vec4(x.xy*k*d,-x.z*.012,1.);gl_PointSize=z*d;}`,
-  PF=`precision mediump float;varying vec3 C;varying float Z;void main(){vec2 v=gl_PointCoord*2.-1.;v.y=-v.y;float r=dot(v,v);if(r>1.)discard;vec3 n=vec3(v,sqrt(1.-r));float d=max(0.,dot(n,normalize(vec3(-.45,.7,.75))));vec3 c=C*(.62+.5*d)+.22*pow(max(0.,dot(n,normalize(vec3(-.3,.5,1.)))),30.);c=mix(c,vec3(.965,.955,.985),clamp((-Z-4.)*.02,0.,.55));gl_FragColor=vec4(c,1.);}`,P=pr(PV,PF);
-  const buf=(a,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,a,gl.STATIC_DRAW);return b};
-  const mesh=(a,b)=>{b=b||a;return{n:a.idx.length,p:buf(new Float32Array(a.pos)),q:buf(new Float32Array(b.pos)),N:buf(new Float32Array(a.nor)),m:buf(new Float32Array(b.nor)),c:buf(new Float32Array(a.col)),e:a.col2?buf(new Float32Array(a.col2)):null,s:buf(new Float32Array(a.par)),i:buf(new Uint32Array(a.idx),gl.ELEMENT_ARRAY_BUFFER)}};
-  const cloud=(p,q,c,s)=>({cloud:1,n:s.length,p:buf(new Float32Array(p)),q:buf(new Float32Array(q)),c:buf(new Float32Array(c)),s:buf(new Float32Array(s))});
-  const at=(p,n,b,z)=>{const l=gl.getAttribLocation(p,n);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,0,0)},U=(p,n)=>gl.getUniformLocation(p,n);
+const GL=(()=>{
   const rot=(y,x,z=0)=>{const a=Math.cos(y),b=Math.sin(y),c=Math.cos(x),d=Math.sin(x),e=Math.cos(z),f=Math.sin(z);return[e*a+f*d*b,f*c,-e*b+f*d*a,-f*a+e*d*b,e*c,f*b+e*d*a,c*b,-d,c*a]};
-  const I3=[1,0,0,0,1,0,0,0,1];
-  function render(items,cam){const z=cam.px||720;gl.viewport(0,0,z,z);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const R=cam.R,O=cam.o||[0,0,0],k=1/(cam.span||33);
-    for(const it of items){const h=it.mesh;if(!h||it.a===0)continue;const G=h.cloud?P:M;gl.useProgram(G);for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
-      at(G,'p',h.p,3);at(G,'q',h.q,3);at(G,'c',h.c,3);at(G,'s',h.s,1);gl.uniformMatrix3fv(U(G,'R'),false,R);gl.uniform3fv(U(G,'O'),O);gl.uniform1f(U(G,'k'),k);gl.uniform1f(U(G,'u'),it.u===undefined?1:it.u);
-      if(h.cloud){gl.uniform1f(U(G,'z'),(it.z||1.5)*k*z);gl.drawArrays(gl.POINTS,0,h.n);continue}
-      at(G,'n',h.N,3);at(G,'m',h.m,3);if(h.e)at(G,'e',h.e,3);gl.uniform1f(U(G,'v'),h.e?it.v||0:0);gl.uniform1f(U(G,'h'),0);gl.uniformMatrix3fv(U(G,'L'),false,it.L||I3);gl.uniform3fv(U(G,'T'),it.T||[0,0,0]);gl.uniform1f(U(G,'w'),it.w||0);gl.uniform1f(U(G,'t'),it.t||0);gl.uniform1f(U(G,'A'),it.a===undefined?1:it.a);gl.uniform1f(U(G,'g'),it.g||0);gl.uniform3fv(U(G,'G'),it.G||[1,1,1]);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,h.i);const tr=it.a!==undefined&&it.a<.99;gl.depthMask(!tr);if(it.xray){gl.depthFunc(gl.GREATER);gl.depthMask(false);gl.uniform1f(U(G,'A'),it.xray);gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.uniform1f(U(G,'A'),1);gl.depthFunc(gl.LESS);gl.depthMask(true)}if(it.line&&!tr){gl.uniform1f(U(G,'h'),it.line);gl.uniform1f(U(G,'H'),1);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(U(G,'h'),0);gl.uniform1f(U(G,'H'),0)}gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.depthMask(true)}
-    return cv}
+  const I3=[1,0,0,0,1,0,0,0,1],Z3=[0,0,0],W3=[1,1,1];
   const proj=(p,cam)=>{const R=cam.R,O=cam.o||[0,0,0],a=V3.sub(p,O),x=R[0]*a[0]+R[3]*a[1]+R[6]*a[2],y=R[1]*a[0]+R[4]*a[1]+R[7]*a[2],z=R[2]*a[0]+R[5]*a[1]+R[8]*a[2],d=1/(1-z*.0062)/(cam.span||33);return[x*d,-y*d,z]};
-  /* meshes */
-  const fold=ribbon(pts,sds,D.ss,i=>GC[D.ss[i]]);
-  const line=pts.map((_,i)=>{const f=i/(NR-1);return[-31+62*f,10*Math.sin(f*16),6*Math.cos(f*13)]}),open=ribbon(line,line.map((_,i)=>[0,.3,1]),'C'.repeat(NR),()=>[0,0,0]);
+  /* meshes. The arrays stay on the CPU: the software renderer draws from them, and WebGL is rebuilt from them after a lost context */
+  const f32=a=>a instanceof Float32Array?a:new Float32Array(a);
+  const mesh=(a,b)=>{b=b||a;return{n:a.idx.length,P:f32(a.pos),Q:f32(b.pos),N:f32(a.nor),M:f32(b.nor),C:f32(a.col),E:a.col2?f32(a.col2):null,S:f32(a.par),I:new Uint32Array(a.idx)}};
+  const cloud=(p,q,c,s)=>({cloud:1,n:s.length,P:f32(p),Q:f32(q),C:f32(c),S:f32(s)});
+  /* a lighter copy of a surface for small software-drawn views: vertices merged on a grid of g ångström */
+  const thin=(m,g)=>{const n=m.S.length,id=new Map,of=new Uint32Array(n),a=[];let c=0;
+    for(let i=0,j=0;i<n;i++,j+=3){const key=Math.round(m.P[j]/g)+','+Math.round(m.P[j+1]/g)+','+Math.round(m.P[j+2]/g);let q=id.get(key);if(q===undefined){id.set(key,q=c++);a.push(new Float64Array(13))}of[i]=q;const s=a[q];for(let k=0;k<3;k++){s[k]+=m.P[j+k];s[3+k]+=m.N[j+k];s[6+k]+=m.C[j+k];if(m.E)s[9+k]+=m.E[j+k]}s[12]++}
+    const pos=[],nor=[],col=[],col2=[],idx=[],seen=new Set;
+    a.forEach(s=>{const w=1/s[12],l=Math.hypot(s[3],s[4],s[5])||1;pos.push(s[0]*w,s[1]*w,s[2]*w);nor.push(s[3]/l,s[4]/l,s[5]/l);col.push(s[6]*w,s[7]*w,s[8]*w);col2.push(s[9]*w,s[10]*w,s[11]*w)});
+    for(let i=0;i<m.I.length;i+=3){const x=of[m.I[i]],y=of[m.I[i+1]],z=of[m.I[i+2]];if(x===y||y===z||x===z)continue;const lo=Math.min(x,y,z),hi=Math.max(x,y,z),key=(lo*c+(x+y+z-lo-hi))*c+hi;if(seen.has(key))continue;seen.add(key);
+      /* merging can turn a facet inside out: wind it to agree with its corners' normals, or the outline pass would ink it */
+      const P=i=>[pos[i*3],pos[i*3+1],pos[i*3+2]],N=i=>[nor[i*3],nor[i*3+1],nor[i*3+2]],f=V3.cross(V3.sub(P(y),P(x)),V3.sub(P(z),P(x)));V3.dot(f,V3.add(V3.add(N(x),N(y)),N(z)))<0?idx.push(x,z,y):idx.push(x,y,z)}
+    return mesh({pos,nor,col,col2:m.E?col2:null,par:new Float32Array(c),idx})};
+  const fc=i=>GC[D.ss[i]],fold=ribbon(pts,sds,D.ss,fc);
+  const line=pts.map((_,i)=>{const f=i/(NR-1);return[-31+62*f,10*Math.sin(f*16),6*Math.cos(f*13)]}),ls=line.map((_,i)=>[0,.3,1]),lc='C'.repeat(NR),k0=()=>[0,0,0],open=ribbon(line,ls,lc,k0);
   const sv=i16(D.sv,100),sf=new Uint16Array(b64(D.sf).buffer),sp=b64(D.sp),sn=new Float32Array(sv.length);
   for(let i=0;i<sf.length;i+=3){const g=j=>[sv[sf[i+j]*3],sv[sf[i+j]*3+1],sv[sf[i+j]*3+2]],a=g(0),n=V3.cross(V3.sub(g(1),a),V3.sub(g(2),a));for(let j=0;j<3;j++)for(let k=0;k<3;k++)sn[sf[i+j]*3+k]+=n[k]}
   for(let i=0;i<sn.length;i+=3){const n=V3.norm([sn[i],sn[i+1],sn[i+2]]);if(V3.dot(n,[sv[i],sv[i+1],sv[i+2]])<0&&i===0){}sn[i]=n[0];sn[i+1]=n[1];sn[i+2]=n[2]}
@@ -321,13 +310,146 @@ const GL=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=900;
   const hb=[],hs=[];for(let h=0;h<3;h++)for(let i=0;i<18;i++){const y=(h%2?1:-1)*(i-8.5)*1.5,a=i*1.745,cx=[-5,4.5,0][h],cz=[0,0,-8.5][h];hb.push([cx+2.3*Math.cos(a),y,cz+2.3*Math.sin(a)]);hs.push([0,1,0])}
   const rnd=mul(11),bn=hb.map(()=>[(rnd()-.5)*34,(rnd()-.5)*34,(rnd()-.5)*22]),bs=[...Array(54)].map((_,i)=>i%18<1||i%18>16?'C':'H').join(''),pk=()=>hex('#9a5cab');
   const at3=[],an=[],ac=[],as=[];const rg=()=>(rnd()+rnd()+rnd()-1.5)*34;pts.forEach((p,i)=>{at3.push(...p);an.push(rg(),rg(),rg());ac.push(...GC[D.ss[i]]);as.push(rnd())});LIG.forEach(a=>{at3.push(...a.p);an.push(rg(),rg(),rg());ac.push(...ligCol(a.e));as.push(rnd())});
-  return{cv,render,rot,proj,fold:mesh(fold,open),surf,lig:mesh(lig),sides:mesh(sides),binder:mesh(ribbon(hb,hs,bs,pk),ribbon(bn,hs,bs,pk)),atoms:cloud(at3,an,ac,as)}})();
+  const MS={fold:mesh(fold,open),surf,lig:mesh(lig),sides:mesh(sides),binder:mesh(ribbon(hb,hs,bs,pk),ribbon(bn,hs,bs,pk)),atoms:cloud(at3,an,ac,as)};
+  /* lighter copies for the software renderer, built the first time it needs them: [the most pixels per ångström it is good for, mesh], lightest first.
+     shut marks a closed surface, whose back faces can be skipped */
+  MS.fold.mk=()=>[[5.2,mesh(ribbon(pts,sds,D.ss,fc,3,6),ribbon(line,ls,lc,k0,3,6))]];MS.surf.mk=()=>[[3.4,thin(surf,2.2)],[7.8,thin(surf,1.3)]].map(l=>(l[1].shut=1,l));surf.shut=1;
+  /* the sphere [x,y,z,radius] each mesh stays inside, folded (b) and at any stage of unfolding (bq) */
+  const ball=(...A)=>{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const a of A)for(let i=0;i<a.length;i++){const k=i%3;if(a[i]<lo[k])lo[k]=a[i];if(a[i]>hi[k])hi[k]=a[i]}
+    const c=lo.map((v,k)=>(v+hi[k])/2);let r=0;for(const a of A)for(let i=0;i<a.length;i+=3)r=Math.max(r,Math.hypot(a[i]-c[0],a[i+1]-c[1],a[i+2]-c[2]));return[...c,r]};
+  for(const k in MS){const m=MS[k];m.b=ball(m.P);m.bq=ball(m.P,m.Q)}
+
+  /* ---- WebGL ---- */
+  const cv=document.createElement('canvas');cv.width=cv.height=900;let gl=null,M=null,P=null,live=false,tries=3;
+  const VS=`attribute vec3 p,q,n,m,c,e;attribute float s;uniform mat3 R,L;uniform vec3 T,O;uniform float k,u,w,t,v,h;varying vec3 N,C;varying float Z;
+  void main(){float f=smoothstep(s*.55,s*.55+.45,u);vec3 a=mix(q,p,f),b=normalize(mix(m,n,f)+1e-4);a+=b*h;
+  a+=w*vec3(sin(a.y*.23+t*1.1+a.z*.17),sin(a.z*.21+t*.9+a.x*.19),sin(a.x*.22+t*1.3+a.y*.13));
+  vec3 x=R*(L*a+T-O);N=R*(L*b);C=mix(c,e,v);Z=x.z;float d=1./(1.-x.z*.0062);gl_Position=vec4(x.xy*k*d,-x.z*.012,1.);}`;
+  const FS=`precision mediump float;varying vec3 N,C;varying float Z;uniform float A,g,H;uniform vec3 G;
+  void main(){if(H>0.){vec3 i=mix(vec3(.07,.07,.2),vec3(.7,.69,.83),clamp((-Z-2.)*.035,0.,.8));gl_FragColor=vec4(i,1.);return;}vec3 n=normalize(N);if(n.z<0.)n=-n;float d=max(0.,dot(n,normalize(vec3(-.45,.7,.75)))),s=pow(max(0.,dot(n,normalize(vec3(-.3,.5,1.)))),34.),r=pow(1.-n.z,2.4);
+  vec3 c=mix(C,G,g)*(.62+.46*d)+.2*s;c=mix(c,vec3(.93,.92,1.),r*.42);c=mix(c,vec3(.965,.955,.985),clamp((-Z-4.)*.017,0.,.5));float a=A<.99?A*(.35+.9*r):1.;gl_FragColor=vec4(c*a,a);}`;
+  const PV=`attribute vec3 p,q,c;attribute float s;uniform mat3 R;uniform vec3 O;uniform float k,u,z;varying vec3 C;varying float Z;void main(){float e=smoothstep(s*.3,s*.3+.7,u);vec3 x=R*(mix(q,p,e)-O);C=c;Z=x.z;float d=1./(1.-x.z*.0062);gl_Position=vec4(x.xy*k*d,-x.z*.012,1.);gl_PointSize=z*d;}`,
+  PF=`precision mediump float;varying vec3 C;varying float Z;void main(){vec2 v=gl_PointCoord*2.-1.;v.y=-v.y;float r=dot(v,v);if(r>1.)discard;vec3 n=vec3(v,sqrt(1.-r));float d=max(0.,dot(n,normalize(vec3(-.45,.7,.75))));vec3 c=C*(.62+.5*d)+.22*pow(max(0.,dot(n,normalize(vec3(-.3,.5,1.)))),30.);c=mix(c,vec3(.965,.955,.985),clamp((-Z-4.)*.02,0.,.55));gl_FragColor=vec4(c,1.);}`;
+  /* (re)build the context, the two programs and every buffer. False means WebGL cannot be used right now and the software renderer takes over */
+  function start(){live=false;try{const o={alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true};gl=gl||cv.getContext('webgl',o)||cv.getContext('experimental-webgl',o);
+      if(!gl||gl.isContextLost()||!gl.getExtension('OES_element_index_uint'))return false;
+      const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o},pr=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);return p};
+      M=pr(VS,FS);P=pr(PV,PF);
+      const buf=(a,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,a,gl.STATIC_DRAW);return b};
+      for(const h of Object.values(MS))h.g=h.cloud?{p:buf(h.P),q:buf(h.Q),c:buf(h.C),s:buf(h.S)}:{p:buf(h.P),q:buf(h.Q),N:buf(h.N),m:buf(h.M),c:buf(h.C),e:h.E?buf(h.E):null,s:buf(h.S),i:buf(h.I,gl.ELEMENT_ARRAY_BUFFER)};
+      live=true}catch(e){console.warn('ADVENT: WebGL could not start, so the 3D scenes are drawn in software.',e)}return live}
+  const at=(p,n,b,z)=>{const l=gl.getAttribLocation(p,n);if(l<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,0,0)},U=(p,n)=>gl.getUniformLocation(p,n);
+  function draw(items,cam){const z=cam.px||720;gl.viewport(0,0,z,z);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    const R=cam.R,O=cam.o||[0,0,0],k=1/(cam.span||33);
+    for(const it of items){const h=it.mesh;if(!h||it.a===0)continue;const b=h.g,G=h.cloud?P:M;gl.useProgram(G);for(let i=0;i<8;i++)gl.disableVertexAttribArray(i);
+      at(G,'p',b.p,3);at(G,'q',b.q,3);at(G,'c',b.c,3);at(G,'s',b.s,1);gl.uniformMatrix3fv(U(G,'R'),false,R);gl.uniform3fv(U(G,'O'),O);gl.uniform1f(U(G,'k'),k);gl.uniform1f(U(G,'u'),it.u===undefined?1:it.u);
+      if(h.cloud){gl.uniform1f(U(G,'z'),(it.z||1.5)*k*z);gl.drawArrays(gl.POINTS,0,h.n);continue}
+      at(G,'n',b.N,3);at(G,'m',b.m,3);if(b.e)at(G,'e',b.e,3);gl.uniform1f(U(G,'v'),b.e?it.v||0:0);gl.uniform1f(U(G,'h'),0);gl.uniformMatrix3fv(U(G,'L'),false,it.L||I3);gl.uniform3fv(U(G,'T'),it.T||[0,0,0]);gl.uniform1f(U(G,'w'),it.w||0);gl.uniform1f(U(G,'t'),it.t||0);gl.uniform1f(U(G,'A'),it.a===undefined?1:it.a);gl.uniform1f(U(G,'g'),it.g||0);gl.uniform3fv(U(G,'G'),it.G||[1,1,1]);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.i);const tr=it.a!==undefined&&it.a<.99;gl.depthMask(!tr);if(it.xray){gl.depthFunc(gl.GREATER);gl.depthMask(false);gl.uniform1f(U(G,'A'),it.xray);gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.uniform1f(U(G,'A'),1);gl.depthFunc(gl.LESS);gl.depthMask(true)}if(it.line&&!tr){gl.uniform1f(U(G,'h'),it.line);gl.uniform1f(U(G,'H'),1);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.disable(gl.CULL_FACE);gl.uniform1f(U(G,'h'),0);gl.uniform1f(U(G,'H'),0)}gl.drawElements(gl.TRIANGLES,h.n,gl.UNSIGNED_INT,0);gl.depthMask(true)}}
+  /* a lost context falls back to software straight away, and WebGL comes back when the browser restores it */
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();live=false});cv.addEventListener('webglcontextrestored',start);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!gl&&tries-->0)start()});
+  start();
+
+  /* ---- software renderer, for browsers where WebGL is switched off, blocked or lost. It runs the same vertex and lighting maths as the
+     shaders above on the CPU and fills triangles into a z-buffer, so every scene keeps its own ribbon, surface, drug and motion. ---- */
+  const SW=448,L1=V3.norm([-.45,.7,.75]),L2=V3.norm([-.3,.5,1]);
+  let im=null,d8=null,zb=null,cap=0,sx,sy,sz,kr,kg,kb,ka;
+  /* vertex stage of one mesh: screen position, depth and lit colour per vertex. ext pushes the mesh out along its normals and paints it ink (the outline pass) */
+  const RIM=Float32Array.from({length:1026},(_,i)=>Math.pow(Math.max(0,1-i/1024),2.4));
+  function stage(h,it,c,S,ext,A){const n=h.S.length,P=h.P,Q=h.Q,Nn=h.N,Mn=h.M,Cc=h.C,Ee=h.E,Sp=h.S,R=c.R,O=c.o||Z3,H=S*.5,k=H/(c.span||33),L=it.L||I3,T=it.T||Z3,u=it.u===undefined?1:it.u,w=it.w||0,t=it.t||0,v=Ee?it.v||0:0,gm=it.g||0,G=it.G||W3,tr=A<.99;
+    if(n>cap){cap=n;sx=new Float32Array(n);sy=new Float32Array(n);sz=new Float32Array(n);kr=new Float32Array(n);kg=new Float32Array(n);kb=new Float32Array(n);ka=new Float32Array(n)}
+    /* x = R*(L*a+T-O) folded into one matrix m and one offset o */
+    const X=sx,Y=sy,Zs=sz,Rr=kr,Gg=kg,Bb=kb,Aa=ka,m=[];for(let j=0;j<9;j+=3)for(let i=0;i<3;i++)m.push(R[i]*L[j]+R[i+3]*L[j+1]+R[i+6]*L[j+2]);
+    const m0=m[0],m1=m[1],m2=m[2],m3=m[3],m4=m[4],m5=m[5],m6=m[6],m7=m[7],m8=m[8],qx=T[0]-O[0],qy=T[1]-O[1],qz=T[2]-O[2],ox=R[0]*qx+R[3]*qy+R[6]*qz,oy=R[1]*qx+R[4]*qy+R[7]*qz,oz=R[2]*qx+R[5]*qy+R[8]*qz;
+    const l10=L1[0],l11=L1[1],l12=L1[2],l20=L2[0],l21=L2[1],l22=L2[2],G0=G[0],G1=G[1],G2=G[2];
+    for(let i=0,j=0;i<n;i++,j+=3){let ax=P[j],ay=P[j+1],az=P[j+2],bx=Nn[j],by=Nn[j+1],bz=Nn[j+2];
+      if(u<1){let f=(u-Sp[i]*.55)/.45;f=f<0?0:f>1?1:f;f=f*f*(3-2*f);const e=1-f;ax=Q[j]*e+ax*f;ay=Q[j+1]*e+ay*f;az=Q[j+2]*e+az*f;bx=Mn[j]*e+bx*f;by=Mn[j+1]*e+by*f;bz=Mn[j+2]*e+bz*f}
+      bx+=1e-4;by+=1e-4;bz+=1e-4;
+      if(ext){const l=ext/Math.sqrt(bx*bx+by*by+bz*bz);ax+=bx*l;ay+=by*l;az+=bz*l}
+      if(w){const p=Math.sin(ay*.23+t*1.1+az*.17),q=Math.sin(az*.21+t*.9+ax*.19),r=Math.sin(ax*.22+t*1.3+ay*.13);ax+=w*p;ay+=w*q;az+=w*r}
+      const z=m2*ax+m5*ay+m8*az+oz,d=k/(1-z*.0062);X[i]=H+(m0*ax+m3*ay+m6*az+ox)*d;Y[i]=H-(m1*ax+m4*ay+m7*az+oy)*d;Zs[i]=z;
+      if(ext){let f=(-z-2)*.035;f=f<0?0:f>.8?.8:f;Rr[i]=255*(.07+.63*f);Gg[i]=255*(.07+.62*f);Bb[i]=255*(.2+.63*f);Aa[i]=1;continue}
+      let nx=m0*bx+m3*by+m6*bz,ny=m1*bx+m4*by+m7*bz,nz=m2*bx+m5*by+m8*bz,l=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);if(nz<0)l=-l;nx*=l;ny*=l;nz*=l;
+      let df=nx*l10+ny*l11+nz*l12,sp=nx*l20+ny*l21+nz*l22,fog=(-z-4)*.017;df=df>0?df:0;sp=sp>0?sp*sp:0;const s4=sp*sp,s16=s4*s4,hi=.2*s16*s16*sp,li=.62+.46*df,rim=RIM[(nz*1024+.5)|0],mr=rim*.42,a=tr?A*(.35+.9*rim):1;fog=fog<0?0:fog>.5?.5:fog;
+      let r=Cc[j],g=Cc[j+1],b=Cc[j+2];if(v){r+=(Ee[j]-r)*v;g+=(Ee[j+1]-g)*v;b+=(Ee[j+2]-b)*v}if(gm){r+=(G0-r)*gm;g+=(G1-g)*gm;b+=(G2-b)*gm}
+      r=r*li+hi;g=g*li+hi;b=b*li+hi;r+=(.93-r)*mr;g+=(.92-g)*mr;b+=(1-b)*mr;r+=(.965-r)*fog;g+=(.955-g)*fog;b+=(.985-b)*fog;r*=a;g*=a;b*=a;
+      Rr[i]=r<1?255*r:255;Gg[i]=g<1?255*g:255;Bb[i]=b<1?255*b:255;Aa[i]=a<1?a:1}}
+  /* fill the staged triangles row by row between their edges, so neighbours never overlap or leave a gap. mode 0 solid; 1 see-through (blended, leaves the z-buffer alone); 2 only where hidden behind what is already drawn (x-ray); 3 back faces only (the outline) */
+  function fill(h,S,mode){const I=h.I,n=I.length,X=sx,Y=sy,Zs=sz,Rr=kr,Gg=kg,Bb=kb,Aa=ka,zs=zb,out=d8,far=mode===2,solid=mode===0||mode===3,face=mode===3?1:mode===0&&h.shut?-1:0,top=S-1;
+    for(let q=0;q<n;q+=3){const a=I[q],b=I[q+1],c=I[q+2],x0=X[a],y0=Y[a],x1=X[b],y1=Y[b],x2=X[c],y2=Y[c];
+      if((x0<0&&x1<0&&x2<0)||(x0>S&&x1>S&&x2>S)||(y0<0&&y1<0&&y2<0)||(y0>S&&y1>S&&y2>S))continue;
+      const ar=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(face>0?!(ar>0):face<0?!(ar<0):!(ar>0||ar<0))continue;
+      let xt=x0,yt=y0,xm=x1,ym=y1,xb=x2,yb=y2,sw;if(ym<yt){sw=xt;xt=xm;xm=sw;sw=yt;yt=ym;ym=sw}if(yb<ym){sw=xm;xm=xb;xb=sw;sw=ym;ym=yb;yb=sw;if(ym<yt){sw=xt;xt=xm;xm=sw;sw=yt;yt=ym;ym=sw}}
+      let ya=Math.ceil(yt-.5),ye=Math.ceil(yb-.5)-1;if(ya<0)ya=0;if(ye>top)ye=top;if(!(ya<=ye))continue;ya|=0;ye|=0;
+      /* every value is a plane over the screen: f = fx*px+fy*py+f0 */
+      const iv=1/ar,d0=(y1-y2)*iv,d1=(y2-y0)*iv,d2=(y0-y1)*iv,e0=(x2-x1)*iv,e1=(x0-x2)*iv,e2=(x1-x0)*iv,sl=(xb-xt)/(yb-yt),su=(xm-xt)/(ym-yt),sd=(xb-xm)/(yb-ym);
+      let f0=Zs[a],f1=Zs[b],f2=Zs[c],lit=0,rx=0,ry=0,r0=0,gx=0,gy=0,g0=0,bx=0,by=0,b0=0,tx=0,ty=0,t0=1;const zx=d0*f0+d1*f1+d2*f2,zy=e0*f0+e1*f1+e2*f2,z0=f0-zx*x0-zy*y0;
+      for(let y=ya;y<=ye;y++){const py=y+.5,u=xt+(py-yt)*sl,v=py<ym?xt+(py-yt)*su:xm+(py-ym)*sd,zr=zy*py+z0;let l=Math.ceil((u<v?u:v)-.5),r=Math.ceil((u<v?v:u)-.5)-1;if(l<0)l=0;if(r>top)r=top;if(!(l<=r))continue;
+        for(let x=l|0,xe=r|0,o=y*SW+x|0;x<=xe;x++,o++){const px=x+.5,z=zx*px+zr;if(far?z>=zs[o]:z<=zs[o])continue;
+          /* the colour planes are only worked out once a pixel of this triangle is actually visible */
+          if(!lit){lit=1;f0=Rr[a];f1=Rr[b];f2=Rr[c];rx=d0*f0+d1*f1+d2*f2;ry=e0*f0+e1*f1+e2*f2;r0=f0-rx*x0-ry*y0;f0=Gg[a];f1=Gg[b];f2=Gg[c];gx=d0*f0+d1*f1+d2*f2;gy=e0*f0+e1*f1+e2*f2;g0=f0-gx*x0-gy*y0;f0=Bb[a];f1=Bb[b];f2=Bb[c];bx=d0*f0+d1*f1+d2*f2;by=e0*f0+e1*f1+e2*f2;b0=f0-bx*x0-by*y0;
+            if(!solid){f0=Aa[a];f1=Aa[b];f2=Aa[c];tx=d0*f0+d1*f1+d2*f2;ty=e0*f0+e1*f1+e2*f2;t0=f0-tx*x0-ty*y0}}
+          const p=o<<2;
+          if(solid){zs[o]=z;out[p]=rx*px+ry*py+r0;out[p+1]=gx*px+gy*py+g0;out[p+2]=bx*px+by*py+b0;out[p+3]=255}
+          else{const al=tx*px+ty*py+t0,e=1-al;out[p]=rx*px+ry*py+r0+out[p]*e;out[p+1]=gx*px+gy*py+g0+out[p+1]*e;out[p+2]=bx*px+by*py+b0+out[p+2]*e;out[p+3]=255*al+out[p+3]*e}}}}}
+  /* atoms as shaded discs, one depth each, nearest first so hidden pixels are skipped before they are lit */
+  function dots(h,it,c,S){const n=h.S.length,P=h.P,Q=h.Q,Cc=h.C,Sp=h.S,R=c.R,O=c.o||Z3,H=S*.5,k=H/(c.span||33),u=it.u===undefined?1:it.u,zr=it.z||1.5,zs=zb,out=d8,top=S-1,A=[];
+    for(let i=0,j=0;i<n;i++,j+=3){let f=(u-Sp[i]*.3)/.7;f=f<0?0:f>1?1:f;f=f*f*(3-2*f);const e=1-f,ax=Q[j]*e+P[j]*f-O[0],ay=Q[j+1]*e+P[j+1]*f-O[1],az=Q[j+2]*e+P[j+2]*f-O[2],z=R[2]*ax+R[5]*ay+R[8]*az,d=k/(1-z*.0062);A.push([z,H+(R[0]*ax+R[3]*ay+R[6]*az)*d,H-(R[1]*ax+R[4]*ay+R[7]*az)*d,zr*d,j])}
+    A.sort((a,b)=>b[0]-a[0]);
+    for(const[z,cx,cy,r,j]of A){const ir=1/r,c0=Cc[j],c1=Cc[j+1],c2=Cc[j+2];let fog=(-z-4)*.02;fog=fog<0?0:fog>.55?.55:fog;
+      const xa=Math.max(0,Math.ceil(cx-r-.5)),xb=Math.min(top,Math.floor(cx+r-.5)),ya=Math.max(0,Math.ceil(cy-r-.5)),yb=Math.min(top,Math.floor(cy+r-.5));if(!(xa<=xb&&ya<=yb))continue;
+      for(let y=ya|0,ye=yb|0;y<=ye;y++){const vy=(cy-y-.5)*ir,row=y*SW|0;
+        for(let x=xa|0,xe=xb|0;x<=xe;x++){const o=row+x|0;if(z<=zs[o])continue;const vx=(x+.5-cx)*ir,q=vx*vx+vy*vy;if(q>1)continue;zs[o]=z;
+          let nz=Math.sqrt(1-q),df=vx*L1[0]+vy*L1[1]+nz*L1[2],sp=vx*L2[0]+vy*L2[1]+nz*L2[2];df=df>0?df:0;sp=sp>0?sp*sp:0;const s4=sp*sp,s8=s4*s4,li=.62+.5*df,hi=.22*s8*s8*s8*s4*sp,p=o<<2;
+          let cr=c0*li+hi,cg=c1*li+hi,cb=c2*li+hi;cr+=(.965-cr)*fog;cg+=(.955-cg)*fog;cb+=(.985-cb)*fog;out[p]=255*cr;out[p+1]=255*cg;out[p+2]=255*cb;out[p+3]=255}}}}
+  /* draws the items into the canvas `to`, at most top pixels wide, and returns the picture's size in pixels */
+  function soft(items,c,to,top){
+    /* A small model in a wide view would get few pixels. So find how far from the middle of the view anything can reach (B, in ångström,
+       from each mesh's sphere) and draw only that middle part: f is its share of the view's width. */
+    const sp=c.span||33,O=c.o||Z3;let B=0;
+    for(const it of items){const m=it.mesh;if(!m||it.a===0)continue;const b=it.u===undefined||it.u>=1?m.b:m.bq,L=it.L||I3,T=it.T||Z3,
+      x=L[0]*b[0]+L[3]*b[1]+L[6]*b[2]+T[0]-O[0],y=L[1]*b[0]+L[4]*b[1]+L[7]*b[2]+T[1]-O[1],z=L[2]*b[0]+L[5]*b[1]+L[8]*b[2]+T[2]-O[2],
+      s=Math.sqrt(Math.max(L[0]*L[0]+L[1]*L[1]+L[2]*L[2],L[3]*L[3]+L[4]*L[4]+L[5]*L[5],L[6]*L[6]+L[7]*L[7]+L[8]*L[8]));
+      B=Math.max(B,Math.hypot(x,y,z)+b[3]*s+Math.abs(it.w||0)*1.75+(it.line||0)+(m.cloud?it.z||1.5:0))}
+    /* perspective enlarges what is near: at most B/sqrt(1-(.0062B)^2) from the middle */
+    const q=B*.0062,f0=B&&q<.95?B/Math.sqrt(1-q*q)*1.04/sp:1,f=f0<.85?Math.max(.125,Math.ceil(f0*16)/16):1;if(f<1)c={...c,span:sp*f};
+    const S=Math.max(96,Math.min(top,Math.ceil((c.see||c.px||720)*f*1.25/16)*16));
+    if(!d8){im=new ImageData(SW,SW);d8=im.data;zb=new Float32Array(SW*SW)}
+    zb.fill(-1e9,0,S*SW);d8.fill(0,0,S*SW*4);
+    const k=S*.5/(c.span||33);
+    for(const it of items){const m=it.mesh;if(!m||it.a===0)continue;if(m.cloud){dots(m,it,c,S);continue}
+      /* pick the lightest copy whose facets stay small on screen; see-through layers can be coarser still */
+      const A=it.a===undefined?1:it.a,tr=A<.99;let h=m;if(m.mk){m.lod=m.lod||m.mk();for(const[z,q]of m.lod)if(k*(tr?.6:1)<=z){h=q;break}}
+      if(it.xray){stage(h,it,c,S,0,it.xray);fill(h,S,2)}
+      stage(h,it,c,S,0,A);fill(h,S,tr?1:0);
+      /* the outline goes last: it is nearly all hidden behind the body just drawn, so the z-test throws it out cheaply */
+      if(it.line&&!tr){stage(h,it,c,S,it.line,1);fill(h,S,3)}}
+    /* the buffer holds premultiplied colour, the canvas wants straight alpha */
+    for(let y=0;y<S;y++)for(let p=y*SW*4,e=p+S*4;p<e;p+=4){const a=d8[p+3];if(a&&a<255){const f=255/a;d8[p]*=f;d8[p+1]*=f;d8[p+2]*=f}}
+    if(to.width!==S)to.width=to.height=S;to.getContext('2d').putImageData(im,0,0,0,0,S,S);return[S,f]}
+  /* A software frame is costly, so every scene keeps its last picture. The scene that is open (hot) is redrawn up to 30 times a second,
+     and never spends more than about 40% of the time doing so. In the animation frames in between, the stalest of the other scenes are
+     redrawn, within about 8 ms; the rest show the picture they have. cvs and key name the scene. */
+  const KEPT=new WeakMap;let now=0,busy=false,spent=0,thr=0,cost=6,asked=[],hotReq=-1e9,hotAt=-1e9,wait=false;
+  function kept(items,c,cvs,key,hot){
+    if(!busy){busy=true;spent=0;now=performance.now();wait=!wait&&now-hotReq<120&&now-hotAt>=30;
+      queueMicrotask(()=>{busy=false;const a=asked.filter(e=>!e.hot).map(e=>e.at).sort((x,y)=>x-y);thr=a.length?a[Math.min(a.length,Math.max(1,Math.floor(8/cost)))-1]:0;for(const e of asked)e.L.i=0;asked=[]})}
+    let m=KEPT.get(cvs);if(!m)KEPT.set(cvs,m=new Map);let L=m.get(key);if(!L)m.set(key,L={i:0,e:[]});
+    const e=L.e[L.i]||(L.e[L.i]={L,cv:null,S:0,f:1,at:-1e9,req:-1e9,ms:0,hot});L.i++;e.hot=hot;asked.push(e);if(hot)hotReq=now;
+    const due=!e.cv||(hot?now-e.at>=Math.max(30,e.ms*2.5):!wait&&spent<8&&(now-e.req>50||e.at<=thr));e.req=now;
+    if(due){const t=performance.now();e.cv=e.cv||document.createElement('canvas');[e.S,e.f]=soft(items,c,e.cv,hot?SW:320);e.at=now;if(hot)hotAt=now;const d=e.ms=performance.now()-t;spent+=d;cost+=(d-cost)*.2}
+    return[e.cv,0,0,e.S,e.f]}
+  /* returns [canvas, x, y, size]: the square of the canvas that holds the picture. The software renderer adds the share of the view's width that its picture covers */
+  function render(items,cam,cvs,key,hot){if(live&&!gl.isContextLost()){draw(items,cam);return[cv,0,cv.height-cam.px,cam.px]}return kept(items,cam,cvs,key,hot)}
+  return{cv,render,rot,proj,...MS,get soft(){return!live}}})();
 
 /* Every scene draws inside a circle of radius 100 centred on 0,0. p[k] is the progress (0..1) of step k, t is seconds. */
 const R0=mul(5),SC={};
-const cam=(y,x,span,o,z)=>({R:GL?GL.rot(y,x,z||0):[1,0,0,0,1,0,0,0,1],span,o});
-function three(g,items,c,r=88){if(!GL)return fallback(g,c);const m=g.getTransform(),F=101,px=Math.min(900,Math.max(120,Math.ceil(Math.hypot(m.a,m.b)*F*2)));GL.render(items,{...c,px,span:c.span*F/r});g.drawImage(GL.cv,0,GL.cv.height-px,px,px,-F,-F,F*2,F*2)}
-function fallback(g,c){const P=[];for(let i=0;i<CA.length;i+=3)P.push([CA[i]*2.6,-CA[i+1]*2.6]);poly(g,P,NODE,2.4)}
+const cam=(y,x,span,o,z)=>({R:GL.rot(y,x,z||0),span,o});
+/* For the software renderer: NOW is the circle whose scene is being drawn, so it can keep one picture per scene, and SHOWN is how much smaller than its sprite a circle appears on screen, so it does not draw detail that is thrown away */
+let NOW=null,SHOWN=1;
+function three(g,items,c,r=88){const m=g.getTransform(),F=101,d=Math.hypot(m.a,m.b)*F*2,px=Math.min(900,Math.max(120,Math.ceil(d))),[s,x,y,z,f=1]=GL.render(items,{...c,px,see:d*Math.min(1,SHOWN),span:c.span*F/r},g.canvas,NOW,!NOW||NOW===focus),w=F*f;g.drawImage(s,x,y,z,z,-w,-w,w*2,w*2)}
 /* place the ligand: turn about its own centre, then shift */
 const ligAt=(r,T,o)=>{if(!GL)return{};const L=GL.rot(...r),q=[0,1,2].map(i=>L[i]*LC[0]+L[i+3]*LC[1]+L[i+6]*LC[2]);return{mesh:GL.lig,L,T:T.map((v,i)=>v+LC[i]-q[i]),...o}};
 const onSurf=(q,c,r=88)=>{const v=GL?GL.proj(q,c):[0,0];return[v[0]*r,v[1]*r]};
@@ -2906,11 +3028,11 @@ const ST=3.3,TAIL=2.2;
 function story(n,t){const s=SC[n.id],k=s.n;if(pin&&pin.n===n){const u=RM.matches?1:cl((t-pin.t)/1.5);return{p:[...Array(k)].map((_,i)=>i<pin.s?1:i===pin.s?es(u):0),a:1,s:pin.s}}if(RM.matches)return{p:Array(k).fill(1),a:1,s:k-1};
   const T=k*ST+TAIL,c=(t+(focus===n?-n.t0:n.ph))%T,q=c<0?c+T:c;const back=s.keep||s.gl?es((T-q)/1.3):1;return{p:[...Array(k)].map((_,i)=>Math.min(cl((q-i*ST)/(s.dur||1.6)),back)),a:s.keep||s.gl?1:Math.min(1,q/.5,(T-q)/.6),s:Math.min(k-1,Math.floor(q/ST))}}
 const SH=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.save();g.translate(256,256);for(const[o,b,a]of[[26,60,.20],[8,18,.10]]){g.shadowColor=`rgba(20,20,80,${a})`;g.shadowBlur=b;g.shadowOffsetY=o;g.fillStyle='#fff';g.beginPath();g.arc(0,0,150,0,TAU);g.fill()}g.restore();return c})();
-function scene(g,n,st,t,ico){g.save();g.scale(n.r/100,n.r/100);g.beginPath();g.arc(0,0,100,0,TAU);g.clip();g.lineJoin='round';g.globalAlpha=ico?1:st.a;try{ico?SC[n.id].ico(g):SC[n.id].d(g,st.p,t)}catch(e){if(!n.err){n.err=1;console.error(n.id,e)}}g.restore();g.globalAlpha=1}
+function scene(g,n,st,t,ico){g.save();g.scale(n.r/100,n.r/100);g.beginPath();g.arc(0,0,100,0,TAU);g.clip();g.lineJoin='round';g.globalAlpha=ico?1:st.a;NOW=n;try{ico?SC[n.id].ico(g):SC[n.id].d(g,st.p,t)}catch(e){if(!n.err){n.err=1;console.error(n.id,e)}}NOW=null;g.restore();g.globalAlpha=1}
 let tick=0;
 function disc(g,n,t,dim){const R=n.r,px=R*C.k*DP,st=story(n,t);n.st=st;g.save();g.translate(n.x,n.y);g.globalAlpha=dim;g.drawImage(SH,-R*256/150,-R*256/150,R*512/150,R*512/150);
   const G=n.grad||(n.grad=(()=>{const q=cx.createLinearGradient(-R*.5,-R,R*.5,R);q.addColorStop(0,'#ffffff');q.addColorStop(.62,'#fbfaff');q.addColorStop(1,'#f0f1fb');return q})());g.beginPath();g.arc(0,0,R,0,TAU);g.fillStyle=G;g.fill();
-  if(dim<.99||px<74){const z=dim<.99&&px>74?420:200;if(!n.sp||n.sp.width!==z){n.sp=document.createElement('canvas');n.sp.width=n.sp.height=z;n.seen=-99}if(tick-n.seen>(px<74?5:9)+n.i%4){n.seen=tick;const q=n.sp.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,z,z);q.setTransform(z/2/R,0,0,z/2/R,z/2,z/2);scene(q,n,st,t,SC[n.id].ico&&R*C.k<34)}g.drawImage(n.sp,-R,-R,R*2,R*2)}else scene(g,n,st,t);
+  if(dim<.99||px<74){const z=dim<.99&&px>74?420:200;if(!n.sp||n.sp.width!==z){n.sp=document.createElement('canvas');n.sp.width=n.sp.height=z;n.seen=-99}if(tick-n.seen>(px<74?5:9)+n.i%4){n.seen=tick;const q=n.sp.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,z,z);q.setTransform(z/2/R,0,0,z/2/R,z/2,z/2);SHOWN=2*px/z;scene(q,n,st,t,SC[n.id].ico&&R*C.k<34);SHOWN=1}g.drawImage(n.sp,-R,-R,R*2,R*2)}else scene(g,n,st,t);
   g.globalAlpha=dim;g.beginPath();g.arc(0,0,R,0,TAU);g.strokeStyle='rgba(8,8,42,.12)';g.lineWidth=1.4;g.stroke();
   const k=SC[n.id].n,c=KC[n.k],on=focus===n||hover===n,w=on?5:3.4,rr2=R+w/2+2.5,gap=.05;for(let i=0;i<k;i++){const a=-Math.PI/2+i*TAU/k+gap,b=-Math.PI/2+(i+1)*TAU/k-gap;g.beginPath();g.arc(0,0,rr2,a,b);g.strokeStyle=c;g.globalAlpha=dim*.2;g.lineWidth=w;g.stroke();if(st.p[i]>0&&px>30){g.globalAlpha=dim*st.a;g.beginPath();g.arc(0,0,rr2,a,lp(a,b,st.p[i]));g.stroke()}}
   g.globalAlpha=dim;if(n.main>0){const x=-R*.74,y=-R*.74;g.beginPath();g.arc(x,y,31,0,TAU);g.fillStyle=c;g.fill();g.lineWidth=6;g.strokeStyle=GROUND;g.stroke();tx(g,n.main,x,y+1.5,30,PANEL,600)}g.restore();g.globalAlpha=1}
