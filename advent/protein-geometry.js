@@ -185,7 +185,7 @@
       el.replaceChildren();viewer=$3Dmol.createViewerGrid(el,{rows:1,cols:1},{backgroundColor:'#ffffff',antialias:true})[0][0];
       el.dataset.renderer='webgl';delete el.dataset.rendererReason;$('renderer-status').textContent='3Dmol.js · WebGL';$('renderer-status').title='Protein rendered by 3Dmol.js';$('retry-viewer').hidden=true;
     }catch(error){el.dataset.rendererReason=String(error);console.info('Protein view uses canvas coordinates:',String(error));return makeProteinCanvas(el);}
-    let fallback=null;
+    let fallback=null,viewWidth=0,viewHeight=0;
     el.querySelector('canvas').addEventListener('webglcontextlost',event=>{event.preventDefault();el.dataset.rendererReason='WebGL context was lost.';fallback=makeProteinCanvas(el);dirty=true;});
     return {fit(){if(fallback)return fallback.fit();viewer.zoomTo();viewer.render();},update(refit){
       if(fallback)return fallback.update(refit);
@@ -201,7 +201,7 @@
         if(state.clashes)model.clashing.forEach(i=>viewer.addStyle({serial:i+1},{sphere:{color:palette.clash,radius:.48,opacity:.8}}));
         viewer.setClickable({},true,a=>selectResidue(a.resi-1));if(refit)viewer.zoomTo();viewer.render();
       }catch(error){console.warn('Switching protein view to canvas:',error);el.dataset.rendererReason=String(error);fallback=makeProteinCanvas(el);fallback.update(true);}
-    },draw(dt){if(fallback)return fallback.draw(dt);if(state.rotate){viewer.rotate(dt*17,'y');viewer.render();}}};
+    },draw(dt){if(fallback)return fallback.draw(dt);const w=el.clientWidth,h=el.clientHeight;if(w!==viewWidth||h!==viewHeight){viewWidth=w;viewHeight=h;viewer.resize();}if(state.rotate){viewer.rotate(dt*17,'y');viewer.render();}}};
   }
 
   function makeTorus(){
