@@ -2,9 +2,19 @@
   'use strict';
   const G = window.ProteinGeometry, $ = id => document.getElementById(id);
   const palette = {N:'#37639d', O:'#bd514b', C:'#657589', H:'#cbd2df', S:'#b49a43', selection:'#ae7b2b', clash:'#c43c38', hbond:'#71938f'};
-  const state = {angles:Array.from({length:18},()=>({...G.presets.alpha})), selected:8, all:true, preset:'alpha', style:'cartoon', hbonds:true, backbone:false, sidechains:false, clashes:true, rotate:false, diffuse:false, noise:8, trail:[], animation:null};
+  const state = {angles:Array.from({length:18},()=>({...G.presets.alpha})), selected:8, all:true, preset:'alpha', style:'cartoon', atomColors:'residue', hbonds:true, backbone:false, sidechains:false, clashes:true, rotate:false, diffuse:false, noise:8, trail:[], animation:null};
   let dirty=true, model=null, last=0, lastGeometry=0, modelKey='', viewKey='';
   const angleColor = a => a.phi < -25 && a.phi > -110 && a.psi < 5 && a.psi > -100 ? '#42647d' : a.phi < -60 && (a.psi > 50 || a.psi < -145) ? '#4c7774' : '#77838c';
+  const residueColors={ALA:'#6b7789',ARG:'#315caa',ASN:'#238698',ASP:'#c14545',CYS:'#a68a16',GLN:'#3879a6',GLU:'#ad4930',GLY:'#8d8c83',HIS:'#78549e',ILE:'#39823f',LEU:'#386b50',LYS:'#4b5ec0',MET:'#8d7629',PHE:'#54458f',PRO:'#94654d',SER:'#b16c2d',THR:'#a55075',TRP:'#794e76',TYR:'#3c6488',VAL:'#44776a'};
+  const atomColor=a=>state.atomColors==='residue'?residueColors[a.resName||state.angles[a.resi-1]?.type||'ALA']:palette[a.elem]||palette.C;
+  function colorLegend(){
+    $('atom-color-control').hidden=state.style!=='atoms';
+    const entries=state.style==='atoms'||state.backbone||state.sidechains
+      ?state.atomColors==='residue'?[...new Set(state.angles.map(a=>a.type||'ALA'))].map(type=>[type,residueColors[type],G.residueDefinition(type).name]):[['Nitrogen',palette.N],['Oxygen',palette.O],['Carbon',palette.C],['Sulfur',palette.S]]
+      :[['Helix','#42647d'],['Strand','#4c7774'],['Other','#77838c']];
+    entries.push(['Selection',palette.selection]);
+    $('color-legend').replaceChildren(...entries.map(([name,color,title])=>{const span=document.createElement('span'),dot=document.createElement('i');dot.style.setProperty('--c',color);span.append(dot,document.createTextNode(name));if(title)span.title=title;return span;}));
+  }
   const degrees = n => (Math.abs(n)<.05?'0':n.toFixed(0).replace('-','−'))+'°';
   function angleControls() {
     const a=state.angles[state.selected];
@@ -15,7 +25,7 @@
     $('residue-type').value=a.type||'ALA';
     const definition=G.residueDefinition(a.type);$('residue-type-note').textContent=definition.name+(a.type==='GLY'?' · no Cβ':a.type==='PRO'?' · ring-closed; no backbone N–H · φ usually near −65°':' · fixed side-chain conformer');
     $('residue-type').setAttribute('aria-label','Type of residue '+(state.selected+1));
-    angleControls();
+    angleControls();colorLegend();
     $('scope-note').textContent=state.all?'Applied to all residues':'Applied to residue '+(state.selected+1);
     $('selected-residue').value=state.selected+1;$('selected-residue').max=state.angles.length;
     $('apply-all').checked=state.all;$('residues').value=state.angles.length;
@@ -157,8 +167,8 @@
         });
       }
       const visible=a=>a.elem!=='H'&&((state.style==='atoms'||state.backbone)&&!a.sidechain||state.sidechains&&(a.sidechain||(a.name==='CA'&&model.residues[a.residue].sidechain.length>0)||(a.name==='N'&&a.resName==='PRO')));
-      model.bonds.forEach(([i,j])=>{const a=model.atoms[i],b=model.atoms[j];if(visible(a)&&visible(b)){const mid=G.mul(G.add(a.p,b.p),.5);segment(a.p,mid,palette[a.elem],Math.max(2,Math.min(5,camera.scale*.19)));segment(mid,b.p,palette[b.elem],Math.max(2,Math.min(5,camera.scale*.19)));}});
-      model.atoms.forEach((a,i)=>{if(visible(a))commands.push({type:'atom',p:points[i],r:Math.max(3,Math.min(11,camera.scale*.39)),color:palette[a.elem],z:points[i].z});});
+      model.bonds.forEach(([i,j])=>{const a=model.atoms[i],b=model.atoms[j];if(visible(a)&&visible(b)){const mid=G.mul(G.add(a.p,b.p),.5);segment(a.p,mid,atomColor(a),Math.max(2,Math.min(5,camera.scale*.19)));segment(mid,b.p,atomColor(b),Math.max(2,Math.min(5,camera.scale*.19)));}});
+      model.atoms.forEach((a,i)=>{if(visible(a))commands.push({type:'atom',p:points[i],r:Math.max(3,Math.min(11,camera.scale*.39)),color:atomColor(a),z:points[i].z});});
       if(state.hbonds)model.hydrogenBonds.forEach(h=>segment(model.atoms[h.from].p,model.atoms[h.to].p,palette.hbond,1,true));
       if(state.clashes)model.clashing.forEach(i=>commands.push({type:'atom',p:points[i],r:Math.max(4,Math.min(8,camera.scale*.45)),color:palette.clash,z:points[i].z}));
       commands.sort((a,b)=>a.z-b.z);ctx.lineCap='round';
@@ -198,8 +208,8 @@
         viewer.setStyle({},{});
         const color=a=>angleColor(state.angles[a.resi-1]);
         if(state.style==='cartoon')viewer.setStyle({},{cartoon:{colorfunc:color}});
-        if(state.style==='atoms'||state.backbone)viewer.addStyle({atom:['N','CA','C','O']},{stick:{radius:.12},sphere:{scale:.30}});
-        if(state.sidechains)viewer.addStyle({serial:model.atoms.filter(a=>a.sidechain||(a.name==='CA'&&model.residues[a.residue].sidechain.length>0)||(a.name==='N'&&a.resName==='PRO')).map(a=>a.index+1)},{stick:{radius:.12},sphere:{scale:.30}});
+        if(state.style==='atoms'||state.backbone)viewer.addStyle({atom:['N','CA','C','O']},{stick:{radius:.12,colorfunc:atomColor},sphere:{scale:.30,colorfunc:atomColor}});
+        if(state.sidechains)viewer.addStyle({serial:model.atoms.filter(a=>a.sidechain||(a.name==='CA'&&model.residues[a.residue].sidechain.length>0)||(a.name==='N'&&a.resName==='PRO')).map(a=>a.index+1)},{stick:{radius:.12,colorfunc:atomColor},sphere:{scale:.30,colorfunc:atomColor}});
         viewer.addStyle({resi:state.selected+1,atom:'CA'},{sphere:{color:palette.selection,radius:.32}});
         if(state.hbonds)model.hydrogenBonds.forEach(h=>{const a=model.atoms[h.from].p,b=model.atoms[h.to].p;viewer.addLine({start:{x:a[0],y:a[1],z:a[2]},end:{x:b[0],y:b[1],z:b[2]},color:palette.hbond,dashed:true,linewidth:2});});
         if(state.clashes)model.clashing.forEach(i=>viewer.addStyle({serial:i+1},{sphere:{color:palette.clash,radius:.48,opacity:.8}}));
@@ -272,8 +282,9 @@
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){change({phi:target.phi,psi:target.psi,omega:target.omega},false);return;}
     state.animation={start:performance.now(),from:state.angles.map(a=>({...a})),target};dirty=true;controls();
   });
-  document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{state.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true;});
-  ['hbonds','backbone','sidechains','clashes','rotate','diffuse'].forEach(k=>$(k).onchange=()=>{state[k]=$(k).checked;if(k==='diffuse'){state.preset=null;state.animation=null;controls();}dirty=true;});
+  document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{state.style=b.dataset.style;if(state.style==='atoms'){state.sidechains=true;$('sidechains').checked=true;}colorLegend();document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true;});
+  ['hbonds','backbone','sidechains','clashes','rotate','diffuse'].forEach(k=>$(k).onchange=()=>{state[k]=$(k).checked;if(['backbone','sidechains'].includes(k))colorLegend();if(k==='diffuse'){state.preset=null;state.animation=null;controls();}dirty=true;});
+  $('atom-colors').onchange=()=>{state.atomColors=$('atom-colors').value;colorLegend();dirty=true;};
   $('noise').oninput=()=>{state.noise=Number($('noise').value);$('noise-number').textContent=state.noise;$('noise').style.setProperty('--range-progress',((state.noise-2)/28*100)+'%');};
   $('info-open').onclick=()=>$('info-dialog').showModal();
   $('info-close').onclick=()=>$('info-dialog').close();
@@ -309,7 +320,7 @@
     if(t-lastGeometry<33)return;
     if(dirty){
       const nextModelKey=JSON.stringify(state.angles),changed=nextModelKey!==modelKey;
-      const nextViewKey=JSON.stringify([nextModelKey,state.selected,state.style,state.hbonds,state.backbone,state.sidechains,state.clashes]);
+      const nextViewKey=JSON.stringify([nextModelKey,state.selected,state.style,state.atomColors,state.hbonds,state.backbone,state.sidechains,state.clashes]);
       if(changed){model=G.build(state.angles);modelKey=nextModelKey;}
       remember();plot.update();if(nextViewKey!==viewKey){protein.update(changed);viewKey=nextViewKey;}
       $('residue-stat').textContent=state.angles.length;$('hbond-stat').textContent=model.hydrogenBonds.length;$('clash-stat').textContent=model.clashes.length;$('clash-metric').classList.toggle('has-clashes',model.clashes.length>0);
