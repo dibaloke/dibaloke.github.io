@@ -230,6 +230,12 @@
   };
   $('selected-residue').onchange=()=>selectResidue(Math.max(0,Math.min(state.angles.length-1,Math.round(Number($('selected-residue').value)||1)-1)));
   $('apply-all').onchange=()=>{state.all=$('apply-all').checked;state.animation=null;if(state.all){const a=state.angles[state.selected];state.angles=state.angles.map(()=>({...a}));}controls();dirty=true;};
+  window.initializeProteinConcepts({
+    getAngles:()=>({...state.angles[state.selected]}),
+    getOptions:()=>({noise:state.noise}),
+    applyAngles:values=>change(values),
+    applyOption:(name,value)=>{const input=$(name);if(name==='noise'){input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));}else{input.checked=value;input.dispatchEvent(new Event('change',{bubbles:true}));}}
+  });
   $('fit').onclick=()=>{protein.fit();dirty=true;};
   $('reset').onclick=()=>{
     state.angles=Array.from({length:18},()=>({...G.presets.alpha}));state.selected=8;state.all=true;state.preset='alpha';state.animation=null;state.trail=[];state.diffuse=false;state.rotate=false;$('diffuse').checked=false;$('rotate').checked=false;strip();controls();dirty=true;torus.fit();
@@ -238,7 +244,7 @@
   const resize=()=>{dirty=true;};if('ResizeObserver'in window){const observer=new ResizeObserver(resize);observer.observe($('protein'));observer.observe($('torus'));}else addEventListener('resize',resize);
   strip();controls();
   function frame(t){
-    requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(document.hidden)return;
+    requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(document.hidden||$('concept-dialog').open)return;
     if(state.animation){const an=state.animation,u=Math.min(1,(t-an.start)/900),s=u*u*(3-2*u);state.angles.forEach((a,i)=>{if(state.all||i===state.selected)['phi','psi','omega'].forEach(k=>a[k]=u===1?an.target[k]:G.wrap(an.from[i][k]+G.delta(an.from[i][k],an.target[k])*s));});if(u===1)state.animation=null;dirty=true;controls();}
     if(state.diffuse){state.angles.forEach((a,i)=>{if(!state.all&&i!==state.selected)return;a.phi=G.wrap(a.phi+gaussian()*state.noise*Math.sqrt(dt));a.psi=G.wrap(a.psi+gaussian()*state.noise*Math.sqrt(dt));});dirty=true;controls();}
     if(t-lastGeometry<33)return;

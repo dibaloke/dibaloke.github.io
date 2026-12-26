@@ -11,9 +11,12 @@
 <script defer src="vendor/3Dmol-2.5.3.min.js"></script>
 <script defer src="vendor/three-0.160.1.min.js"></script>
 <script defer src="protein-geometry-core.js"></script>
+<script defer src="protein-geometry-af2.js"></script>
+<script defer src="protein-geometry-concepts.js"></script>
 <script defer src="protein-geometry.js"></script>
 </head>
 <body>
+<svg width="0" height="0" class="symbol-defs" aria-hidden="true"><symbol id="learn-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol></svg>
 <main class="wrap">
   <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html#protein"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6M8 12h12"/></svg>ADVENT</a><span>/</span><span>Protein structure</span><span>/</span><b>Geometry lab</b></nav>
   <header class="mast">
@@ -34,7 +37,7 @@
 
   <div class="panels">
     <section class="panel rama-panel" aria-labelledby="rama-title">
-      <div class="panel-head"><span class="panel-number">01</span><div><h2 id="rama-title">Ramachandran plot</h2><p>The angles you choose</p></div><span class="badge"><math aria-label="phi times psi"><mi>φ</mi><mo>×</mo><mi>ψ</mi></math></span></div>
+      <div class="panel-head"><span class="panel-number">01</span><div><h2 id="rama-title">Ramachandran plot</h2><p>The angles you choose</p></div><button class="learn-trigger" data-concept="rama" aria-label="Learn about the Ramachandran plot" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about the Ramachandran plot"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><span class="badge"><math aria-label="phi times psi"><mi>φ</mi><mo>×</mo><mi>ψ</mi></math></span></div>
       <div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
       <div class="legend"><span><i class="dot alpha"></i><span class="math">α</span> helix</span><span><i class="dot beta"></i><span class="math">β</span> / PPII</span><span><i class="dot selected"></i>Selected</span></div>
       <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus.</p>
@@ -49,7 +52,7 @@
     </section>
 
     <section class="panel torus-panel" aria-labelledby="torus-title">
-      <div class="panel-head"><span class="panel-number">03</span><div><h2 id="torus-title">The angular torus</h2><p>The same point, with no edges</p></div><span class="badge"><math aria-label="circle times circle"><msup><mi mathvariant="normal">S</mi><mn>1</mn></msup><mo>×</mo><msup><mi mathvariant="normal">S</mi><mn>1</mn></msup></math></span></div>
+      <div class="panel-head"><span class="panel-number">03</span><div><h2 id="torus-title">The angular torus</h2><p>The same point, with no edges</p></div><button class="learn-trigger" data-concept="torus" aria-label="Learn how the angular torus is constructed" aria-haspopup="dialog" aria-controls="concept-dialog" title="How is the torus constructed?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><span class="badge"><math aria-label="circle times circle"><msup><mi mathvariant="normal">S</mi><mn>1</mn></msup><mo>×</mo><msup><mi mathvariant="normal">S</mi><mn>1</mn></msup></math></span></div>
       <div id="torus" class="scene" aria-label="Interactive torus of phi and psi angles"></div>
       <div class="legend"><span><i class="line phi"></i><span class="math">φ</span> around the ring</span><span><i class="line psi"></i><span class="math">ψ</span> around the tube</span></div>
       <p class="panel-note">Drag the marker to change angles; drag the background to turn the torus. The trail follows your angular path.</p>
@@ -58,11 +61,11 @@
 
   <section class="controls" aria-label="Geometry controls">
     <div class="angle-controls">
-      <div class="control-heading"><h2>Set the torsion angles</h2><span id="scope-note">Applied to all residues</span></div>
+      <div class="control-heading"><div class="heading-help"><h2>Set the torsion angles</h2><button class="learn-trigger" data-concept="angles" aria-label="Learn about backbone torsion angles" aria-haspopup="dialog" aria-controls="concept-dialog" title="What are backbone torsion angles?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div><span id="scope-note">Applied to all residues</span></div>
       <div class="angles">
-        <label class="angle phi"><span class="angle-heading"><b class="math" aria-hidden="true">φ</b><span class="angle-name">Phi</span></span><output id="phi-value" for="phi">−57°</output><input id="phi" type="range" min="-180" max="180" step="1" value="-57"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>N–C<sub class="math">α</sub> rotation</small></label>
-        <label class="angle psi"><span class="angle-heading"><b class="math" aria-hidden="true">ψ</b><span class="angle-name">Psi</span></span><output id="psi-value" for="psi">−47°</output><input id="psi" type="range" min="-180" max="180" step="1" value="-47"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>C<sub class="math">α</sub>–C rotation</small></label>
-        <label class="angle omega"><span class="angle-heading"><b class="math" aria-hidden="true">ω</b><span class="angle-name">Omega</span></span><output id="omega-value" for="omega">180°</output><input id="omega" type="range" min="-180" max="180" step="1" value="180"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>Peptide bond · trans <span class="math">≈</span> 180°</small></label>
+        <div class="angle phi"><div class="angle-heading"><label for="phi"><b class="math" aria-hidden="true">φ</b><span class="angle-name">Phi</span></label><button class="learn-trigger" data-concept="angles" data-step="2" aria-label="Learn about phi" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about phi"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div><output id="phi-value" for="phi">−57°</output><input id="phi" type="range" min="-180" max="180" step="1" value="-57"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>N–C<sub class="math">α</sub> rotation</small></div>
+        <div class="angle psi"><div class="angle-heading"><label for="psi"><b class="math" aria-hidden="true">ψ</b><span class="angle-name">Psi</span></label><button class="learn-trigger" data-concept="angles" data-step="3" aria-label="Learn about psi" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about psi"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div><output id="psi-value" for="psi">−47°</output><input id="psi" type="range" min="-180" max="180" step="1" value="-47"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>C<sub class="math">α</sub>–C rotation</small></div>
+        <div class="angle omega"><div class="angle-heading"><label for="omega"><b class="math" aria-hidden="true">ω</b><span class="angle-name">Omega</span></label><button class="learn-trigger" data-concept="angles" data-step="4" aria-label="Learn about omega" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about omega"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div><output id="omega-value" for="omega">180°</output><input id="omega" type="range" min="-180" max="180" step="1" value="180"><span class="range-ends" aria-hidden="true"><span>−180°</span><span>+180°</span></span><small>Peptide bond · trans <span class="math">≈</span> 180°</small></div>
       </div>
     </div>
     <div class="chain-controls"><h2>Build the chain</h2>
@@ -72,8 +75,13 @@
       <div id="residue-strip" class="residue-strip" role="group" aria-label="Select a residue"></div>
     </div>
     <div class="display-controls"><h2>See what changes</h2>
-      <div class="checks"><label class="check"><input id="hbonds" type="checkbox" checked>Hydrogen bonds</label><label class="check"><input id="backbone" type="checkbox">Backbone atoms</label><label class="check"><input id="sidechains" type="checkbox"><span>Side chains (C<sub class="math">β</sub>)</span></label><label class="check"><input id="clashes" type="checkbox" checked>Highlight steric clashes</label><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label></div>
-      <label class="noise-control" for="noise">Angular noise <input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output></label>
+      <div class="checks"><label class="check"><input id="hbonds" type="checkbox" checked>Hydrogen bonds</label><label class="check"><input id="backbone" type="checkbox">Backbone atoms</label>
+        <div class="check-help"><label class="check"><input id="sidechains" type="checkbox"><span>Side chains (C<sub class="math">β</sub>)</span></label><button class="learn-trigger" data-concept="sidechains" aria-label="Learn about side chains and C beta" aria-haspopup="dialog" aria-controls="concept-dialog" title="Side chains and Cβ"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <div class="check-help"><label class="check"><input id="clashes" type="checkbox" checked>Highlight steric clashes</label><button class="learn-trigger" data-concept="clashes" aria-label="Learn about steric clashes" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is a steric clash?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <div class="check-help"><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><button class="learn-trigger" data-concept="rotation" aria-label="Learn about automatic rotation" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does automatic rotation change?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <div class="check-help"><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label><button class="learn-trigger" data-concept="diffusion" aria-label="Learn about torsional diffusion" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is torsional diffusion?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+      </div>
+      <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output></div>
     </div>
   </section>
 
@@ -84,6 +92,25 @@
   <section class="info-try"><span class="mini-label">Try this</span><h3>From a helix to a strand.</h3><p>Start at <span class="math">α</span> helix, then drag the point toward the <span class="math">β</span> region. The peptide unwinds as the same angular position travels over the torus. Turn on diffusion to explore a random walk in torsion space.</p></section>
   <section><h3>How the backbone is built</h3><p>An idealized alanine chain with fixed bond lengths and bond angles, rebuilt with NeRF. Shaded plot regions are schematic, not a measured probability map. End-residue torsions can be geometrically undefined.</p></section>
   <section><h3>Reading the overlays</h3><p>Dashed lines mark candidate hydrogen bonds: N···O <span class="math">≤</span> 3.5 Å, H···O <span class="math">≤</span> 2.6 Å, N–H···O <span class="math">≥</span> 120°, and H···O=C <span class="math">≥</span> 90°. Clashes mark nonbonded heavy atoms closer than 75% of their summed van der Waals radii.</p><p>Diffusion is illustrative, not a molecular dynamics trajectory.</p></section>
+</dialog>
+<dialog id="concept-dialog" class="concept-dialog" aria-labelledby="concept-title">
+  <header class="concept-head"><div><p id="concept-kicker" class="eyebrow">Concept explorer</p><h2 id="concept-title"></h2><p id="concept-lead"></p></div><button id="concept-close" class="icon-button" aria-label="Close concept panel" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
+  <nav id="concept-steps" class="concept-steps" aria-label="Concept steps"></nav>
+  <div class="concept-body">
+    <div class="concept-visual"><div class="concept-visual-top"><span id="concept-visual-title"></span><span id="concept-step-count"></span></div><svg id="concept-svg" class="concept-svg" viewBox="0 0 760 500" role="img" aria-label="Interactive concept diagram"></svg><svg id="concept-af2" class="concept-svg af2-diagram" role="img" hidden></svg><p id="concept-visual-note"></p></div>
+    <aside class="concept-side"><div class="concept-story"><span id="concept-stage-label" class="mini-label"></span><h3 id="concept-stage-title"></h3><div id="concept-explanation"></div><div id="concept-equation" class="concept-equation"></div></div>
+      <div class="concept-controls" role="group" aria-label="Lesson controls">
+        <p class="mini-label">Try the angles</p>
+        <label for="concept-phi"><span><span class="math">φ</span> Phi</span><output id="concept-phi-value" for="concept-phi"></output><input id="concept-phi" type="range" min="-180" max="180" step="1"></label>
+        <label for="concept-psi"><span><span class="math">ψ</span> Psi</span><output id="concept-psi-value" for="concept-psi"></output><input id="concept-psi" type="range" min="-180" max="180" step="1"></label>
+        <label id="concept-omega-control" for="concept-omega"><span><span class="math">ω</span> Omega</span><output id="concept-omega-value" for="concept-omega"></output><input id="concept-omega" type="range" min="-180" max="180" step="1"></label>
+        <label id="concept-noise-control" for="concept-noise" hidden><span>Angular noise</span><output for="concept-noise"><span id="concept-noise-value"></span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output><input id="concept-noise" type="range" min="2" max="30" step="1" value="8"></label>
+        <label id="concept-progress-control" for="concept-progress" hidden><span id="concept-progress-label">Construction</span><output id="concept-progress-value" for="concept-progress"></output><input id="concept-progress" type="range" min="0" max="100" step="1" value="100"></label>
+      </div>
+      <p id="concept-readout" class="concept-readout" aria-live="polite" aria-atomic="true"></p>
+    </aside>
+  </div>
+  <footer class="concept-foot"><div class="concept-navigation"><button id="concept-back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>Back</button><button id="concept-replay"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6"/></svg>Replay</button><button id="concept-next">Next<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div><button id="concept-apply" class="concept-apply">Apply angles to simulator</button></footer>
 </dialog>
 </body>
 </html>

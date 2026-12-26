@@ -308,3 +308,131 @@ input[type=number] { width: 62px; border: 1px solid #e0e6ef; border-radius: 8px;
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Concept panels follow the SSL deck's visual stage + guided steps pattern. */
+.symbol-defs { position: absolute; overflow: hidden; }
+.learn-trigger { display: inline-grid; place-items: center; flex: none; width: 25px; height: 25px; min-width: 25px; padding: 4px; border: 0; border-radius: 50%; background: #f0f2fc; color: var(--phi); }
+.learn-trigger .icon { width: 17px; height: 17px; }
+.learn-trigger:hover { background: #e3e7ff; color: #3e47c2; }
+.torus-panel .learn-trigger { color: var(--psi); background: #edf6f3; }
+.panel-head > div { min-width: 0; }
+.heading-help { display: flex; align-items: center; gap: 7px; }
+.heading-help h2 { margin-bottom: 17px; }
+.heading-help .learn-trigger { margin-bottom: 17px; width: 22px; height: 22px; min-width: 22px; padding: 3px; }
+.angle-heading > label { display: flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; }
+.angle-heading .learn-trigger { margin-left: auto; background: transparent; color: var(--accent); width: 21px; height: 21px; min-width: 21px; padding: 3px; }
+.angle-heading .learn-trigger .icon { width: 15px; height: 15px; }
+.check-help { display: flex; align-items: center; gap: 3px; justify-content: space-between; min-width: 0; }
+.check-help .check { min-width: 0; }
+.check-help .learn-trigger, .noise-control .learn-trigger { width: 19px; height: 19px; min-width: 19px; padding: 2px; background: transparent; color: #8995ad; }
+.check-help .learn-trigger .icon, .noise-control .learn-trigger .icon { width: 14px; height: 14px; }
+.noise-control { gap: 7px; }
+.concept-dialog { --concept-accent: #b65a24; width: min(1320px, calc(100vw - 32px)); height: min(880px, calc(100dvh - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid #eadbce; border-radius: 21px; background: #fff; color: var(--ink); box-shadow: 0 30px 100px #28170e59; }
+.concept-dialog[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.concept-dialog [hidden] { display: none !important; }
+.concept-dialog::backdrop { background: radial-gradient(ellipse at 50% 35%, #30251b50, #1c192b88); backdrop-filter: blur(4px); }
+.concept-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 22px 27px; border-bottom: 1px solid #efdfd1; background: radial-gradient(ellipse at 100% 0%, #ffe1c7, #fff6ee 58%, #fffaf5); }
+.concept-head .eyebrow { color: #a76534; font-size: 10px; margin-bottom: 6px; }
+.concept-head h2 { font-size: clamp(23px, 2.2vw, 30px); letter-spacing: -.035em; line-height: 1.2; margin-bottom: 7px; }
+.concept-head > div > p:last-child { max-width: 85ch; color: #697185; font-size: 13px; line-height: 1.65; }
+.concept-head .icon-button { border-color: #ead7c7; border-radius: 50%; color: #90633d; background: #fffdf9; width: 37px; height: 37px; }
+.concept-steps { display: flex; flex-wrap: wrap; gap: 7px; position: relative; padding: 12px 27px 15px; border-bottom: 1px solid #f0e5dc; }
+.concept-steps::after { content: ""; position: absolute; bottom: -1px; left: 0; height: 3px; width: var(--lesson-progress, 0%); background: linear-gradient(90deg, #f0aa69, #b65a24); transition: width .3s; }
+.concept-steps button { border: 1px solid #ecd4c1; background: #fff; border-radius: 30px; padding: 5px 12px 5px 6px; gap: 7px; color: #6a605a; font-size: 11px; font-weight: 550; min-height: 33px; }
+.concept-steps button b { width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #fff1e4; color: #b65a24; font-size: 10px; font-weight: 650; }
+.concept-steps button.done { background: #fff8f1; }
+.concept-steps button[aria-current=step] { background: #b65a24; border-color: #b65a24; color: white; box-shadow: 0 3px 8px #b65a2429; }
+.concept-steps button[aria-current=step] b { background: white; color: #9e4b1b; }
+.concept-steps .math { font-size: 16px; }
+.concept-body { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(270px, 1fr); min-height: 0; gap: 22px; padding: 21px 27px; }
+.concept-visual { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; overflow: hidden; border: 1px solid #efe0d4; border-radius: 15px; background: radial-gradient(#eedfd4 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(#fffdfb, #fff8f1); }
+.concept-visual-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 17px 0; font-size: 11px; font-weight: 550; color: #926e51; }
+.concept-visual-top > span:last-child { font-size: 10px; color: #a89584; font-variant-numeric: tabular-nums; }
+.concept-svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.concept-svg text { font-family: "Geometry Sans", system-ui, sans-serif; font-size: 13px; fill: #4c586e; }
+.concept-svg .lesson-title { font-size: 18px; font-weight: 650; fill: #283348; letter-spacing: -.02em; }
+.concept-svg .lesson-small { font-size: 11px; fill: #7a8497; }
+.concept-svg .lesson-math { font-family: "Geometry Math", "Cambria Math", serif; font-size: 24px; font-weight: 400; }
+.concept-svg .lesson-tick { font-size: 10px; fill: #8490a5; font-variant-numeric: tabular-nums; }
+.concept-svg .lesson-point { fill: #b43f90; stroke: white; stroke-width: 3; }
+.concept-svg .lesson-dot-halo { fill: #b43f9018; }
+.concept-svg .lesson-note-card { fill: #fff; stroke: #e6ddd5; }
+.concept-svg .lesson-arrow { fill: none; stroke: #bb7d4c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.concept-visual > p { min-height: 45px; padding: 10px 17px 13px; font-size: 10.5px; line-height: 1.5; color: #8c7d71; }
+.concept-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; padding-right: 4px; }
+.concept-story { flex: 0 0 auto; }
+.concept-controls { flex: 0 0 auto; margin-top: auto; }
+.concept-readout { flex: 0 0 auto; }
+.concept-story .mini-label { color: #ac7045; font-size: 9px; display: block; margin: 3px 0 10px; }
+.concept-story h3 { font-size: 20px; line-height: 1.25; letter-spacing: -.03em; margin-bottom: 13px; }
+.concept-story p { font-size: 12px; line-height: 1.85; color: #617087; margin-bottom: 12px; }
+.concept-story .math { font-size: 1.22em; }
+.concept-equation { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; background: #fbf7f2; border: 1px solid #efe5db; border-radius: 10px; padding: 12px; margin-top: 17px; font-size: 13px; line-height: 1.8; color: #855c3e; }
+.concept-equation math { font-size: 20px; }
+.concept-equation .math { font-size: 21px; }
+.concept-controls { border: 1px solid #e7eaf1; border-radius: 12px; background: #fafbfd; padding: 12px 14px; }
+.concept-controls > p { margin-bottom: 8px; }
+.concept-controls > label { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; margin-top: 7px; font-size: 11px; color: #64728a; }
+.concept-controls label > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.concept-controls label > span > .math { font-size: 22px; color: var(--phi); }
+.concept-controls label[for=concept-psi] > span > .math { color: var(--psi); }
+.concept-controls label[for=concept-omega] > span > .math { color: var(--amber); }
+.concept-controls output { font-size: 14px; color: #25324a; font-variant-numeric: tabular-nums; }
+.concept-controls output:has(math) { display: inline-flex; align-items: center; gap: 4px; }
+.concept-controls output math { font-size: 17px; }
+.concept-controls input { grid-column: 1 / -1; margin: 0; }
+#concept-psi { --accent: var(--psi); }
+#concept-omega { --accent: var(--amber); }
+.concept-readout { padding: 10px 12px; min-height: 47px; border-radius: 9px; background: #fff4e9; color: #9d5a2d; font-size: 11px; line-height: 1.6; }
+.concept-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 27px; border-top: 1px solid #f0e6dc; background: #fffcf9; }
+.concept-navigation { display: flex; gap: 7px; }
+.concept-navigation button, .concept-apply { font-size: 11px; min-height: 35px; }
+.concept-navigation button .icon { width: 14px; height: 14px; }
+.concept-navigation button:disabled { opacity: .4; cursor: default; }
+.concept-navigation #concept-next { color: #a35422; border-color: #e9ceba; }
+.concept-apply { background: #b65a24; border-color: #b65a24; color: white; font-weight: 550; }
+.concept-apply:hover { background: #9e491b; border-color: #9e491b; }
+@media (max-width: 1220px) {
+  .heading-help h2, .heading-help .learn-trigger { margin-bottom: 3px; }
+  .concept-body { gap: 16px; padding: 17px 20px; }
+  .concept-head, .concept-foot { padding-inline: 20px; }
+  .concept-steps { padding-inline: 20px; }
+}
+@media (max-width: 850px) {
+  .concept-dialog { width: calc(100vw - 20px); height: calc(100dvh - 20px); border-radius: 17px; }
+  .concept-head { padding: 17px 18px; }
+  .concept-head h2 { font-size: 22px; }
+  .concept-head > div > p:last-child { font-size: 11px; }
+  .concept-steps { padding: 10px 16px 12px; gap: 5px; }
+  .concept-steps button { font-size: 10px; padding-right: 9px; min-height: 30px; }
+  .concept-steps button b { width: 17px; height: 17px; }
+  .concept-body { display: block; overflow: auto; padding: 14px 16px; overscroll-behavior: contain; }
+  .concept-visual { height: 340px; }
+  .concept-side { margin-top: 18px; display: block; }
+  .concept-story { overflow: visible; }
+  .concept-story h3 { font-size: 20px; }
+  .concept-story p { font-size: 12px; }
+  .concept-controls { margin-top: 18px; }
+  .concept-readout { margin-top: 12px; }
+  .concept-foot { padding: 11px 16px; flex-wrap: wrap; }
+  .concept-apply { margin-left: auto; }
+}
+@media (max-width: 560px) {
+  .angle .learn-trigger { width: 18px; height: 18px; min-width: 18px; padding: 1px; }
+  .angle .learn-trigger .icon { width: 14px; height: 14px; }
+  .angle-heading > label { gap: 4px; }
+  .angle-heading .learn-trigger { margin-left: 0; }
+  .concept-head { gap: 10px; padding: 15px 16px; }
+  .concept-head .eyebrow { font-size: 8px; }
+  .concept-head h2 { font-size: 20px; }
+  .concept-head .icon-button { width: 30px; height: 30px; padding: 5px; }
+  .concept-visual { height: 260px; }
+  .concept-visual-top { padding: 10px 12px 0; font-size: 10px; }
+  .concept-visual > p { min-height: 37px; font-size: 9px; padding: 7px 12px 9px; }
+  .concept-navigation { flex: 1; justify-content: space-between; }
+  .concept-apply { width: 100%; }
+}
+@media (max-width: 360px) {
+  .panel-head .panel-number { display: none; }
+  .angle-name { font-size: 8px; }
+}
