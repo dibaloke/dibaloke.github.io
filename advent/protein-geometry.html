@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protein geometry · ADVENT</title>
+<meta name="description" content="Explore peptide geometry with a synchronized Ramachandran plot, interactive protein backbone, and angular torus.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="protein-geometry.css">
+<script defer src="vendor/d3-7.9.0.min.js"></script>
+<script defer src="vendor/3Dmol-2.5.3.min.js"></script>
+<script defer src="vendor/three-0.160.1.min.js"></script>
+<script defer src="protein-geometry-core.js"></script>
+<script defer src="protein-geometry.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="index.html#protein">← ADVENT</a><span>/</span><span>Protein structure</span><span>/</span><b>Geometry lab</b></nav>
+  <header class="mast">
+    <div><p class="eyebrow">An interactive exploration</p><h1>Protein geometry<span class="title-dot">.</span></h1>
+    <p class="lede">Move an angle. Watch a fold take shape.</p></div>
+    <div class="live"><i></i> Three views, one backbone</div>
+  </header>
+
+  <div class="preset-bar" role="group" aria-label="Secondary structure presets">
+    <span class="mini-label">Start with a shape</span>
+    <button data-preset="alpha" aria-pressed="true">α helix</button>
+    <button data-preset="beta" aria-pressed="false">β strand</button>
+    <button data-preset="ppii" aria-pressed="false">Polyproline II</button>
+    <button data-preset="left" aria-pressed="false">Left-handed helix</button>
+    <button data-preset="extended" aria-pressed="false">Extended</button>
+    <button id="reset" class="reset">↺ Reset</button>
+  </div>
+
+  <div class="panels">
+    <section class="panel rama-panel" aria-labelledby="rama-title">
+      <div class="panel-head"><span class="panel-number">01</span><div><h2 id="rama-title">Ramachandran plot</h2><p>The angles you choose</p></div><span class="badge">φ × ψ</span></div>
+      <div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
+      <div class="legend"><span><i class="dot alpha"></i>α helix</span><span><i class="dot beta"></i>β / PPII</span><span><i class="dot selected"></i>Selected</span></div>
+      <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus.</p>
+    </section>
+
+    <section class="panel protein-panel" aria-labelledby="protein-title">
+      <div class="panel-head"><span class="panel-number">02</span><div><h2 id="protein-title">The peptide backbone</h2><p>Coordinates built from your angles</p></div><button id="fit" class="icon-button" aria-label="Fit protein to view" title="Fit protein to view">⤢</button></div>
+      <div id="protein" class="scene" aria-label="Interactive three dimensional peptide"><p class="loading">Building the backbone…</p></div>
+      <div class="scene-tools"><div class="seg" role="group" aria-label="Protein representation"><button data-style="cartoon" aria-pressed="true">Cartoon</button><button data-style="atoms" aria-pressed="false">Ball-and-stick</button></div><span id="view-note" class="micro">Drag to rotate · scroll to zoom</span></div>
+      <div class="metrics" aria-live="polite" aria-atomic="true"><span><b id="residue-stat">18</b> residues</span><span><b id="hbond-stat">—</b> H-bonds</span><span id="clash-metric"><b id="clash-stat">—</b> clashes</span></div>
+      <div class="atom-legend"><span><i style="--c:#5274dd"></i>Nitrogen</span><span><i style="--c:#e16b65"></i>Oxygen</span><span><i style="--c:#8695ad"></i>Carbon</span><span><i style="--c:#b43f90"></i>Selection</span></div>
+    </section>
+
+    <section class="panel torus-panel" aria-labelledby="torus-title">
+      <div class="panel-head"><span class="panel-number">03</span><div><h2 id="torus-title">The angular torus</h2><p>The same point, with no edges</p></div><span class="badge">S¹ × S¹</span></div>
+      <div id="torus" class="scene" aria-label="Interactive torus of phi and psi angles"></div>
+      <div class="legend"><span><i class="line phi"></i>φ · around the ring</span><span><i class="line psi"></i>ψ · around the tube</span></div>
+      <p class="panel-note">Drag the marker to change angles; drag the background to turn the torus. The trail follows your angular path.</p>
+    </section>
+  </div>
+
+  <section class="controls" aria-label="Geometry controls">
+    <div class="angle-controls">
+      <div class="control-heading"><h2>Set the torsion angles</h2><span id="scope-note">Applied to all residues</span></div>
+      <div class="angles">
+        <label class="angle phi"><span><b>φ</b> Phi <output id="phi-value" for="phi">−57°</output></span><input id="phi" type="range" min="-180" max="180" step="1" value="-57"><small>N–Cα rotation</small></label>
+        <label class="angle psi"><span><b>ψ</b> Psi <output id="psi-value" for="psi">−47°</output></span><input id="psi" type="range" min="-180" max="180" step="1" value="-47"><small>Cα–C rotation</small></label>
+        <label class="angle omega"><span><b>ω</b> Omega <output id="omega-value" for="omega">180°</output></span><input id="omega" type="range" min="-180" max="180" step="1" value="180"><small>Peptide bond · trans ≈ 180°</small></label>
+      </div>
+    </div>
+    <div class="chain-controls"><h2>Build the chain</h2>
+      <label class="number-row" for="residues">Number of residues<input id="residues" type="number" min="4" max="40" value="18"></label>
+      <label class="number-row" for="selected-residue">Selected residue<input id="selected-residue" type="number" min="1" max="18" value="9"></label>
+      <label class="check"><input id="apply-all" type="checkbox" checked>Apply angles to the whole chain</label>
+      <div id="residue-strip" class="residue-strip" role="group" aria-label="Select a residue"></div>
+    </div>
+    <div class="display-controls"><h2>See what changes</h2>
+      <div class="checks"><label class="check"><input id="hbonds" type="checkbox" checked>Hydrogen bonds</label><label class="check"><input id="backbone" type="checkbox">Backbone atoms</label><label class="check"><input id="sidechains" type="checkbox">Side chains (Cβ)</label><label class="check"><input id="clashes" type="checkbox" checked>Highlight steric clashes</label><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label></div>
+      <label class="noise-control" for="noise">Angular noise <input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise">8°/√s</output></label>
+    </div>
+  </section>
+
+  <section class="explanation" aria-label="How to read the simulation">
+    <div><span class="mini-label">Try this</span><h2>From a helix to a strand.</h2><p>Start at α helix, then drag the point toward the β region. The peptide unwinds as the same angular position travels over the torus. Turn on diffusion to explore a random walk in torsion space.</p></div>
+    <div><span class="mini-label">What the model means</span><p>An idealized alanine chain with fixed bond lengths and bond angles, rebuilt with NeRF. Shaded plot regions are schematic, not a measured probability map. End-residue torsions can be geometrically undefined.</p><p>Dashed lines mark candidate hydrogen bonds (N···O ≤ 3.5 Å, H···O ≤ 2.6 Å, N–H···O ≥ 120°, H···O=C ≥ 90°). Clashes mark nonbonded heavy atoms closer than 75% of their summed van der Waals radii. Diffusion is illustrative, not a molecular dynamics trajectory.</p></div>
+  </section>
+  <footer class="page-footer"><a href="index.html#protein">Back to the Protein structure node ↗</a><a href="egfr-structure-explorer.html">Explore the experimental EGFR structure ↗</a><a href="vendor/licenses.txt">Libraries & licenses</a></footer>
+</main>
+</body>
+</html>
