@@ -6,15 +6,15 @@
 <title>Protein geometry · ADVENT</title>
 <meta name="description" content="Explore peptide geometry with a synchronized Ramachandran plot, interactive protein backbone, and angular torus.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="protein-geometry.css">
+<link rel="stylesheet" href="protein-geometry.css?v=189838a62a85">
 <script defer src="vendor/d3-7.9.0.min.js"></script>
 <script defer src="vendor/3Dmol-2.5.3.min.js"></script>
 <script defer src="vendor/three-0.160.1.min.js"></script>
-<script defer src="protein-residue-data.js"></script>
-<script defer src="protein-geometry-core.js"></script>
-<script defer src="protein-geometry-af2.js"></script>
-<script defer src="protein-geometry-concepts.js"></script>
-<script defer src="protein-geometry.js"></script>
+<script defer src="protein-residue-data.js?v=1e7b37bab2ca"></script>
+<script defer src="protein-geometry-core.js?v=3934ffc35a60"></script>
+<script defer src="protein-geometry-af2.js?v=0239943badb6"></script>
+<script defer src="protein-geometry-concepts.js?v=eb425a65ddc0"></script>
+<script defer src="protein-geometry.js?v=412cc92365e6"></script>
 </head>
 <body>
 <svg width="0" height="0" class="symbol-defs" aria-hidden="true"><symbol id="learn-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol></svg>
@@ -82,7 +82,7 @@
       <label class="number-row" for="residues">Number of residues<input id="residues" type="number" min="4" max="40" value="18"></label>
       <label class="number-row" for="selected-residue">Selected residue<input id="selected-residue" type="number" min="1" max="18" value="9"></label>
       <label class="check"><input id="apply-all" type="checkbox" checked>Apply angles to the whole chain</label>
-      <label class="residue-type-label" for="residue-type">Selected residue type<select id="residue-type" aria-describedby="residue-type-note"></select></label>
+      <label class="residue-type-label" for="residue-type">Selected residue type<select id="residue-type" aria-describedby="residue-type-note" disabled><option value="">Loading residue types…</option></select></label>
       <p id="residue-type-note" class="residue-type-note"></p>
       <div id="residue-strip" class="residue-strip" role="group" aria-label="Select a residue"></div>
     </div>
