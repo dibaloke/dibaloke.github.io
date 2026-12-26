@@ -1,10 +1,10 @@
 (function () {
   'use strict';
   const G = window.ProteinGeometry, $ = id => document.getElementById(id);
-  const palette = {N:'#5274dd', O:'#e16b65', C:'#8695ad', H:'#cbd2df', selection:'#b43f90', clash:'#dc5360', hbond:'#359c91'};
+  const palette = {N:'#37639d', O:'#bd514b', C:'#657589', H:'#cbd2df', selection:'#ae7b2b', clash:'#c43c38', hbond:'#71938f'};
   const state = {angles:Array.from({length:18},()=>({...G.presets.alpha})), selected:8, all:true, preset:'alpha', style:'cartoon', hbonds:true, backbone:false, sidechains:false, clashes:true, rotate:false, diffuse:false, noise:8, trail:[], animation:null};
   let dirty=true, model=null, last=0, lastGeometry=0, modelKey='', viewKey='';
-  const angleColor = a => a.phi < -25 && a.phi > -110 && a.psi < 5 && a.psi > -100 ? '#7785db' : a.phi < -60 && (a.psi > 50 || a.psi < -145) ? '#69b6ab' : '#a5aec6';
+  const angleColor = a => a.phi < -25 && a.phi > -110 && a.psi < 5 && a.psi > -100 ? '#42647d' : a.phi < -60 && (a.psi > 50 || a.psi < -145) ? '#4c7774' : '#77838c';
   const degrees = n => (Math.abs(n)<.05?'0':n.toFixed(0).replace('-','−'))+'°';
   function controls() {
     const a=state.angles[state.selected];
@@ -105,7 +105,7 @@
       if(!model)return;const rect=surface.canvas.getBoundingClientRect(),p=[event.clientX-rect.left,event.clientY-rect.top];let nearest=null,distance=16;
       model.residues.forEach((r,i)=>{const q=camera.project(r.ca.p),d=Math.hypot(q.x-p[0],q.y-p[1]);if(d<distance){distance=d;nearest=i;}});if(nearest!==null)selectResidue(nearest);
     });
-    el.dataset.renderer='canvas';$('view-note').textContent='Backbone trace · drag to rotate';
+    el.dataset.renderer='canvas';$('view-note').textContent='Drag to rotate · scroll to zoom';
     let fitted=false;
     function fit(){if(!model)return;camera.center=model.center;camera.radius=Math.max(5,...model.atoms.map(a=>G.distance(a.p,model.center)));camera.zoom=1;fitted=true;}
     return {fit,update(refit){if(refit||!fitted)fit();},draw(dt){
@@ -113,21 +113,47 @@
       const commands=[],points=model.atoms.map(a=>camera.project(a.p));
       const segment=(a,b,color,width,dashed=false)=>commands.push({type:'line',a:camera.project(a),b:camera.project(b),color,width,dashed,z:(camera.project(a).z+camera.project(b).z)/2});
       if(state.style==='cartoon'){
-        const ca=model.residues.map(r=>r.ca.p);
-        for(let i=0;i<ca.length-1;i++){
-          const p0=ca[Math.max(0,i-1)],p1=ca[i],p2=ca[i+1],p3=ca[Math.min(ca.length-1,i+2)];let prev=p1;
-          for(let j=1;j<=6;j++){const t=j/6,t2=t*t,t3=t2*t,next=p1.map((_,k)=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3));segment(prev,next,angleColor(state.angles[i]),Math.max(3,Math.min(13,camera.scale*.9)));prev=next;}
+        // Sweep a thin elliptical ribbon through a smooth Cα path. Parallel
+        // transport avoids arbitrary frame flips near straight conformations.
+        const ca=model.residues.map(r=>r.ca.p),samples=[];
+        for(let i=0;i<ca.length-1;i++)for(let j=0;j<16;j++){
+          const p0=ca[Math.max(0,i-1)],p1=ca[i],p2=ca[i+1],p3=ca[Math.min(ca.length-1,i+2)],t=j/16,t2=t*t,t3=t2*t;
+          samples.push({p:p1.map((_,k)=>.5*((2*p1[k])+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3)),residue:i});
         }
+        samples.push({p:ca[ca.length-1],residue:ca.length-1});let lateral=null,previous=null;
+        samples.forEach((sample,i)=>{
+          const tangent=G.unit(G.sub(samples[Math.min(samples.length-1,i+1)].p,samples[Math.max(0,i-1)].p));
+          if(!lateral)lateral=G.unit(G.cross(tangent,Math.abs(tangent[2])<.9?[0,0,1]:[0,1,0]));
+          lateral=G.unit(G.sub(lateral,G.mul(tangent,G.dot(lateral,tangent))));const normal=G.unit(G.cross(tangent,lateral));
+          const taper=Math.min(1,.35+i/9,.35+(samples.length-1-i)/9),ring=Array.from({length:12},(_,j)=>{const a=j/12*Math.PI*2;return G.add(sample.p,G.add(G.mul(lateral,.70*taper*Math.cos(a)),G.mul(normal,.14*taper*Math.sin(a))));});
+          if(previous)ring.forEach((p,j)=>{const k=(j+1)%ring.length,quad=[previous[j],previous[k],ring[k],p],q=quad.map(v=>camera.project(v)),n=G.unit(G.cross(G.sub(quad[1],quad[0]),G.sub(quad[3],quad[0])));commands.push({type:'face',q,normal:n,color:angleColor(state.angles[sample.residue]),z:q.reduce((sum,v)=>sum+v.z,0)/4});});
+          previous=ring;
+        });
       }
       const visible=a=>(state.style==='atoms'||state.backbone)&&a.name!=='CB'&&a.elem!=='H'||state.sidechains&&(a.name==='CB'||a.name==='CA');
-      model.bonds.forEach(([i,j])=>{const a=model.atoms[i],b=model.atoms[j];if(visible(a)&&visible(b)){const mid=G.mul(G.add(a.p,b.p),.5);segment(a.p,mid,palette[a.elem],Math.max(1.8,camera.scale*.17));segment(mid,b.p,palette[b.elem],Math.max(1.8,camera.scale*.17));}});
-      model.atoms.forEach((a,i)=>{if(visible(a))commands.push({type:'atom',p:points[i],r:Math.max(2,Math.min(6,camera.scale*.25)),color:palette[a.elem],z:points[i].z});});
-      if(state.hbonds)model.hydrogenBonds.forEach(h=>segment(model.atoms[h.from].p,model.atoms[h.to].p,palette.hbond,1.3,true));
+      model.bonds.forEach(([i,j])=>{const a=model.atoms[i],b=model.atoms[j];if(visible(a)&&visible(b)){const mid=G.mul(G.add(a.p,b.p),.5);segment(a.p,mid,palette[a.elem],Math.max(2,Math.min(5,camera.scale*.19)));segment(mid,b.p,palette[b.elem],Math.max(2,Math.min(5,camera.scale*.19)));}});
+      model.atoms.forEach((a,i)=>{if(visible(a))commands.push({type:'atom',p:points[i],r:Math.max(3,Math.min(11,camera.scale*.39)),color:palette[a.elem],z:points[i].z});});
+      if(state.hbonds)model.hydrogenBonds.forEach(h=>segment(model.atoms[h.from].p,model.atoms[h.to].p,palette.hbond,1,true));
       if(state.clashes)model.clashing.forEach(i=>commands.push({type:'atom',p:points[i],r:Math.max(4,Math.min(8,camera.scale*.45)),color:palette.clash,z:points[i].z}));
       commands.sort((a,b)=>a.z-b.z);ctx.lineCap='round';
-      commands.forEach(c=>{ctx.fillStyle=c.color;ctx.strokeStyle=c.color;if(c.type==='line'){ctx.setLineDash(c.dashed?[3,4]:[]);ctx.lineWidth=c.width;ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.lineTo(c.b.x,c.b.y);ctx.stroke();}else{ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.r,0,Math.PI*2);ctx.fill();}});ctx.setLineDash([]);
-      const selected=points[model.residues[state.selected].ca.index];ctx.strokeStyle=palette.selection;ctx.lineWidth=2;ctx.beginPath();ctx.arc(selected.x,selected.y,8,0,Math.PI*2);ctx.stroke();
-      ctx.fillStyle=palette.selection;ctx.font='11px system-ui';ctx.fillText('ALA '+(state.selected+1),Math.min(camera.w-55,selected.x+12),Math.max(14,selected.y-8));
+      const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),tint=(hex,k,white=0)=>'rgb('+rgb(hex).map(v=>Math.round(Math.min(255,v*k+white))).join(',')+')';
+      const light=G.unit([-.4,.65,1]),origin=camera.project(camera.center);
+      commands.forEach(c=>{
+        ctx.setLineDash([]);
+        if(c.type==='face'){
+          const n=camera.project(G.add(camera.center,c.normal)),v=G.unit([n.x-origin.x,origin.y-n.y,(n.z-origin.z)*camera.scale]),f=v[2]<0?G.mul(v,-1):v,brightness=.47+.53*Math.max(0,G.dot(f,light)),fill=tint(c.color,brightness,8);
+          ctx.beginPath();c.q.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.strokeStyle=fill;ctx.lineWidth=.5;ctx.fill();ctx.stroke();
+        }else if(c.type==='line'){
+          if(c.dashed){ctx.strokeStyle=c.color;ctx.setLineDash([3,5]);ctx.globalAlpha=.65;}
+          else{const dx=c.b.x-c.a.x,dy=c.b.y-c.a.y,l=Math.hypot(dx,dy)||1,mx=(c.a.x+c.b.x)/2,my=(c.a.y+c.b.y)/2,nx=-dy/l*c.width/2,ny=dx/l*c.width/2,gradient=ctx.createLinearGradient(mx-nx,my-ny,mx+nx,my+ny);gradient.addColorStop(0,tint(c.color,.58));gradient.addColorStop(.35,tint(c.color,.85,45));gradient.addColorStop(1,tint(c.color,.55));ctx.strokeStyle=gradient;}
+          ctx.lineWidth=c.width;ctx.beginPath();ctx.moveTo(c.a.x,c.a.y);ctx.lineTo(c.b.x,c.b.y);ctx.stroke();ctx.globalAlpha=1;
+        }else{
+          const g=ctx.createRadialGradient(c.p.x-c.r*.35,c.p.y-c.r*.4,c.r*.04,c.p.x,c.p.y,c.r);g.addColorStop(0,tint(c.color,.65,105));g.addColorStop(.35,tint(c.color,.95,20));g.addColorStop(1,tint(c.color,.43));ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.p.x,c.p.y,c.r,0,Math.PI*2);ctx.fill();
+        }
+      });ctx.setLineDash([]);
+      const selected=points[model.residues[state.selected].ca.index],r=Math.max(7,camera.scale*.5);ctx.strokeStyle=palette.selection;ctx.lineWidth=1.4;
+      ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;ctx.moveTo(selected.x+Math.cos(a)*(r+2),selected.y+Math.sin(a)*(r+2));ctx.lineTo(selected.x+Math.cos(a)*(r+6),selected.y+Math.sin(a)*(r+6));}ctx.stroke();
+      ctx.fillStyle='#536477';ctx.font='10px system-ui';ctx.fillText('RESIDUE '+String(state.selected+1).padStart(2,'0')+' / ALA',20,24);
       ctx.strokeStyle='#b5bdd0';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(20,camera.h-23);ctx.lineTo(20+5*camera.scale,camera.h-23);ctx.stroke();ctx.fillStyle='#929bb1';ctx.font='9px system-ui';ctx.fillText('5 Å',20,camera.h-31);
     }};
   }
@@ -146,9 +172,9 @@
         viewer.setStyle({},{});
         const color=a=>angleColor(state.angles[a.resi-1]);
         if(state.style==='cartoon')viewer.setStyle({},{cartoon:{colorfunc:color}});
-        if(state.style==='atoms'||state.backbone)viewer.addStyle({atom:['N','CA','C','O']},{stick:{radius:.12},sphere:{scale:.23}});
-        if(state.sidechains)viewer.addStyle({atom:['CA','CB']},{stick:{radius:.12},sphere:{scale:.23}});
-        viewer.addStyle({resi:state.selected+1,atom:'CA'},{sphere:{color:palette.selection,radius:.4}});
+        if(state.style==='atoms'||state.backbone)viewer.addStyle({atom:['N','CA','C','O']},{stick:{radius:.12},sphere:{scale:.30}});
+        if(state.sidechains)viewer.addStyle({atom:['CA','CB']},{stick:{radius:.12},sphere:{scale:.30}});
+        viewer.addStyle({resi:state.selected+1,atom:'CA'},{sphere:{color:palette.selection,radius:.32}});
         if(state.hbonds)model.hydrogenBonds.forEach(h=>{const a=model.atoms[h.from].p,b=model.atoms[h.to].p;viewer.addLine({start:{x:a[0],y:a[1],z:a[2]},end:{x:b[0],y:b[1],z:b[2]},color:palette.hbond,dashed:true,linewidth:2});});
         if(state.clashes)model.clashing.forEach(i=>viewer.addStyle({serial:i+1},{sphere:{color:palette.clash,radius:.48,opacity:.8}}));
         viewer.setClickable({},true,a=>selectResidue(a.resi-1));if(refit)viewer.zoomTo();viewer.render();
