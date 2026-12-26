@@ -6,12 +6,16 @@
   let dirty=true, model=null, last=0, lastGeometry=0, modelKey='', viewKey='';
   const angleColor = a => a.phi < -25 && a.phi > -110 && a.psi < 5 && a.psi > -100 ? '#42647d' : a.phi < -60 && (a.psi > 50 || a.psi < -145) ? '#4c7774' : '#77838c';
   const degrees = n => (Math.abs(n)<.05?'0':n.toFixed(0).replace('-','−'))+'°';
+  function angleControls() {
+    const a=state.angles[state.selected];
+    ['phi','psi','omega'].forEach(k=>{$(k).value=a[k];$(k).setAttribute('aria-valuetext',degrees(a[k]));$(k).style.setProperty('--range-progress',((a[k]+180)/360*100)+'%');$(k+'-value').textContent=degrees(a[k]);});
+  }
   function controls() {
     const a=state.angles[state.selected];
     $('residue-type').value=a.type||'ALA';
     const definition=G.residueDefinition(a.type);$('residue-type-note').textContent=definition.name+(a.type==='GLY'?' · no Cβ':a.type==='PRO'?' · ring-closed; no backbone N–H · φ usually near −65°':' · fixed side-chain conformer');
     $('residue-type').setAttribute('aria-label','Type of residue '+(state.selected+1));
-    ['phi','psi','omega'].forEach(k=>{$(k).value=a[k];$(k).setAttribute('aria-valuetext',degrees(a[k]));$(k).style.setProperty('--range-progress',((a[k]+180)/360*100)+'%');$(k+'-value').textContent=degrees(a[k]);});
+    angleControls();
     $('scope-note').textContent=state.all?'Applied to all residues':'Applied to residue '+(state.selected+1);
     $('selected-residue').value=state.selected+1;$('selected-residue').max=state.angles.length;
     $('apply-all').checked=state.all;$('residues').value=state.angles.length;
@@ -298,8 +302,8 @@
   strip();controls();
   function frame(t){
     requestAnimationFrame(frame);const dt=Math.min(.05,(t-(last||t))/1000);last=t;if(document.hidden||$('concept-dialog').open)return;
-    if(state.animation){const an=state.animation,u=Math.min(1,(t-an.start)/900),s=u*u*(3-2*u);state.angles.forEach((a,i)=>{if(state.all||i===state.selected)['phi','psi','omega'].forEach(k=>a[k]=u===1?an.target[k]:G.wrap(an.from[i][k]+G.delta(an.from[i][k],an.target[k])*s));});if(u===1)state.animation=null;dirty=true;controls();}
-    if(state.diffuse){state.angles.forEach((a,i)=>{if(!state.all&&i!==state.selected)return;a.phi=G.wrap(a.phi+gaussian()*state.noise*Math.sqrt(dt));a.psi=G.wrap(a.psi+gaussian()*state.noise*Math.sqrt(dt));});dirty=true;controls();}
+    if(state.animation){const an=state.animation,u=Math.min(1,(t-an.start)/900),s=u*u*(3-2*u);state.angles.forEach((a,i)=>{if(state.all||i===state.selected)['phi','psi','omega'].forEach(k=>a[k]=u===1?an.target[k]:G.wrap(an.from[i][k]+G.delta(an.from[i][k],an.target[k])*s));});if(u===1)state.animation=null;dirty=true;angleControls();}
+    if(state.diffuse){state.angles.forEach((a,i)=>{if(!state.all&&i!==state.selected)return;a.phi=G.wrap(a.phi+gaussian()*state.noise*Math.sqrt(dt));a.psi=G.wrap(a.psi+gaussian()*state.noise*Math.sqrt(dt));});dirty=true;angleControls();}
     if(t-lastGeometry<33)return;
     if(dirty){
       const nextModelKey=JSON.stringify(state.angles),changed=nextModelKey!==modelKey;
