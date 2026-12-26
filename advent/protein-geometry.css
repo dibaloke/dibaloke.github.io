@@ -446,3 +446,17 @@ input[type=number] { width: 62px; border: 1px solid #e0e6ef; border-radius: 8px;
 .pair-node:focus-visible circle { stroke: #303dbb; stroke-width: 5px; }
 
 .pair-presets button[aria-pressed=true] { background: #fff0e3; border-color: #c77b49; color: #a35424; }
+
+.residue-type-label { display: grid; gap: 7px; margin-top: 14px; color: var(--copy); font-size: 11px; }
+.residue-type-label select { width: 100%; padding: 9px 10px; border: 1px solid #dce2ed; border-radius: 8px; background: #fff; font: inherit; color: #35465c; }
+.residue-type-note { margin-top: 7px; min-height: 30px; font-size: 10px; line-height: 1.6; color: var(--mute); }
+.residue-strip button { min-width: 31px; font-size: 9px; }
+
+.viewer-mode { display: grid; gap: 3px; text-align: right; color: #65758a; font-size: 9px; }
+.viewer-mode > div { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
+.viewer-mode .micro { max-width: none; }
+#retry-viewer { min-height: 22px; padding: 3px 6px; font-size: 9px; color: #3c5f7c; }
+#retry-viewer[hidden] { display: none; }
+.residue-type-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 10px; }
+.residue-type-label select { width: 62%; min-width: 0; }
+.residue-type-note { min-height: 0; font-size: 9px; }

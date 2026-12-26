@@ -1,9 +1,9 @@
 /* Idealized peptide geometry, using Natural Extension Reference Frames (NeRF).
  * Angles are degrees; coordinates and distances are angstroms. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.ProteinGeometry = factory();
-})(typeof window === 'undefined' ? globalThis : window, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./protein-residue-data.js'));
+  else root.ProteinGeometry = factory(root.ProteinResidues);
+})(typeof window === 'undefined' ? globalThis : window, function (residueTypes) {
   'use strict';
   const rad = Math.PI / 180;
   const add = (a, b) => a.map((x, i) => x + b[i]);
@@ -33,10 +33,14 @@
     left: {name: 'Left-handed helix', phi: 57, psi: 47, omega: 180},
     extended: {name: 'Fully extended', phi: -180, psi: 180, omega: 180}
   };
+  function residueDefinition(type='ALA') {
+    const definition=residueTypes[type];if(!definition)throw new RangeError('Unknown residue type: '+type);return definition;
+  }
   function build(angles) {
+    const definitions=angles.map(a=>residueDefinition(a.type));
     const atoms = [], bonds = [], residues = [];
     function atom(p, name, elem, residue) {
-      const a = {p, name, elem, residue, index: atoms.length}; atoms.push(a); return a;
+      const a = {p, name, elem, residue, resName:angles[residue].type||'ALA', sidechain:false, index: atoms.length}; atoms.push(a); return a;
     }
     let N = [0, 0, 0], CA = [1.458, 0, 0];
     let C = add(CA, [1.525 * -Math.cos(111.2*rad), 1.525 * Math.sin(111.2*rad), 0]);
@@ -47,16 +51,24 @@
         CA = place(prev.ca.p, prev.c.p, N, 1.458, 121.7, previous.omega);
         C = place(prev.c.p, N, CA, 1.525, 111.2, a.phi);
       }
-      const r = {n: atom(N, 'N', 'N', i), ca: atom(CA, 'CA', 'C', i), c: atom(C, 'C', 'C', i)};
+      const type=a.type||'ALA',definition=definitions[i];
+      const r = {type,sidechain:[],n: atom(N, 'N', 'N', i), ca: atom(CA, 'CA', 'C', i), c: atom(C, 'C', 'C', i)};
       r.o = atom(place(N, CA, C, 1.231, 120.8, a.psi + 180), 'O', 'O', i);
-      // A conventional pseudo-Cβ construction with L-amino-acid chirality.
-      const b = sub(CA, N), c = sub(C, CA);
-      r.cb = atom(add(CA, mul(unit(add(mul(cross(b, c), -.58273431), add(mul(b, .56802827), mul(c, -.54067466)))), 1.53)), 'CB', 'C', i);
-      if (i) {
+      r.byName={N:r.n,CA:r.ca,C:r.c,O:r.o};
+      const x=unit(sub(C,CA)),nv=sub(N,CA),y=unit(sub(nv,mul(x,dot(nv,x)))),z=cross(x,y);
+      definition.atoms.forEach(template=>{
+        let p=add(CA,add(mul(x,template.p[0]),add(mul(y,template.p[1]),mul(z,template.p[2]))));
+        // Preserve the original alanine teaching geometry for backward compatibility.
+        if(type==='ALA'&&template.name==='CB'){const b=sub(CA,N),c=sub(C,CA);p=add(CA,mul(unit(add(mul(cross(b,c),-.58273431),add(mul(b,.56802827),mul(c,-.54067466)))),1.53));}
+        const side=atom(p,template.name,template.elem,i);side.sidechain=true;r.sidechain.push(side);r.byName[side.name]=side;
+      });
+      r.cb=r.byName.CB;
+      if (i && type!=='PRO') {
         const direction = unit(mul(add(unit(sub(residues[i-1].c.p, N)), unit(sub(CA, N))), -1));
         r.h = atom(add(N, mul(direction, 1.01)), 'H', 'H', i);
       }
-      [[r.n,r.ca],[r.ca,r.c],[r.c,r.o],[r.ca,r.cb]].forEach(pair => bonds.push(pair.map(x=>x.index)));
+      [[r.n,r.ca],[r.ca,r.c],[r.c,r.o]].forEach(pair => bonds.push(pair.map(x=>x.index)));
+      definition.bonds.forEach(([a,b])=>bonds.push([r.byName[a].index,r.byName[b].index]));
       if (i) bonds.push([residues[i-1].c.index, r.n.index]);
       if (r.h) bonds.push([r.n.index, r.h.index]);
       residues.push(r);
@@ -77,7 +89,7 @@
       for (let k=0;k<3;k++) {const next=[]; layer.forEach(a=>graph[a].forEach(b=>{if(!seen.has(b)){seen.add(b);next.push(b);}}));layer=next;}
       return seen;
     });
-    const vdw = {C:1.70,N:1.55,O:1.52}, clashes = [], clashing = new Set();
+    const vdw = {C:1.70,N:1.55,O:1.52,S:1.80}, clashes = [], clashing = new Set();
     atoms.forEach((a,i)=>{
       if (a.elem==='H') return;
       for(let j=i+1;j<atoms.length;j++) {
@@ -94,9 +106,9 @@
     return [(R+r*Math.cos(v))*Math.cos(u), r*Math.sin(v), (R+r*Math.cos(v))*Math.sin(u)];
   }
   function pdb(model,angles) {
-    const lines=model.atoms.map((a,i)=>'ATOM  '+String(i+1).padStart(5)+' '+a.name.padStart(4)+' ALA A'+String(a.residue+1).padStart(4)+'    '+a.p.map(v=>v.toFixed(3).padStart(8)).join('')+'  1.00 20.00          '+a.elem.padStart(2));
+    const lines=model.atoms.map((a,i)=>'ATOM  '+String(i+1).padStart(5)+' '+a.name.padStart(4)+' '+a.resName+' A'+String(a.residue+1).padStart(4)+'    '+a.p.map(v=>v.toFixed(3).padStart(8)).join('')+'  1.00 20.00          '+a.elem.padStart(2));
     model.bonds.forEach(([a,b])=>lines.push('CONECT'+String(a+1).padStart(5)+String(b+1).padStart(5)));
     lines.push('END'); return lines.join('\n');
   }
-  return {build,place,dihedral,wrap,delta,torus,presets,pdb,distance,add,sub,mul,dot,cross,unit};
+  return {build,residueTypes,residueDefinition,place,dihedral,wrap,delta,torus,presets,pdb,distance,add,sub,mul,dot,cross,unit};
 });
