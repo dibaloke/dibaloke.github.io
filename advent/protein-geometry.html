@@ -81,7 +81,7 @@
         <div class="check-help"><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><button class="learn-trigger" data-concept="rotation" aria-label="Learn about automatic rotation" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does automatic rotation change?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
         <div class="check-help"><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label><button class="learn-trigger" data-concept="diffusion" aria-label="Learn about torsional diffusion" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is torsional diffusion?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
       </div>
-      <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output></div>
+      <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span></output></div>
     </div>
   </section>
 
@@ -105,6 +105,12 @@
         <label for="concept-psi"><span><span class="math">ψ</span> Psi</span><output id="concept-psi-value" for="concept-psi"></output><input id="concept-psi" type="range" min="-180" max="180" step="1"></label>
         <label id="concept-omega-control" for="concept-omega"><span><span class="math">ω</span> Omega</span><output id="concept-omega-value" for="concept-omega"></output><input id="concept-omega" type="range" min="-180" max="180" step="1"></label>
         <label id="concept-noise-control" for="concept-noise" hidden><span>Angular noise</span><output for="concept-noise"><span id="concept-noise-value"></span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output><input id="concept-noise" type="range" min="2" max="30" step="1" value="8"></label>
+        <div id="concept-pair-controls" class="pair-controls" hidden>
+          <div class="pair-presets" role="group" aria-label="Compare bond separations"><button data-bond-count="1">1 bond</button><button data-bond-count="2">2 bonds</button><button data-bond-count="3">3 bonds</button><button data-bond-count="4">4 bonds</button></div>
+          <label for="concept-pair-a">Atom A<select id="concept-pair-a"></select></label>
+          <label for="concept-pair-b">Atom B<select id="concept-pair-b"></select></label>
+          <p>Or click two atoms in the diagram. Replay traces the connecting bonds.</p>
+        </div>
         <label id="concept-progress-control" for="concept-progress" hidden><span id="concept-progress-label">Construction</span><output id="concept-progress-value" for="concept-progress"></output><input id="concept-progress" type="range" min="0" max="100" step="1" value="100"></label>
       </div>
       <p id="concept-readout" class="concept-readout" aria-live="polite" aria-atomic="true"></p>
