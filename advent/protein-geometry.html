@@ -39,9 +39,18 @@
   <div class="panels">
     <section class="panel rama-panel" aria-labelledby="rama-title">
       <div class="panel-head"><span class="panel-number">01</span><div><h2 id="rama-title">Ramachandran plot</h2><p>The angles you choose</p></div><button class="learn-trigger" data-concept="rama" aria-label="Learn about the Ramachandran plot" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about the Ramachandran plot"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><span class="badge"><math aria-label="phi times psi"><mi>φ</mi><mo>×</mo><mi>ψ</mi></math></span></div>
-      <div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
+      <div class="rama-toolbar"><span>Backbone angle map</span><button id="rama-detail" aria-pressed="false" aria-expanded="false" aria-controls="rama-reference">Detailed view</button></div>
+      <div class="rama-layout"><div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
+      <aside id="rama-reference" class="rama-reference" hidden>
+        <p class="mini-label">Conformation atlas</p><h3>Read the structural regions</h3>
+        <p>Representative φ/ψ pairs in degrees. Choose a reference to apply φ/ψ using the current residue-editing scope. Helix examples assume trans peptide bonds (ω ≈ 180°).</p>
+        <div class="rama-density-key"><span><i class="rama-broad"></i>Broad guide</span><span><i class="rama-core"></i>Core guide</span><span><i class="rama-selected"></i>Selected residue</span></div>
+        <div id="rama-reference-cards" class="rama-reference-cards"></div>
+        <div class="rama-interpretation"><strong>What the plot can tell you</strong><p>Parallel and antiparallel sheets overlap in angular space. Sheet alignment and right-handed sheet twist depend on multiple strands, not a single φ/ψ pair. PPII-like angles alone do not create collagen’s three-chain helix.</p></div>
+        <p id="rama-residue-note" class="rama-residue-note" aria-live="polite"></p>
+      </aside></div>
       <div class="legend"><span><i class="dot alpha"></i><span class="math">α</span> helix</span><span><i class="dot beta"></i><span class="math">β</span> / PPII</span><span><i class="dot selected"></i>Selected</span></div>
-      <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus.</p>
+      <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus. Shading is schematic, not measured probability or a steric cutoff.</p>
     </section>
 
     <section class="panel protein-panel" aria-labelledby="protein-title">

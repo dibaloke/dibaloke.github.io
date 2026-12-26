@@ -35,19 +35,31 @@
     if(!prev||Math.abs(G.delta(prev.phi,a.phi))+Math.abs(G.delta(prev.psi,a.psi))>.8){state.trail.push({phi:a.phi,psi:a.psi});if(state.trail.length>160)state.trail.shift();}
   }
 
+  const ramaReferences=[
+    {name:'Antiparallel β strand',phi:-139,psi:135,badge:[-157,164],note:'Typical strand angles; sheet alignment requires neighboring strands.'},
+    {name:'Parallel β strand',phi:-119,psi:113,badge:[-105,84],note:'A representative pair within the overlapping β region.'},
+    {name:'PPII / collagen-like',phi:-75,psi:145,badge:[-43,165],note:'PPII-like single-chain angles. Collagen also needs three chains and its characteristic sequence.'},
+    {name:'Right-handed α helix',phi:-57,psi:-47,badge:[-90,-82],note:'Repeated angles near this pair produce a right-handed α helix.'},
+    {name:'Left-handed α helix',phi:57,psi:47,badge:[92,72],note:'Positive-φ helical region; less common for typical L-amino acids.'},
+    {name:'3₁₀ helix',phi:-49,psi:-26,badge:[-15,11],note:'A distinct helical reference close to the α region.'}
+  ];
   // D3 plot: periodic schematic density, with one exact point per residue.
   function makePlot() {
     const svg=d3.select('#rama'), x=d3.scaleLinear().domain([-180,180]).range([46,338]), y=d3.scaleLinear().domain([-180,180]).range([316,24]);
-    svg.append('rect').attr('x',46).attr('y',24).attr('width',292).attr('height',292).attr('rx',2).attr('fill','#f9fafc');
+    const background=svg.append('rect').attr('x',46).attr('y',24).attr('width',292).attr('height',292).attr('rx',2).attr('fill','#f9fafc');
     const size=72, fields=[{p:-62,q:-43,sp:21,sq:24,color:'#8994df'},{p:-130,q:132,sp:31,sq:28,color:'#72bfb2'},{p:-76,q:146,sp:18,sq:23,color:'#72bfb2'},{p:58,q:42,sp:17,sq:22,color:'#acacd6'}];
+    const compactRegions=svg.append('g').attr('class','rama-compact-regions');
     fields.forEach(f=>{
       const values=Array.from({length:size*size},(_,i)=>Math.exp(-.5*((G.delta(f.p,-180+(i%size+.5)*360/size)/f.sp)**2+(G.delta(f.q,180-(Math.floor(i/size)+.5)*360/size)/f.sq)**2)));
       const path=d3.geoPath(d3.geoIdentity().scale(292/size).translate([46,24]));
-      svg.append('g').selectAll('path').data(d3.contours().size([size,size]).thresholds([.09,.3,.65])(values)).join('path').attr('d',path).attr('fill',f.color).attr('fill-opacity',(_,i)=>[.12,.16,.24][i]).attr('stroke',f.color).attr('stroke-opacity',.17).attr('stroke-width',.7);
+      compactRegions.append('g').selectAll('path').data(d3.contours().size([size,size]).thresholds([.09,.3,.65])(values)).join('path').attr('d',path).attr('fill',f.color).attr('fill-opacity',(_,i)=>[.12,.16,.24][i]).attr('stroke',f.color).attr('stroke-opacity',.17).attr('stroke-width',.7);
     });
+    const detailedRegions=svg.append('g').attr('class','rama-detailed-regions').attr('display','none').attr('pointer-events','none');
+    const mixture=Array.from({length:size*size},(_,i)=>Math.max(...fields.map(f=>Math.exp(-.5*((G.delta(f.p,-180+(i%size+.5)*360/size)/f.sp)**2+(G.delta(f.q,180-(Math.floor(i/size)+.5)*360/size)/f.sq)**2)))));
+    detailedRegions.selectAll('path').data(d3.contours().size([size,size]).thresholds([.015,.32])(mixture)).join('path').attr('d',d3.geoPath(d3.geoIdentity().scale(292/size).translate([46,24]))).attr('fill',(_,i)=>i?'#397f9e':'#b9d6e2').attr('stroke',(_,i)=>i?'#28627d':'#6898ae').attr('stroke-width',.8);
     const ticks=[-180,-90,0,90,180];
     const tickFormat=d=>String(d).replace('-','−')+'°';
-    svg.append('g').attr('class','rama-axis').attr('transform','translate(0,316)').call(d3.axisBottom(x).tickValues(ticks).tickSize(-292).tickFormat(tickFormat)).selectAll('.tick text').attr('dy','1.1em');
+    const horizontal=svg.append('g').attr('class','rama-axis').attr('transform','translate(0,316)');horizontal.call(d3.axisBottom(x).tickValues(ticks).tickSize(-292).tickFormat(tickFormat)).selectAll('.tick text').attr('dy','1.1em');
     const vertical=svg.append('g').attr('class','rama-axis').attr('transform','translate(46,0)').call(d3.axisLeft(y).tickValues(ticks).tickSize(-292).tickFormat(tickFormat));
     vertical.select('.tick:first-of-type text').attr('dy','-.4em');
     const phiLabel=svg.append('text').attr('class','rama-axis-label').attr('x',192).attr('y',355).attr('text-anchor','middle').attr('fill','#5564d8');
@@ -55,6 +67,8 @@
     const psiLabel=svg.append('text').attr('class','rama-axis-label').attr('transform','translate(13,170) rotate(-90)').attr('text-anchor','middle').attr('fill','#278b81');
     psiLabel.append('tspan').attr('class','rama-math').text('ψ');psiLabel.append('tspan').attr('dx',6).text('Psi');
     [['β',' / PPII',-133,78],['α',' helix',-65,-7],['α',' left',60,87]].forEach(([symbol,text,p,q])=>{const label=svg.append('text').attr('class','rama-region-label').attr('x',x(p)).attr('y',y(q)).attr('text-anchor','middle');label.append('tspan').attr('class','rama-math').text(symbol);label.append('tspan').text(text);});
+    const referenceMarkers=svg.append('g').attr('class','rama-reference-markers').attr('display','none').attr('pointer-events','none').attr('aria-hidden','true');
+    ramaReferences.forEach((r,i)=>{referenceMarkers.append('line').attr('x1',x(r.phi)).attr('y1',y(r.psi)).attr('x2',x(r.badge[0])).attr('y2',y(r.badge[1])).attr('stroke','#24465c').attr('stroke-width',.8);referenceMarkers.append('circle').attr('cx',x(r.phi)).attr('cy',y(r.psi)).attr('r',2.4).attr('fill','#183f57').attr('stroke','white').attr('stroke-width',.8);referenceMarkers.append('circle').attr('cx',x(r.badge[0])).attr('cy',y(r.badge[1])).attr('r',8).attr('fill','#244e67').attr('stroke','white').attr('stroke-width',1);referenceMarkers.append('text').attr('x',x(r.badge[0])).attr('y',y(r.badge[1])+3).attr('text-anchor','middle').attr('fill','white').attr('font-size',9).attr('font-family','Geometry Sans, sans-serif').text(i+1);});
     const trail=svg.append('path').attr('fill','none').attr('stroke','#b43f90').attr('stroke-opacity',.24).attr('stroke-width',1.5), dots=svg.append('g');
     const guides=svg.append('g').attr('stroke','#b43f90').attr('stroke-opacity',.25).attr('stroke-dasharray','3 4');guides.append('line');guides.append('line');
     const cursor=svg.append('g').attr('class','rama-point').attr('tabindex',0).attr('role','slider').attr('aria-label','Phi and psi angle point. Use arrow keys to adjust the angles.');
@@ -71,8 +85,13 @@
       if(event.key==='ArrowUp')changes.psi=G.wrap(a.psi+step);if(event.key==='ArrowDown')changes.psi=G.wrap(a.psi-step);
       if(Object.keys(changes).length){event.preventDefault();change(changes);}
     });
-    return {update(){
+    return {setDetailed(on){
+      compactRegions.attr('display',on?'none':null);detailedRegions.attr('display',on?null:'none');referenceMarkers.attr('display',on?null:'none');background.attr('fill',on?'#fff8e6':'#f9fafc');svg.selectAll('.rama-region-label').attr('display',on?'none':null);
+      const values=on?[-180,-120,-60,0,60,120,180]:ticks;
+      horizontal.call(d3.axisBottom(x).tickValues(values).tickSize(-292).tickFormat(tickFormat)).selectAll('.tick text').attr('dy','1.1em');vertical.call(d3.axisLeft(y).tickValues(values).tickSize(-292).tickFormat(tickFormat));vertical.select('.tick:first-of-type text').attr('dy','-.4em');
+    },update(){
       const a=state.angles[state.selected];
+      const type=a.type||'ALA',residueNote='Residue '+(state.selected+1)+' · '+G.residueDefinition(type).name+'. '+(type==='GLY'?'Glycine has a broader conformational range.':type==='PRO'?'Proline’s ring restricts its preferred conformations.':'These guides illustrate common L-residue backbone regions.')+' The shading does not adapt to residue identity.';if($('rama-residue-note').textContent!==residueNote)$('rama-residue-note').textContent=residueNote;
       dots.selectAll('circle').data(state.angles).join('circle').attr('cx',d=>x(d.phi)).attr('cy',d=>y(d.psi)).attr('r',3).attr('fill',(_,i)=>i===state.selected?'#b43f90':'#a6aec4').attr('opacity',.6);
       cursor.attr('transform',`translate(${x(a.phi)},${y(a.psi)})`).attr('aria-valuetext',`Phi ${degrees(a.phi)}, psi ${degrees(a.psi)}`);
       guides.selectAll('line').data([[46,y(a.psi),x(a.phi),y(a.psi)],[x(a.phi),316,x(a.phi),y(a.psi)]]).attr('x1',d=>d[0]).attr('y1',d=>d[1]).attr('x2',d=>d[2]).attr('y2',d=>d[3]);
@@ -240,6 +259,8 @@
 
   let plot,protein,torus;
   try{plot=makePlot();}catch(error){$('rama').outerHTML='<p class="panel-note">The angular plot could not load. The angle sliders still control the protein and torus.</p>';console.error(error);plot={update(){}};}
+  ramaReferences.forEach((r,i)=>{const button=document.createElement('button');button.type='button';button.className='rama-reference-card';button.setAttribute('aria-label','Apply '+r.name+' reference angles');const number=document.createElement('b');number.textContent=i+1;const body=document.createElement('span'),name=document.createElement('strong'),angles=document.createElement('small');name.textContent=r.name;angles.textContent='φ '+degrees(r.phi)+' · ψ '+degrees(r.psi);body.append(name,angles);button.append(number,body);button.title=r.note;button.onclick=()=>{state.diffuse=false;$('diffuse').checked=false;change({phi:r.phi,psi:r.psi});};$('rama-reference-cards').append(button);});
+  $('rama-detail').onclick=()=>{const on=$('rama-detail').getAttribute('aria-pressed')!=='true';$('rama-detail').setAttribute('aria-pressed',on);$('rama-detail').setAttribute('aria-expanded',on);$('rama-reference').hidden=!on;document.querySelector('.panels').classList.toggle('rama-expanded',on);plot.setDetailed?.(on);dirty=true;};
   protein=makeProtein();torus=makeTorus();
   ['phi','psi','omega'].forEach(k=>$(k).addEventListener('input',()=>change({[k]:Number($(k).value)})));
   document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{
