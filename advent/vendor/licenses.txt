@@ -1,0 +1,11 @@
+# Browser libraries
+
+These pinned browser builds are served locally so the geometry lab does not depend on a third-party CDN at runtime.
+
+| Library | Version | License | Source |
+| --- | --- | --- | --- |
+| D3 | 7.9.0 | ISC | https://www.npmjs.com/package/d3/v/7.9.0 |
+| 3Dmol.js | 2.5.3 | BSD-3-Clause, with bundled dependencies | https://www.npmjs.com/package/3dmol/v/2.5.3 |
+| Three.js | 0.160.1 | MIT | https://www.npmjs.com/package/three/v/0.160.1 |
+
+License texts are in this directory. The 3Dmol bundle's third-party notices are in `3Dmol-min.js.LICENSE.txt`.
