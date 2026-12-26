@@ -194,7 +194,6 @@ input[type=number] { width: 62px; border: 1px solid #e0e6ef; border-radius: 8px;
 .noise-control { display: flex; align-items: center; gap: 10px; font-size: 10px; color: var(--mute); margin-top: 16px; padding-top: 12px; border-top: 1px solid #edf0f5; white-space: nowrap; }
 .noise-control input { width: 72px; margin: 0; --range-progress: 21.43%; }
 .noise-control output { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; color: var(--copy); font-size: 12px; font-variant-numeric: tabular-nums; }
-.noise-control math { font-size: 17px; }
 .page-footer { display: flex; gap: 22px; align-items: center; padding: 23px 2px 0; font-size: 10px; color: var(--mute); flex-wrap: wrap; }
 .page-footer a { display: inline-flex; gap: 4px; align-items: center; color: var(--mute); }
 .page-footer a:hover { color: var(--phi); }
