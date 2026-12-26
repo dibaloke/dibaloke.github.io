@@ -10,6 +10,7 @@
 <script defer src="vendor/d3-7.9.0.min.js"></script>
 <script defer src="vendor/3Dmol-2.5.3.min.js"></script>
 <script defer src="vendor/three-0.160.1.min.js"></script>
+<script defer src="protein-residue-data.js"></script>
 <script defer src="protein-geometry-core.js"></script>
 <script defer src="protein-geometry-af2.js"></script>
 <script defer src="protein-geometry-concepts.js"></script>
@@ -38,17 +39,26 @@
   <div class="panels">
     <section class="panel rama-panel" aria-labelledby="rama-title">
       <div class="panel-head"><span class="panel-number">01</span><div><h2 id="rama-title">Ramachandran plot</h2><p>The angles you choose</p></div><button class="learn-trigger" data-concept="rama" aria-label="Learn about the Ramachandran plot" aria-haspopup="dialog" aria-controls="concept-dialog" title="Learn about the Ramachandran plot"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><span class="badge"><math aria-label="phi times psi"><mi>φ</mi><mo>×</mo><mi>ψ</mi></math></span></div>
-      <div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
+      <div class="rama-toolbar"><span>Backbone angle map</span><button id="rama-detail" aria-pressed="false" aria-expanded="false" aria-controls="rama-reference">Detailed view</button></div>
+      <div class="rama-layout"><div class="plot-shell"><svg id="rama" viewBox="0 0 360 370" role="img" aria-label="Ramachandran plot. Drag the magenta point to change phi and psi."></svg></div>
+      <aside id="rama-reference" class="rama-reference" hidden>
+        <p class="mini-label">Conformation atlas</p><h3>Read the structural regions</h3>
+        <p>Representative φ/ψ pairs in degrees. Choose a reference to apply φ/ψ using the current residue-editing scope. Helix examples assume trans peptide bonds (ω ≈ 180°).</p>
+        <div class="rama-density-key"><span><i class="rama-broad"></i>Broad guide</span><span><i class="rama-core"></i>Core guide</span><span><i class="rama-selected"></i>Selected residue</span></div>
+        <div id="rama-reference-cards" class="rama-reference-cards"></div>
+        <div class="rama-interpretation"><strong>What the plot can tell you</strong><p>Parallel and antiparallel sheets overlap in angular space. Sheet alignment and right-handed sheet twist depend on multiple strands, not a single φ/ψ pair. PPII-like angles alone do not create collagen’s three-chain helix.</p></div>
+        <p id="rama-residue-note" class="rama-residue-note" aria-live="polite"></p>
+      </aside></div>
       <div class="legend"><span><i class="dot alpha"></i><span class="math">α</span> helix</span><span><i class="dot beta"></i><span class="math">β</span> / PPII</span><span><i class="dot selected"></i>Selected</span></div>
-      <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus.</p>
+      <p class="panel-note">Drag the point or click anywhere. Opposite edges meet on the torus. Shading is schematic, not measured probability or a steric cutoff.</p>
     </section>
 
     <section class="panel protein-panel" aria-labelledby="protein-title">
-      <div class="panel-head"><span class="panel-number">02</span><div><h2 id="protein-title">The peptide backbone</h2><p>Coordinates built from your angles</p></div><button id="fit" class="icon-button" aria-label="Fit protein to view" title="Fit protein to view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8l-5-5m13 5 5-5M8 16l-5 5m13-5 5 5"/></svg></button></div>
+      <div class="panel-head"><span class="panel-number">02</span><div><h2 id="protein-title">The peptide backbone</h2><p>Idealized peptide · built from your angles</p></div><button id="fit" class="icon-button" aria-label="Fit protein to view" title="Fit protein to view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8l-5-5m13 5 5-5M8 16l-5 5m13-5 5 5"/></svg></button></div>
       <div id="protein" class="scene" aria-label="Interactive three dimensional peptide"><p class="loading">Building the backbone…</p></div>
-      <div class="scene-tools"><div class="seg" role="group" aria-label="Protein representation"><button data-style="cartoon" aria-pressed="true">Cartoon</button><button data-style="atoms" aria-pressed="false">Ball-and-stick</button></div><span id="view-note" class="micro">Drag to rotate · scroll to zoom</span></div>
+      <div class="scene-tools"><div class="seg" role="group" aria-label="Protein representation"><button data-style="cartoon" aria-pressed="true">Cartoon</button><button data-style="atoms" aria-pressed="false">Ball-and-stick</button></div><div class="viewer-mode"><div><span id="renderer-status">3Dmol.js · WebGL</span><button id="retry-viewer" hidden>Retry 3D</button></div><span id="view-note" class="micro">Drag to rotate · scroll to zoom</span></div></div>
       <div class="metrics" aria-live="polite" aria-atomic="true"><span><b id="residue-stat">18</b> residues</span><span><b id="hbond-stat">—</b> H-bonds</span><span id="clash-metric"><b id="clash-stat">—</b> clashes</span></div>
-      <div class="atom-legend"><span><i style="--c:#5274dd"></i>Nitrogen</span><span><i style="--c:#e16b65"></i>Oxygen</span><span><i style="--c:#8695ad"></i>Carbon</span><span><i style="--c:#b43f90"></i>Selection</span></div>
+      <div class="atom-legend"><span><i style="--c:#37639d"></i>Nitrogen</span><span><i style="--c:#bd514b"></i>Oxygen</span><span><i style="--c:#657589"></i>Carbon</span><span><i style="--c:#b49a43"></i>Sulfur</span><span><i style="--c:#ae7b2b"></i>Selection</span></div>
     </section>
 
     <section class="panel torus-panel" aria-labelledby="torus-title">
@@ -72,16 +82,18 @@
       <label class="number-row" for="residues">Number of residues<input id="residues" type="number" min="4" max="40" value="18"></label>
       <label class="number-row" for="selected-residue">Selected residue<input id="selected-residue" type="number" min="1" max="18" value="9"></label>
       <label class="check"><input id="apply-all" type="checkbox" checked>Apply angles to the whole chain</label>
+      <label class="residue-type-label" for="residue-type">Selected residue type<select id="residue-type" aria-describedby="residue-type-note"></select></label>
+      <p id="residue-type-note" class="residue-type-note"></p>
       <div id="residue-strip" class="residue-strip" role="group" aria-label="Select a residue"></div>
     </div>
     <div class="display-controls"><h2>See what changes</h2>
       <div class="checks"><label class="check"><input id="hbonds" type="checkbox" checked>Hydrogen bonds</label><label class="check"><input id="backbone" type="checkbox">Backbone atoms</label>
-        <div class="check-help"><label class="check"><input id="sidechains" type="checkbox"><span>Side chains (C<sub class="math">β</sub>)</span></label><button class="learn-trigger" data-concept="sidechains" aria-label="Learn about side chains and C beta" aria-haspopup="dialog" aria-controls="concept-dialog" title="Side chains and Cβ"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <div class="check-help"><label class="check"><input id="sidechains" type="checkbox"><span>Side chains</span></label><button class="learn-trigger" data-concept="sidechains" aria-label="Learn about amino-acid side chains" aria-haspopup="dialog" aria-controls="concept-dialog" title="Side chains and Cβ"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
         <div class="check-help"><label class="check"><input id="clashes" type="checkbox" checked>Highlight steric clashes</label><button class="learn-trigger" data-concept="clashes" aria-label="Learn about steric clashes" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is a steric clash?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
         <div class="check-help"><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><button class="learn-trigger" data-concept="rotation" aria-label="Learn about automatic rotation" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does automatic rotation change?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
         <div class="check-help"><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label><button class="learn-trigger" data-concept="diffusion" aria-label="Learn about torsional diffusion" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is torsional diffusion?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
       </div>
-      <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output></div>
+      <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span></output></div>
     </div>
   </section>
 
@@ -90,8 +102,8 @@
 <dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">
   <header><div><p class="eyebrow">Inside the geometry lab</p><h2 id="info-title">About this model</h2></div><button id="info-close" class="icon-button" aria-label="Close model information" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
   <section class="info-try"><span class="mini-label">Try this</span><h3>From a helix to a strand.</h3><p>Start at <span class="math">α</span> helix, then drag the point toward the <span class="math">β</span> region. The peptide unwinds as the same angular position travels over the torus. Turn on diffusion to explore a random walk in torsion space.</p></section>
-  <section><h3>How the backbone is built</h3><p>An idealized alanine chain with fixed bond lengths and bond angles, rebuilt with NeRF. Shaded plot regions are schematic, not a measured probability map. End-residue torsions can be geometrically undefined.</p></section>
-  <section><h3>Reading the overlays</h3><p>Dashed lines mark candidate hydrogen bonds: N···O <span class="math">≤</span> 3.5 Å, H···O <span class="math">≤</span> 2.6 Å, N–H···O <span class="math">≥</span> 120°, and H···O=C <span class="math">≥</span> 90°. Clashes mark nonbonded heavy atoms closer than 75% of their summed van der Waals radii.</p><p>Diffusion is illustrative, not a molecular dynamics trajectory.</p></section>
+  <section><h3>How the backbone is built</h3><p>An idealized peptide with all 20 standard amino acids, fixed backbone bond lengths and angles, rebuilt with NeRF. Each residue has a selectable identity and a fixed reference side-chain conformer. Asp/Glu and Lys/Arg use common charged side-chain forms; histidine uses a neutral reference tautomer. Side-chain torsions are not currently editable; no rotamer packing or energy minimization is performed during interaction. Proline includes its ring and lacks a backbone N–H donor; arbitrary backbone settings may still be physically strained. Shaded plot regions are schematic, not a measured probability map; they do not change with residue identity. Glycine and proline have different conformational preferences. End-residue torsions can be geometrically undefined.</p></section>
+  <section><h3>Reading the overlays</h3><p>Dashed lines mark candidate backbone hydrogen bonds (side-chain hydrogen bonds are not evaluated): N···O <span class="math">≤</span> 3.5 Å, H···O <span class="math">≤</span> 2.6 Å, N–H···O <span class="math">≥</span> 120°, and H···O=C <span class="math">≥</span> 90°. Clashes mark nonbonded heavy atoms closer than 75% of their summed van der Waals radii.</p><p>Diffusion is illustrative, not a molecular dynamics trajectory.</p></section>
 </dialog>
 <dialog id="concept-dialog" class="concept-dialog" aria-labelledby="concept-title">
   <header class="concept-head"><div><p id="concept-kicker" class="eyebrow">Concept explorer</p><h2 id="concept-title"></h2><p id="concept-lead"></p></div><button id="concept-close" class="icon-button" aria-label="Close concept panel" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></header>
@@ -105,6 +117,12 @@
         <label for="concept-psi"><span><span class="math">ψ</span> Psi</span><output id="concept-psi-value" for="concept-psi"></output><input id="concept-psi" type="range" min="-180" max="180" step="1"></label>
         <label id="concept-omega-control" for="concept-omega"><span><span class="math">ω</span> Omega</span><output id="concept-omega-value" for="concept-omega"></output><input id="concept-omega" type="range" min="-180" max="180" step="1"></label>
         <label id="concept-noise-control" for="concept-noise" hidden><span>Angular noise</span><output for="concept-noise"><span id="concept-noise-value"></span><math aria-label="degrees per square root second"><mfrac><mo>°</mo><msqrt><mi>s</mi></msqrt></mfrac></math></output><input id="concept-noise" type="range" min="2" max="30" step="1" value="8"></label>
+        <div id="concept-pair-controls" class="pair-controls" hidden>
+          <div class="pair-presets" role="group" aria-label="Compare bond separations"><button data-bond-count="1">1 bond</button><button data-bond-count="2">2 bonds</button><button data-bond-count="3">3 bonds</button><button data-bond-count="4">4 bonds</button></div>
+          <label for="concept-pair-a">Atom A<select id="concept-pair-a"></select></label>
+          <label for="concept-pair-b">Atom B<select id="concept-pair-b"></select></label>
+          <p>Or click two atoms in the diagram. Replay traces the connecting bonds.</p>
+        </div>
         <label id="concept-progress-control" for="concept-progress" hidden><span id="concept-progress-label">Construction</span><output id="concept-progress-value" for="concept-progress"></output><input id="concept-progress" type="range" min="0" max="100" step="1" value="100"></label>
       </div>
       <p id="concept-readout" class="concept-readout" aria-live="polite" aria-atomic="true"></p>
