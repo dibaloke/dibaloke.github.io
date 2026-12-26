@@ -8,7 +8,7 @@
   const degrees = n => (Math.abs(n)<.05?'0':n.toFixed(0).replace('-','−'))+'°';
   function controls() {
     const a=state.angles[state.selected];
-    ['phi','psi','omega'].forEach(k=>{$(k).value=a[k];$(k).setAttribute('aria-valuetext',degrees(a[k]));$(k+'-value').textContent=degrees(a[k]);});
+    ['phi','psi','omega'].forEach(k=>{$(k).value=a[k];$(k).setAttribute('aria-valuetext',degrees(a[k]));$(k).style.setProperty('--range-progress',((a[k]+180)/360*100)+'%');$(k+'-value').textContent=degrees(a[k]);});
     $('scope-note').textContent=state.all?'Applied to all residues':'Applied to residue '+(state.selected+1);
     $('selected-residue').value=state.selected+1;$('selected-residue').max=state.angles.length;
     $('apply-all').checked=state.all;$('residues').value=state.angles.length;
@@ -43,17 +43,23 @@
       svg.append('g').selectAll('path').data(d3.contours().size([size,size]).thresholds([.09,.3,.65])(values)).join('path').attr('d',path).attr('fill',f.color).attr('fill-opacity',(_,i)=>[.12,.16,.24][i]).attr('stroke',f.color).attr('stroke-opacity',.17).attr('stroke-width',.7);
     });
     const ticks=[-180,-90,0,90,180];
-    svg.append('g').attr('class','rama-axis').attr('transform','translate(0,316)').call(d3.axisBottom(x).tickValues(ticks).tickSize(-292).tickFormat(d=>d+'°'));
-    svg.append('g').attr('class','rama-axis').attr('transform','translate(46,0)').call(d3.axisLeft(y).tickValues(ticks).tickSize(-292).tickFormat(d=>d+'°'));
-    svg.append('text').attr('x',192).attr('y',353).attr('text-anchor','middle').attr('fill','#5564d8').attr('font-size',12).text('φ  Phi');
-    svg.append('text').attr('transform','translate(12,170) rotate(-90)').attr('text-anchor','middle').attr('fill','#278b81').attr('font-size',12).text('ψ  Psi');
-    [['β / PPII',-133,78],['α helix',-65,-7],['Left α',60,87]].forEach(([text,p,q])=>svg.append('text').attr('class','rama-region-label').attr('x',x(p)).attr('y',y(q)).attr('text-anchor','middle').text(text));
+    const tickFormat=d=>String(d).replace('-','−')+'°';
+    svg.append('g').attr('class','rama-axis').attr('transform','translate(0,316)').call(d3.axisBottom(x).tickValues(ticks).tickSize(-292).tickFormat(tickFormat)).selectAll('.tick text').attr('dy','1.1em');
+    const vertical=svg.append('g').attr('class','rama-axis').attr('transform','translate(46,0)').call(d3.axisLeft(y).tickValues(ticks).tickSize(-292).tickFormat(tickFormat));
+    vertical.select('.tick:first-of-type text').attr('dy','-.4em');
+    const phiLabel=svg.append('text').attr('class','rama-axis-label').attr('x',192).attr('y',355).attr('text-anchor','middle').attr('fill','#5564d8');
+    phiLabel.append('tspan').attr('class','rama-math').text('φ');phiLabel.append('tspan').attr('dx',6).text('Phi');
+    const psiLabel=svg.append('text').attr('class','rama-axis-label').attr('transform','translate(13,170) rotate(-90)').attr('text-anchor','middle').attr('fill','#278b81');
+    psiLabel.append('tspan').attr('class','rama-math').text('ψ');psiLabel.append('tspan').attr('dx',6).text('Psi');
+    [['β',' / PPII',-133,78],['α',' helix',-65,-7],['α',' left',60,87]].forEach(([symbol,text,p,q])=>{const label=svg.append('text').attr('class','rama-region-label').attr('x',x(p)).attr('y',y(q)).attr('text-anchor','middle');label.append('tspan').attr('class','rama-math').text(symbol);label.append('tspan').text(text);});
     const trail=svg.append('path').attr('fill','none').attr('stroke','#b43f90').attr('stroke-opacity',.24).attr('stroke-width',1.5), dots=svg.append('g');
     const guides=svg.append('g').attr('stroke','#b43f90').attr('stroke-opacity',.25).attr('stroke-dasharray','3 4');guides.append('line');guides.append('line');
     const cursor=svg.append('g').attr('class','rama-point').attr('tabindex',0).attr('role','slider').attr('aria-label','Phi and psi angle point. Use arrow keys to adjust the angles.');
     cursor.append('circle').attr('r',12).attr('fill','#b43f90').attr('fill-opacity',.1);
     cursor.append('circle').attr('r',5.5).attr('fill','#b43f90').attr('stroke','white').attr('stroke-width',2);
-    const value=svg.append('text').attr('x',338).attr('y',367).attr('text-anchor','end').attr('fill','#a16c94').attr('font-size',9);
+    const value=svg.append('text').attr('class','rama-values').attr('x',338).attr('y',369).attr('text-anchor','end');
+    value.append('tspan').attr('class','rama-math').text('φ');const phiValue=value.append('tspan').attr('dx',4);
+    value.append('tspan').attr('class','rama-math').attr('dx',12).text('ψ');const psiValue=value.append('tspan').attr('dx',4);
     const update=(px,py)=>change({phi:x.invert(Math.max(46,Math.min(338,px))),psi:y.invert(Math.max(24,Math.min(316,py)))});
     svg.call(d3.drag().container(()=>svg.node()).on('start drag',event=>update(event.x,event.y)));
     cursor.on('keydown',event=>{
@@ -68,7 +74,7 @@
       cursor.attr('transform',`translate(${x(a.phi)},${y(a.psi)})`).attr('aria-valuetext',`Phi ${degrees(a.phi)}, psi ${degrees(a.psi)}`);
       guides.selectAll('line').data([[46,y(a.psi),x(a.phi),y(a.psi)],[x(a.phi),316,x(a.phi),y(a.psi)]]).attr('x1',d=>d[0]).attr('y1',d=>d[1]).attr('x2',d=>d[2]).attr('y2',d=>d[3]);
       const points=[];state.trail.forEach((p,i)=>{const prev=state.trail[i-1];points.push((!prev||Math.abs(prev.phi-p.phi)>180||Math.abs(prev.psi-p.psi)>180?'M':'L')+x(p.phi)+','+y(p.psi));});trail.attr('d',points.join(' '));
-      value.text('φ '+degrees(a.phi)+'   ψ '+degrees(a.psi));
+      phiValue.text(degrees(a.phi));psiValue.text(degrees(a.psi));
     }};
   }
 
@@ -214,7 +220,10 @@
   });
   document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{state.style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.setAttribute('aria-pressed',x===b));dirty=true;});
   ['hbonds','backbone','sidechains','clashes','rotate','diffuse'].forEach(k=>$(k).onchange=()=>{state[k]=$(k).checked;if(k==='diffuse'){state.preset=null;state.animation=null;controls();}dirty=true;});
-  $('noise').oninput=()=>{state.noise=Number($('noise').value);$('noise-value').textContent=state.noise+'°/√s';};
+  $('noise').oninput=()=>{state.noise=Number($('noise').value);$('noise-number').textContent=state.noise;$('noise').style.setProperty('--range-progress',((state.noise-2)/28*100)+'%');};
+  $('info-open').onclick=()=>$('info-dialog').showModal();
+  $('info-close').onclick=()=>$('info-dialog').close();
+  $('info-dialog').addEventListener('click',event=>{if(event.target!==$('info-dialog'))return;const r=$('info-dialog').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('info-dialog').close();});
   $('residues').onchange=()=>{
     const n=Math.max(4,Math.min(40,Math.round(Number($('residues').value)||18))),base=state.angles[state.selected];
     while(state.angles.length<n)state.angles.push({...base});state.angles.length=n;state.selected=Math.min(state.selected,n-1);state.animation=null;strip();controls();dirty=true;
