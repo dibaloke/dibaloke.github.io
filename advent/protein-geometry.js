@@ -278,7 +278,9 @@
   $('info-open').onclick=()=>$('info-dialog').showModal();
   $('info-close').onclick=()=>$('info-dialog').close();
   $('info-dialog').addEventListener('click',event=>{if(event.target!==$('info-dialog'))return;const r=$('info-dialog').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('info-dialog').close();});
+  $('residue-type').replaceChildren();
   Object.entries(G.residueTypes).forEach(([code,definition])=>{const option=document.createElement('option');option.value=code;option.textContent=code+' · '+definition.name;$('residue-type').append(option);});
+  $('residue-type').disabled=false;
   $('residue-type').onchange=()=>{state.angles[state.selected].type=$('residue-type').value;state.animation=null;strip();controls();dirty=true;};
   $('residues').onchange=()=>{
     const n=Math.max(4,Math.min(40,Math.round(Number($('residues').value)||18))),base=state.angles[state.selected];

@@ -28,6 +28,7 @@ only evaluate backbone donors and acceptors.
 
 To regenerate the static data, install RDKit and NumPy in a development
 Python environment and run `python scripts/generate_protein_residues.py`.
+Then run `python scripts/version_protein_assets.py` to refresh the page’s asset versions.
 The generated header records the RDKit version. The generator validates
 chemical CIP assignments with atom-map labels cleared. Tests validate the
 resulting coordinate chirality, topologies, rings, donor handling and export:
