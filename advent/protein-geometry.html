@@ -13,7 +13,7 @@
 <script defer src="protein-residue-data.js?v=1e7b37bab2ca"></script>
 <script defer src="protein-geometry-core.js?v=3934ffc35a60"></script>
 <script defer src="protein-geometry-af2.js?v=0239943badb6"></script>
-<script defer src="protein-geometry-concepts.js?v=6980fa54e5c0"></script>
+<script defer src="protein-geometry-concepts.js?v=57d7a59fa563"></script>
 <script defer src="protein-geometry.js?v=d3de8cd4e9e4"></script>
 </head>
 <body>
@@ -80,9 +80,9 @@
     </div>
     <div class="display-controls"><h2>See what changes</h2>
       <div class="checks"><label class="check"><input id="hbonds" type="checkbox" checked>Hydrogen bonds</label><label class="check"><input id="backbone" type="checkbox">Backbone atoms</label>
-        <div class="check-help"><label class="check"><input id="sidechains" type="checkbox"><span>Side chains</span></label><button class="learn-trigger" data-concept="sidechains" aria-label="Learn about amino-acid side chains" aria-haspopup="dialog" aria-controls="concept-dialog" title="Side chains and Cβ"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <label class="check"><input id="sidechains" type="checkbox"><span>Side chains</span></label>
         <div class="check-help"><label class="check"><input id="clashes" type="checkbox" checked>Highlight steric clashes</label><button class="learn-trigger" data-concept="clashes" aria-label="Learn about steric clashes" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is a steric clash?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
-        <div class="check-help"><label class="check"><input id="rotate" type="checkbox">Automatic rotation</label><button class="learn-trigger" data-concept="rotation" aria-label="Learn about automatic rotation" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does automatic rotation change?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
+        <label class="check"><input id="rotate" type="checkbox">Automatic rotation</label>
         <div class="check-help"><label class="check"><input id="diffuse" type="checkbox">Torsional diffusion</label><button class="learn-trigger" data-concept="diffusion" aria-label="Learn about torsional diffusion" aria-haspopup="dialog" aria-controls="concept-dialog" title="What is torsional diffusion?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button></div>
       </div>
       <div class="noise-control"><label for="noise">Angular noise</label><button class="learn-trigger" data-concept="noise" aria-label="Learn about angular noise" aria-haspopup="dialog" aria-controls="concept-dialog" title="What does angular noise measure?"><svg class="icon" aria-hidden="true"><use href="#learn-info"/></svg></button><input id="noise" type="range" min="2" max="30" value="8"><output id="noise-value" for="noise"><span id="noise-number">8</span></output></div>
