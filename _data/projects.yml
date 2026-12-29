@@ -1,3 +1,15 @@
+- title: AXIOMA Atlas
+  image: /assets/images/projects/axioma.webp
+  image_static: /assets/images/projects/axioma-still.webp
+  image_width: 965
+  image_height: 595
+  category: Agentic AI systems
+  description: An interactive atlas of agentic AI, connecting retrieval, memory, planning, tools, orchestration, evaluation, and production through knowledge graphs, step-by-step figures, code examples, and hands-on labs.
+  url: /axioma/
+  tags:
+    - Agentic AI
+    - Interactive atlas
+    - Systems engineering
 - title: ADVENT
   image: /assets/images/projects/advent-board.jpg
   image_width: 1363
