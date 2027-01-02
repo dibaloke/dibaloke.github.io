@@ -3176,7 +3176,7 @@ function initializeLejepa(d) {
     mk(h, "path", { class: "vx-axis", d: `M${x0} ${y0 - 8}V${y0 + ht}M${x0} ${zero}H${x0 + w + 8}` });
     xt.forEach((v) => txt(h, X(v), y0 + ht + 22, num(v), "vx-tick")); yt.forEach((v) => txt(h, x0 - 9, Y(v) + 5, num(v), "vx-tick", "end"));
     if (label) txt(h, x0 + w / 2, y0 + ht + 46, label);
-    return { X, Y, path: (cls) => mk(h, "path", { class: cls }), line: (e, f, a = xa, b = xb, n = 121) => e.setAttribute("d", curve(X, (v) => Y(Math.max(ya, Math.min(yb, v))), a, b, f, n)) };
+    return { X, Y, lo: xa, hi: xb, path: (cls) => mk(h, "path", { class: cls }), line: (e, f, a = xa, b = xb, n = 121) => e.setAttribute("d", curve(X, (v) => Y(Math.max(ya, Math.min(yb, v))), a, b, f, n)) };
   };
   const SMALL = matchMedia("(max-width: 600px), (max-height: 480px)"), CW = SMALL.matches ? 10.6 : 8.3;  // small screens: larger figure labels, readouts below the figure
   const key = (h, items, y = 30) => { const wide = (c) => items.list.reduce((a, [, t]) => a + 62 + t.replace(/\$/g, "").length * c, -26), x0 = items.x || 40; let x = Math.max(4, Math.min(716 - wide(CW), x0 + (wide(8.3) - wide(CW)) / 2)); for (const [cls, t] of items.list) { mk(h, "path", { class: cls, d: `M${x} ${y - 5}h28` }); txt(h, x + 36, y, t, "vx-cap", "start"); x += 62 + t.replace(/\$/g, "").length * CW; } };
@@ -3184,6 +3184,10 @@ function initializeLejepa(d) {
   let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
   const HUES = ["#2b62a8", "#d9661a", "#2f8f33", "#8b4fc4", "#c2413a", "#0f8a94", "#a8780a", "#c43d86"];
+
+  // two equal Gaussian clusters at ±d with spread s: the density and its Fourier transform; d = 0 is one Gaussian
+  const densMix = (d, s) => (x) => (Math.exp(-((x - d) ** 2) / 2 / s / s) + Math.exp(-((x + d) ** 2) / 2 / s / s)) / 2 / s / Math.sqrt(2 * Math.PI), phiMix = (d, s) => (t) => Math.cos(d * t) * Math.exp(-s * s * t * t / 2);
+  const fill = (e, p, f) => { let o = ""; for (let i = 0; i <= 240; i++) { const x = p.lo + (p.hi - p.lo) * i / 240; o += (i ? "L" : "M" + p.X(p.lo).toFixed(1) + " " + p.Y(0).toFixed(1) + "L") + p.X(x).toFixed(1) + " " + p.Y(f(x)).toFixed(1); } e.setAttribute("d", o + "L" + p.X(p.hi).toFixed(1) + " " + p.Y(0).toFixed(1) + "Z"); };
 
   const PAGES = {
     // ---- views
@@ -3321,6 +3325,52 @@ function initializeLejepa(d) {
       let q0; hit.addEventListener("pointerdown", (ev) => { halt(); hit.setPointerCapture(ev.pointerId); q0 = [ev.clientX, ev.clientY, yaw, pit]; }); hit.addEventListener("pointermove", (ev) => { if (!hit.hasPointerCapture(ev.pointerId)) return; yaw = q0[2] - (ev.clientX - q0[0]) * 0.01; pit = Math.max(-1.4, Math.min(1.4, q0[3] + (ev.clientY - q0[1]) * 0.01)); look(); });
       hit.addEventListener("keydown", (ev) => { const m = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[ev.key]; if (!m) return; ev.preventDefault(); ev.stopPropagation(); halt(); yaw += m[0]; pit = Math.max(-1.4, Math.min(1.4, pit + m[1])); look(); });
       [az, el].forEach((e) => e.addEventListener("input", draw)); c.all("sh").forEach((b) => b.addEventListener("click", () => shape(b.dataset.v))); api.reset = halt; shape("two");
+    },
+    // ---- the Fourier view: densities and their characteristic functions in closed form
+    fmix(f, c, api) {
+      const K = [1, 2, 3, 5], A = Object.fromEntries(K.map((k) => [k, phiMix(1.2, 0.35)(k)])), on = new Set([1]), COL = { 1: HUES[0], 2: HUES[2], 3: HUES[3], 5: HUES[5] };
+      const top = plot(f, 50, 62, 290, 110, [-3.14, 3.14], [-0.7, 0.7]), pl = plot(f, 50, 212, 290, 140, [-3.14, 3.14], [-0.2, 0.65], [-2, 0, 2], [], "position $p$"), goal = pl.path("sgr-rest"), sum = pl.path("sgr-dir lj-nofill"), W4 = K.map((k) => { const e = top.path("lj-wave"); e.style.stroke = COL[k]; top.line(e, (x) => A[k] * Math.cos(k * x), -3.14, 3.14, 160); return e; });
+      txt(f, 195, 44, "the waves that are on"); txt(f, 195, 200, "their sum"); txt(f, 560, 44, "the same thing, in the Fourier domain"); const sp = plot(f, 430, 75, 260, 240, [0, 5.6], [-0.8, 0.8], [1, 2, 3, 4, 5], [], "frequency $t$"), B4 = K.map((k) => mk(f, "rect", { x: sp.X(k) - 13, width: 26, rx: 3, style: "fill:" + COL[k] })), say = head(f, 360, 424); pl.line(goal, densMix(1.2, 0.35));
+      const draw = () => { const L = K.filter((k) => on.has(k)), F = (x) => (1 + 2 * L.reduce((a, k) => a + A[k] * Math.cos(k * x), 0)) / 2 / Math.PI; pl.line(sum, F, -3.14, 3.14, 160); K.forEach((k, i) => { W4[i].style.display = on.has(k) ? "" : "none"; const h = on.has(k) ? sp.Y(0) - sp.Y(A[k]) : 0; set(B4[i], { y: h >= 0 ? sp.Y(0) - h : sp.Y(0), height: Math.abs(h) }); }); c.all("k").forEach((b) => b.setAttribute("aria-pressed", on.has(+b.dataset.v)));
+        say(L.length + (L.length === 1 ? " wave" : " waves") + " in the mix", L.length === 0 ? "a flat line: no structure at all" : L.length === 4 ? "almost the two clusters (dashed)" : "dashed: the shape we are building"); };
+      c.all("k").forEach((b) => b.addEventListener("click", () => { const k = +b.dataset.v; on.has(k) ? on.delete(k) : on.add(k); draw(); })); draw();
+    },
+    fmeas(f, c, api) {
+      const DD = { two: [densMix(1.2, 0.35), phiMix(1.2, 0.35)], iso: [densMix(0, 1), phiMix(0, 1)] }, s = c("t"); let k = "two"; const pl = plot(f, 40, 75, 310, 250, [-3.5, 3.5], [-0.62, 0.62], [-2, 0, 2], [], "values $p$"), pos = pl.path("lj-plus"), neg = pl.path("sgr-err"), wv = pl.path("sgr-rest"), dn = pl.path("sgr-ecf");
+      const pr = plot(f, 430, 75, 255, 250, [0, 5], [-1, 1], [0, 1, 2, 3, 4, 5], [-1, 0, 1], "frequency $t$"), rest = pr.path("sgr-rest"), ln = pr.path("sgr-dir lj-nofill"), dot = mk(f, "circle", { r: 8, class: "sgr-tip" }), say = head(f, 360, 424); key(f, { x: 40, list: [["sgr-ecf", "density"], ["sgr-rest", "wave"]] }, 46); txt(f, 557, 46, "the area, for every $t$");
+      const draw = () => { const t = +s.value / 100, [D, F] = DD[k], g = (x) => D(x) * Math.cos(t * x), v = F(t); fill(pos, pl, (x) => Math.max(0, g(x))); fill(neg, pl, (x) => Math.min(0, g(x))); pl.line(wv, (x) => 0.5 * Math.cos(t * x), -3.5, 3.5, 240); pl.line(dn, D, -3.5, 3.5, 160); pr.line(rest, F); pr.line(ln, F, 0, Math.max(t, 0.001)); set(dot, { cx: pr.X(t), cy: pr.Y(v) }); c.out("t", t.toFixed(2)); c.all("sh").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === k)); api.page.dataset.state = JSON.stringify([k, t, +v.toFixed(4)]);
+        say("$φ(t) = " + num(Math.abs(v) < 0.005 ? "0.00" : v.toFixed(2)) + "$", t < 0.02 ? "no wave yet: the whole area, which is 1" : v < -0.25 ? "the humps sit in the valleys of the wave" : v > 0.15 ? (k === "two" && t > 3 ? "the humps sit on the next crests" : "mostly plus: a slow wave fits") : "plus and minus nearly cancel"); };
+      s.addEventListener("input", draw); c.all("sh").forEach((b) => b.addEventListener("click", () => { k = b.dataset.v; draw(); })); draw();
+    },
+    fbatch(f, c, api) {
+      seed = 77; const V = Array.from({ length: 400 }, gauss), s = c("n"), pl = plot(f, 40, 90, 290, 190, [-3.5, 3.5], [0, 0.45], [-2, 0, 2], [], "values $p$"), dn = pl.path("sgr-curve"), rug = mk(f, "path", { class: "lj-spike" }), pr = plot(f, 420, 75, 270, 230, [0, 8], [-1, 1], [0, 2, 4, 6, 8], [-1, 0, 1], "frequency $t$"), band = mk(f, "rect", { x: pr.X(0), width: 270, class: "lj-band" }), tr = pr.path("sgr-curve"), ln = pr.path("sgr-ecf"), say = head(f, 360, 412);
+      pl.line(dn, densMix(0, 1)); pr.line(tr, phiMix(0, 1)); txt(f, 185, 64, "each value is a spike"); key(f, { x: 420, list: [["sgr-ecf", "batch"], ["sgr-curve", "true curve"]] }, 46);
+      const draw = () => { const n = +s.value, v = V.slice(0, n), e = 1 / Math.sqrt(n), h = Math.max(22, 90 / Math.sqrt(n)); rug.setAttribute("d", v.map((x) => { const X = pl.X(Math.max(-3.5, Math.min(3.5, x))).toFixed(1); return `M${X} 280V${(280 - h).toFixed(1)}`; }).join("")); rug.style.opacity = Math.max(0.25, Math.min(1, 6 / Math.sqrt(n))); pr.line(ln, (t) => ecf(v, t)[0], 0, 8, 170); set(band, { y: pr.Y(Math.min(1, e)), height: pr.Y(-Math.min(1, e)) - pr.Y(Math.min(1, e)) }); c.out("n", n);
+        say(n + (n === 1 ? " value" : " values"), "shaded: noise of size about 1/√$B$ = " + e.toFixed(2)); }; s.addEventListener("input", draw); draw();
+    },
+    fwidth(f, c) {
+      const s = c("s"), one = (x0, lab, t) => { txt(f, x0 + 140, 56, t); const p = plot(f, x0, 80, 280, 220, [-5, 5], [0, 1], [-4, -2, 0, 2, 4], [], lab); return [p, p.path("lj-plus"), p.path("sgr-rest"), p.path("sgr-ecf"), mk(f, "path", { class: "lj-gap" })]; }, L = one(50, "values $p$", "the density"), R = one(400, "frequency $t$", "its characteristic function"), say = head(f, 360, 412), G0 = (w) => (x) => Math.exp(-x * x / 2 / w / w);
+      const draw = () => { const w = +s.value / 100; [[L, w], [R, 1 / w]].forEach(([[p, ar, rest, ln, bar], q]) => { fill(ar, p, G0(q)); p.line(rest, G0(1)); p.line(ln, G0(q), -5, 5, 200); const y = p.Y(Math.exp(-0.5)), b = Math.min(5, q); bar.setAttribute("d", `M${p.X(-b)} ${y}H${p.X(b)}`); }); c.out("s", w.toFixed(2)); say("spread " + w.toFixed(2) + "  →  spread $1/" + w.toFixed(2) + " = " + (1 / w).toFixed(2) + "$", Math.abs(w - 1) < 0.03 ? "both curves have the same shape" : w < 1 ? "narrow on the left, wide on the right" : "wide on the left, narrow on the right"); };
+      s.addEventListener("input", draw); draw();
+    },
+    fgap(f, c, api) {
+      const s = c("d"), pl = plot(f, 40, 90, 290, 200, [-3.5, 3.5], [0, 1.2], [-2, 0, 2], [], "values $p$"), ar = pl.path("lj-plus"), dn = pl.path("sgr-ecf"), span = mk(f, "path", { class: "lj-gap" }), pr = plot(f, 420, 75, 270, 230, [0, 6], [-1, 1], [0, 2, 4, 6], [-1, 0, 1], "frequency $t$"), g = pr.path("sgr-curve"), ln = pr.path("sgr-ecf"), z = mk(f, "circle", { r: 8, class: "sgr-tip" }), say = head(f, 360, 412); txt(f, 185, 56, "two clusters"); key(f, { x: 400, list: [["sgr-ecf", "clusters"], ["sgr-curve", "standard Gaussian"]] }, 46); pr.line(g, phiMix(0, 1));
+      const draw = () => { const q = +s.value / 100, d = q / 2, D = densMix(d, 0.35), t0 = q ? Math.PI / q : 99; fill(ar, pl, D); pl.line(dn, D, -3.5, 3.5, 200); pr.line(ln, phiMix(d, 0.35), 0, 6, 200); span.setAttribute("d", q > 0.1 ? `M${pl.X(-d)} 76H${pl.X(d)}` : ""); z.style.display = t0 <= 6 ? "" : "none"; set(z, { cx: pr.X(Math.min(6, t0)), cy: pr.Y(0) }); c.out("d", q.toFixed(2)); api.page.dataset.state = JSON.stringify([q, +t0.toFixed(3)]);
+        t0 <= 6 ? say("first zero at $t = π / " + q.toFixed(2) + " = " + t0.toFixed(2) + "$", q < 0.95 ? "the two humps still overlap" : "a larger gap moves the zero to the left") : say("one hump, no ripple", "the curve fades without crossing 0"); };
+      s.addEventListener("input", draw); draw();
+    },
+    fback(f, c, api) {
+      const s = c("c"), D = densMix(1.2, 0.35), F = phiMix(1.2, 0.35), pl = plot(f, 40, 75, 290, 230, [-10, 10], [-1, 1], [-10, -5, 0, 5, 10], [], "frequency $t$"), win = mk(f, "rect", { y: 75, height: 230, class: "lj-band" }), rest = pl.path("sgr-rest"), ln = pl.path("sgr-ecf"), pr = plot(f, 410, 75, 285, 230, [-3.5, 3.5], [-0.15, 0.75], [-2, 0, 2], [], "values $p$"), goal = pr.path("sgr-rest"), re = pr.path("sgr-dir lj-nofill"), say = head(f, 360, 412); txt(f, 185, 50, "the waves we keep"); txt(f, 552, 50, "the density they rebuild"); pl.line(rest, F, -10, 10, 240); pr.line(goal, D, -3.5, 3.5, 160);
+      const N = 200, draw = () => { const T = +s.value / 10, h = T / N, back = (x) => { let a = 0; for (let i = 0; i <= N; i++) a += (i % N ? 1 : 0.5) * F(i * h) * Math.cos(i * h * x); return a * h / Math.PI; }; pr.line(re, back, -3.5, 3.5, 160); pl.line(ln, F, -T, T, 200); set(win, { x: pl.X(-T), width: pl.X(T) - pl.X(-T) }); let e = 0; for (let x = -3.5; x <= 3.5; x += 0.05) e = Math.max(e, Math.abs(back(x) - D(x))); c.out("c", T.toFixed(1)); api.page.dataset.state = JSON.stringify([T, +e.toFixed(4)]);
+        say("frequencies up to " + T.toFixed(1), T < 0.05 ? "nothing kept, nothing rebuilt" : back(0) > 0.9 * back(1.2) ? "one broad bump, the gap is missing" : e > 0.02 ? "the two clusters are back, with small wiggles" : "rebuilt almost exactly"); };
+      s.addEventListener("input", draw); draw();
+    },
+    fsame(f, c, api) {
+      const s = c("d"), a1 = plot(f, 40, 62, 290, 100, [-5, 5], [0, 0.42]), a2 = plot(f, 400, 62, 290, 100, [-5, 5], [-1, 1]), H = 0.7, b1 = plot(f, 40, 210, 290, 110, [-5, 5], [0, H], [-4, -2, 0, 2, 4], [], "values $p$"), b2 = plot(f, 400, 210, 290, 110, [-5, 5], [0, H], [-4, -2, 0, 2, 4], [], "frequency $t$");
+      const g1 = a1.path("sgr-curve"), l1 = a1.path("sgr-ecf"), g2 = a2.path("sgr-curve"), l2 = a2.path("sgr-ecf"), e1 = b1.path("sgr-err"), e2 = b2.path("sgr-err"), say = head(f, 360, 412); txt(f, 185, 44, "blurred densities"); txt(f, 545, 44, "characteristic functions"); txt(f, 185, 196, "squared gap"); txt(f, 545, 196, "squared gap × weight"); const R = Math.SQRT1_2, N01 = densMix(0, Math.sqrt(1.5)), E = phiMix(0, 1); a1.line(g1, N01); a2.line(g2, E);
+      const area = (F) => { let a = 0; for (let i = 0; i <= 1600; i++) a += F(-8 + i * 0.01) * 0.01; return a; };
+      const draw = () => { const d = +s.value / 200, v = 0.35, D = densMix(d, Math.hypot(v, R)), F = phiMix(d, v), q1 = (x) => 2 * Math.PI * (D(x) - N01(x)) ** 2, q2 = (t) => (F(t) - E(t)) ** 2 * gt(t), A = area(q1), C = area(q2); a1.line(l1, D); a2.line(l2, F); fill(e1, b1, q1); fill(e2, b2, q2); c.out("d", (2 * d).toFixed(2)); api.page.dataset.state = JSON.stringify([d, A, C, Math.max(...Array.from({ length: 101 }, (_, i) => Math.max(q1(i / 20), q2(i / 20))))]); say("area " + A.toFixed(3) + "  =  area " + C.toFixed(3), A < 0.06 ? "closest to the Gaussian, yet not equal" : "the same number in both domains"); };
+      s.addEventListener("input", draw); draw();
     },
     // ---- characteristic function
     wave(f, c) {
