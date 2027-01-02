@@ -15,6 +15,7 @@ export const slideList = [
   ["dinov2-reg", "DINOv2 with registers", null],
   ["dinov3", "DINOv3", null],
   ["ijepa", "I-JEPA", null],
+  ["lejepa", "LeJEPA", null],
   ["clip", "CLIP", "Vision–language"],
   ["coca", "CoCa", null],
   ["siglip", "SigLIP", null],
