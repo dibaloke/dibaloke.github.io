@@ -3030,6 +3030,118 @@ function initializeCoca(dialog) {
   }
 }
 
+/* SIGREG: the LeJEPA SIGReg panel. Every score is the paper's Algorithm 1 (17 points on [-5, 5], Gaussian weight) on a 2-D toy batch. */
+function initializeSigreg(d) {
+  const Q = (k) => d.querySelector('[data-k="' + k + '"]'), NS = "http://www.w3.org/2000/svg", B = 96;
+  const T17 = Array.from({ length: 17 }, (_, i) => -5 + i * 0.625), G = T17.map((t) => Math.exp(-t * t / 2)), W = T17.map((_, i) => 0.625 * (i % 16 ? 1 : 0.5));
+  const ecf = (p, t) => { let c = 0, s = 0; for (const x of p) { c += Math.cos(t * x); s += Math.sin(t * x); } return [c / p.length, s / p.length]; };
+  const score = (p) => p.length * T17.reduce((a, t, j) => { const [c, s] = ecf(p, t); return a + W[j] * G[j] * ((c - G[j]) ** 2 + s * s); }, 0);
+  const project = (Z, th) => Z.map(([x, y]) => x * Math.cos(th) + y * Math.sin(th));
+  const sigreg = (Z) => { let a = 0; for (let m = 0; m < 24; m++) a += score(project(Z, Math.PI * m / 24)); return a / 24; };
+  const fmt = (v) => v < 0.05 ? "0.0" : v.toFixed(1);
+  const pdf = (x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+
+  // one fixed batch, standardized to mean 0 and identity covariance
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+  const standardize = (Z) => {
+    const mx = Z.reduce((a, z) => a + z[0], 0) / B, my = Z.reduce((a, z) => a + z[1], 0) / B, C = Z.map(([x, y]) => [x - mx, y - my]);
+    const sx = Math.sqrt(C.reduce((a, z) => a + z[0] ** 2, 0) / B), r = C.reduce((a, z) => a + z[0] * z[1], 0) / B / sx;
+    const D = C.map(([x, y]) => [x / sx, y - r * x / sx]), sy = Math.sqrt(D.reduce((a, z) => a + z[1] ** 2, 0) / B);
+    return D.map(([x, y]) => [x, y / sy]);
+  };
+  const turn = (Z, th) => Z.map(([x, y]) => [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]);
+  const ISO = standardize(Array.from({ length: B }, () => [gauss(), gauss()])), TH = 28 * Math.PI / 180;
+  const TWO = turn(standardize(Array.from({ length: B }, (_, i) => [(i % 2 ? 1 : -1) * 0.95 + 0.25 * gauss(), ISO[i][1]])), TH);
+  const SHAPES = {
+    point: [ISO.map(([x, y]) => [0.5 + x * 0.03, 0.3 + y * 0.03]), "Collapsed", "every patch gets the same embedding,", "so the views agree but carry no information"],
+    line: [turn(ISO.map(([x, y]) => [x * 1.15, y * 0.1]), TH), "Stretched", "almost all of the variation lies on one line;", "the other direction is wasted"],
+    two: [TWO, "Two clusters", "mean 0 and identity covariance, yet not Gaussian:", "matching two moments is not enough"],
+    iso: [ISO, "Isotropic Gaussian", "the target: same spread in every direction,", "no gaps and no preferred axis"],
+  };
+  const dots = (host, n, r) => Array.from({ length: n }, () => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", r); c.setAttribute("class", "sgr-pt"); host.append(c); return c; });
+  const place = (els, Z, cx, cy, s) => els.forEach((e, i) => { e.style.transform = "translate(" + (cx + s * Z[i][0]).toFixed(1) + "px," + (cy - s * Z[i][1]).toFixed(1) + "px)"; });
+
+  // 1. four shapes, one score
+  const p1 = dots(Q("sg1-pts"), B, 5), modes = [...d.querySelectorAll(".sg-shape")];
+  const show1 = (k) => { const [Z, name, l1, l2] = SHAPES[k]; place(p1, Z, 200, 235, 62); modes.forEach((b) => b.setAttribute("aria-pressed", b.dataset.shape === k));
+    Q("sg1-name").textContent = name; Q("sg1-v").textContent = fmt(sigreg(Z)); Q("sg1-l1").textContent = l1; Q("sg1-l2").textContent = l2; };
+  modes.forEach((b) => b.addEventListener("click", () => show1(b.dataset.shape)));
+  show1("point");
+
+  // 2. turn the direction, watch the projection
+  const p2 = dots(Q("sg2-pts"), B, 4.5), NB = 20, bars = Array.from({ length: NB }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 410 + i * 14 + 1); r.setAttribute("width", 12); Q("sg2-bars").append(r); return r; });
+  const Y2 = (v) => 330 - v * 270, s2 = d.querySelector(".sg-angle");
+  Q("sg2-curve").setAttribute("d", "M" + Array.from({ length: 71 }, (_, i) => { const x = -3.5 + i * 0.1; return (410 + (x + 3.5) * 40).toFixed(1) + " " + Y2(pdf(x)).toFixed(1); }).join("L"));
+  const draw2 = () => { const deg = +s2.value, th = deg * Math.PI / 180, p = project(TWO, th), h = new Array(NB).fill(0);
+    p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35); if (i >= 0 && i < NB) h[i]++; });
+    bars.forEach((b, i) => { const v = h[i] / B / 0.35; b.setAttribute("y", Y2(v)); b.setAttribute("height", 330 - Y2(v)); });
+    const dx = 165 * Math.cos(th), dy = -165 * Math.sin(th), a = Q("sg2-dir"); a.setAttribute("d", "M" + (190 - dx) + " " + (235 - dy) + "L" + (190 + dx) + " " + (235 + dy));
+    const t = score(p); d.querySelector(".sg-anglev").textContent = deg + "°"; Q("sg2-t").textContent = "T(a) = " + fmt(t);
+    Q("sg2-n").textContent = t > 3 ? "this direction exposes the two clusters" : t > 1.2 ? "the projection starts to look wrong" : "from here the batch passes as Gaussian"; };
+  place(p2, TWO, 190, 235, 56); s2.addEventListener("input", draw2); draw2();
+
+  // 3. one characteristic function, one frequency at a time. Values are 96 evenly spaced Gaussian quantiles
+  const QN = (() => { const o = []; let x = -5, c = 0; for (let i = 0; i < B; i++) { const q = (i + 0.5) / B; while (c < q) { c += pdf(x + 0.0005) * 0.001; x += 0.001; } o.push(x); } return o; })();
+  const sdQ = Math.sqrt(QN.reduce((a, x) => a + x * x, 0) / B), base = QN.map((x) => x / sdQ), curve = (X, Y, from, to, f, n = 121) => "M" + Array.from({ length: n }, (_, i) => { const t = from + (to - from) * i / (n - 1); return X(t).toFixed(1) + " " + Y(f(t)).toFixed(1); }).join("L");
+  const ONE = base.reduce((a, x, i) => Math.abs(x - 1) < Math.abs(base[a] - 1) ? i : a, 0), p3 = dots(Q("sg3-pts"), B, 5), rug = dots(Q("sg3-rug"), B, 4.5), s3 = d.querySelector(".sg-freq");
+  rug.forEach((e, i) => { e.style.transform = "translate(" + (170 + 45 * base[i]).toFixed(1) + "px,372px)"; });
+  for (const l of [p3, rug]) { l[ONE].classList.add("is-one"); l[ONE].setAttribute("r", 7); l[ONE].parentNode.append(l[ONE]); }
+  const X3 = (t) => 400 + t * 56, Y3 = (v) => 290 - v * 220;
+  Q("sg3-rest").setAttribute("d", curve(X3, Y3, 0, 5, (t) => ecf(base, t)[0]));
+  const draw3 = () => { const t = +s3.value / 100, v = ecf(base, t)[0];
+    p3.forEach((e, i) => { e.style.transform = "translate(" + (170 + 120 * Math.cos(t * base[i])).toFixed(1) + "px," + (170 - 120 * Math.sin(t * base[i])).toFixed(1) + "px)"; });
+    Q("sg3-arm").setAttribute("d", "M170 170L" + (170 + 120 * Math.cos(t * base[ONE])).toFixed(1) + " " + (170 - 120 * Math.sin(t * base[ONE])).toFixed(1));
+    Q("sg3-mean").setAttribute("d", "M170 170H" + (170 + 120 * v).toFixed(1)); Q("sg3-tip").setAttribute("cx", 170 + 120 * v); Q("sg3-tip").setAttribute("cy", 170);
+    Q("sg3-line").setAttribute("d", curve(X3, Y3, 0, t, (u) => ecf(base, u)[0])); Q("sg3-dot").setAttribute("cx", X3(t)); Q("sg3-dot").setAttribute("cy", Y3(v));
+    d.querySelector(".sg-freqv").textContent = t.toFixed(2); Q("sg3-v").textContent = "average = " + Math.abs(v).toFixed(2);
+    Q("sg3-n").textContent = t < 0.05 ? "every point is at 1" : v > 0.5 ? "the points still lean the same way" : v > 0.05 ? "the points spread around the circle" : "the points cancel out"; };
+  s3.addEventListener("input", draw3); draw3();
+
+  // 4. what four sets of values do to the curve
+  const DIST = {
+    const: [base.map(() => 0), "Constant", "no spread: the curve never leaves 1"],
+    shift: [base.map((x) => x + 1), "Shifted to mean 1", "right spread, wrong mean: an imaginary part appears"],
+    two: [base.map((x, i) => (i % 2 ? 1 : -1) * 0.95 + 0.31 * x), "Two clusters", "the curve swings below 0, where the Gaussian one never goes"],
+    iso: [base, "Gaussian", "the curves coincide and the imaginary part is 0"],
+  };
+  const bars4 = Array.from({ length: 20 }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 35 + i * 14); r.setAttribute("width", 12); Q("sg4-bars").append(r); return r; });
+  const X4c = (t) => 545 + t * 30, Y4c = (v) => 210 - v * 110, dist = [...d.querySelectorAll(".sg-dist")];
+  Q("sg4-tgt").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => Math.exp(-t * t / 2)));
+  const show4 = (k) => { const [p, name, note] = DIST[k], h = new Array(20).fill(0); p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35 + 1e-6); if (i >= 0 && i < 20) h[i]++; });
+    const top = Math.max(...h); bars4.forEach((b, i) => { b.setAttribute("y", 330 - h[i] / top * 220); b.setAttribute("height", h[i] / top * 220); });
+    Q("sg4-re").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[0])); Q("sg4-im").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[1]));
+    dist.forEach((b) => b.setAttribute("aria-pressed", b.dataset.dist === k)); Q("sg4-t").textContent = name; Q("sg4-n").textContent = note; };
+  dist.forEach((b) => b.addEventListener("click", () => show4(b.dataset.dist))); show4("two");
+
+  // 5. Epps-Pulley: the weighted squared gap between the two curves
+  const s5 = d.querySelector(".sg-spread"), X5 = (t) => 70 + (t + 5) * 58, Y5 = (v) => 215 - v * 165, E5 = (v) => 372 - v * 650, g = (t) => Math.exp(-t * t / 2);
+  Q("sg5-target").setAttribute("d", curve(X5, Y5, -5, 5, g)); Q("sg5-w").setAttribute("d", curve(X5, (v) => 372 - v * 100, -5, 5, g));
+  const k5 = T17.map(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 5); c.setAttribute("class", "sgr-knot"); Q("sg5-knots").append(c); return c; });
+  const draw5 = () => { const s = +s5.value / 100, p = base.map((x) => x * s), f = (t) => ecf(p, t)[0];
+    Q("sg5-ecf").setAttribute("d", curve(X5, Y5, -5, 5, f)); Q("sg5-err").setAttribute("d", curve(X5, E5, -5, 5, (t) => (f(t) - g(t)) ** 2 * g(t)) + "Z");
+    Q("sg5-gap").setAttribute("d", T17.map((t) => "M" + X5(t) + " " + Y5(f(t)).toFixed(1) + "V" + Y5(g(t)).toFixed(1)).join(""));
+    k5.forEach((c, j) => { c.setAttribute("cx", X5(T17[j])); c.setAttribute("cy", Y5(f(T17[j]))); });
+    d.querySelector(".sg-spreadv").textContent = s.toFixed(2); Q("sg5-t").textContent = "T(a) = " + B + " × shaded area = " + fmt(score(p));
+    Q("sg5-n").textContent = s < 0.05 ? "collapsed: the batch curve is flat at 1" : s < 0.85 ? "too narrow: the batch curve decays too slowly" : s <= 1.2 ? "spread near 1: the curves meet" : "too wide: the batch curve decays too fast"; };
+  s5.addEventListener("input", draw5); draw5();
+
+  // 6. gradient descent on the embeddings themselves, 16 fresh directions per step
+  const STEPS = 240, LR = 1.6, p6 = dots(Q("sg6-pts"), B, 5), page6 = p6[0].closest(".vx-page"), X6 = (k) => 420 + k / STEPS * 270, Y6 = (v) => 330 - Math.min(v, Y6.top) / Y6.top * 220; Y6.top = 1;
+  let Z = [], k = 0, trace = [], raf = 0;
+  const step = () => { const g = Z.map(() => [0, 0]), M = 16;
+    for (let m = 0; m < M; m++) { const th = Math.random() * Math.PI, ca = Math.cos(th), sa = Math.sin(th), p = project(Z, th);
+      T17.forEach((t, j) => { const [c, s] = ecf(p, t), w = W[j] * G[j] * 2 * t / M;
+        p.forEach((x, n) => { const q = w * (s * Math.cos(t * x) - (c - G[j]) * Math.sin(t * x)); g[n][0] += q * ca; g[n][1] += q * sa; }); }); }
+    Z = Z.map(([x, y], n) => [x - LR * g[n][0], y - LR * g[n][1]]); k++; };
+  const draw4 = () => { place(p6, Z, 200, 235, 62); Q("sg6-line").setAttribute("d", "M" + trace.map(([a, v]) => X6(a).toFixed(1) + " " + Y6(v).toFixed(1)).join("L"));
+    const [a, v] = trace[trace.length - 1]; Q("sg6-dot").setAttribute("cx", X6(a)); Q("sg6-dot").setAttribute("cy", Y6(v));
+    Q("sg6-k").textContent = "step " + k + " of " + STEPS; Q("sg6-v").textContent = "SIGReg " + fmt(v); };
+  const reset = () => { cancelAnimationFrame(raf); Z = SHAPES.line[0].map(([x, y]) => [x * 0.45 + 0.5, y * 0.45 + 0.4]); k = 0; const v = sigreg(Z); Y6.top = v; trace = [[0, v]]; Q("sg6-top").textContent = Math.round(v); draw4(); };
+  const run = () => { reset(); const tick = () => { if (!d.open || page6.hidden) return; for (let i = 0; i < 2 && k < STEPS; i++) step(); trace.push([k, sigreg(Z)]); draw4(); if (k < STEPS) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
+  d.querySelector(".sg-run").addEventListener("click", run); d.addEventListener("close", reset); reset();
+}
+
 (() => { // soft edges on a panel text column only while there is more to scroll to
   const upd = (t) => { const on = t.scrollHeight - t.clientHeight > 2;
     t.classList.toggle('rk-more', on && t.scrollTop + t.clientHeight < t.scrollHeight - 3); t.classList.toggle('rk-less', on && t.scrollTop > 3); };
@@ -3067,6 +3179,7 @@ export function initializeDialog(dialog) {
   initializeVx(dialog);
   if (dialog.matches(".vx-emad")) initializeEma(dialog);
   if (dialog.matches(".vx-ij")) initializeIjepa(dialog);
+  if (dialog.id === "vx-sigreg") initializeSigreg(dialog);
   if (dialog.id === "vx-mpe") initializePositionEmbedding(dialog);
   if (dialog.id === "vx-lin") initializeLinearLayers(dialog);
   if (dialog.id === "vx-dhead") initializeDinoHead(dialog);
