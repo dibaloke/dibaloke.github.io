@@ -14,7 +14,7 @@
     'vx-contrastive': 'Contrastive learning', 'vx-clustering': 'Clustering & prototypes',
     'vx-redundancy': 'Redundancy reduction', 'vx-masked': 'Masked modeling',
     'vx-distill': 'Self-distillation', 'vx-ijmask': 'Block sampling',
-    'vx-ijpred': 'Predictor', 'vx-ijloss': 'Prediction loss', 'vx-sigreg': 'SIGReg', 'vx-dhead': 'Projection head'
+    'vx-ijpred': 'Predictor', 'vx-ijloss': 'Prediction loss', 'vx-sigreg': 'SIGReg', 'vx-ljviews': 'Eight views', 'vx-ljpred': 'Prediction loss', 'vx-ljwhy': 'Why a Gaussian?', 'vx-ljdir': 'Random directions', 'vx-ljcf': 'Characteristic function', 'vx-ljep': 'Epps–Pulley test', 'vx-ljlam': 'Both losses', 'vx-dhead': 'Projection head'
   };
   const panelLabel = (button, id) => {
     if (id.startsWith('vx-ema-')) return 'EMA update';

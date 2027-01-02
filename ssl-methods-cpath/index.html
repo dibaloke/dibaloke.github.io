@@ -2683,13 +2683,28 @@
     .lejepa-slide:has(.le-done:not([hidden])) .le-view { transform: translate(var(--x1), var(--y1)); }
     .lejepa-slide:has(.le-done:not([hidden])) .le-view line { transform: rotate(var(--r1)) scaleX(var(--l1)); }
     .slide .dino-canvas .le-grad { color: #0f1f55; font-size: .84em; font-weight: 600; text-align: center; }
+    .le-walk p { margin-bottom: calc(8 * var(--d)); color: var(--muted); font-size: .9em; font-weight: 650; }
+    .le-walk > div { display: flex; flex-wrap: wrap; gap: calc(8 * var(--d)) calc(7 * var(--d)); }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) and (max-height: 600px) { .le-walk p { visibility: hidden; } }
+    .slide .dino-canvas .le-go { display: inline-flex; align-items: center; gap: calc(7 * var(--d)); padding: calc(5 * var(--d)) calc(11 * var(--d)) calc(5 * var(--d)) calc(5 * var(--d)); border: max(1px, calc(1.4 * var(--d))) solid #9dbbe8; border-radius: 99px; background: #fff; color: #1f4b86; font: inherit; font-size: calc(15.6 * var(--d)); font-weight: 650; line-height: 1.2; white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+    .slide .dino-canvas .le-go[hidden] { display: none; }
+    .le-go b { display: grid; place-items: center; width: calc(23 * var(--d)); aspect-ratio: 1; border-radius: 50%; background: #e4eefb; font-size: .86em; }
+    .slide .dino-canvas .le-go:hover, .slide .dino-canvas .le-go:focus-visible { background: #2b62a8; color: #fff; } .le-go:hover b, .le-go:focus-visible b { color: #1f4b86; }
     .vx-sgr { --sg-o: #d9661a; }
+    .sgr-pt.is-o { fill: var(--sg-o); } .sgr-dir.lj-nofill { fill: none; stroke-width: 3; }
+    .lj-box { fill: none; stroke-width: 2.5; opacity: .55; } .lj-box.is-g { stroke: #2f8f33; } .lj-box.is-l { stroke: #e0701a; } .lj-box.is-on { stroke: #10192b; stroke-width: 4.5; opacity: 1; } .lj-box.is-on.is-g { stroke: #2f8f33; } .lj-box.is-on.is-l { stroke: #e0701a; }
+    .lj-link { fill: none; stroke: #9aa7bb; stroke-width: 1.5; } .lj-seg { stroke: #2f8f33; stroke-width: 2; stroke-dasharray: 5 5; } .lj-mu { fill: #6c4fae; stroke: #fff; stroke-width: 2; pointer-events: none; }
+    .lj-drag { cursor: grab; touch-action: none; stroke-width: 2; } .lj-drag:active { cursor: grabbing; } .lj-drag:focus-visible { outline: none; stroke: #10192b; stroke-width: 3; } .sgr-pt.is-vg, .lj-vg { fill: #2f8f33; } .sgr-pt.is-vl, .lj-vl { fill: #e0701a; }
+    .lj-play { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--fam); border-radius: 50%; background: #fff; color: var(--fam); font-size: 9px; cursor: pointer; } .lj-play:hover, .lj-play:focus-visible { background: var(--fam); color: #fff; }
+    .lj-num { font-size: 34px; font-weight: 750; fill: var(--fam); } .lj-num.is-bad { fill: #c2413a; } .lj-cross { stroke: #10192b; stroke-width: 3.5; } .lj-ok { fill: #6fb673; } .lj-track { fill: #eef1f6; }
+    .lj-ray { stroke: #9aa7bb; stroke-width: 1.4; } .lj-faint { fill: none; stroke: #c3d3ea; stroke-width: 1.3; } .lj-faint.is-strong { stroke: #8fb0dc; stroke-width: 1.6; } .lj-gap { stroke: #10192b; stroke-width: 5; stroke-linecap: round; }
+    .lj-trap { fill: color-mix(in srgb, var(--sg-o) 24%, #fff); stroke: color-mix(in srgb, var(--sg-o) 55%, #fff); stroke-width: 1; } .lj-thick { stroke: color-mix(in srgb, var(--sg-o) 30%, #fff); stroke-width: 12; }
     .sgr-ecf.is-im { stroke-dasharray: 7 5; stroke-width: 2.4; }
     .sgr-rest { fill: none; stroke: #9aa7bb; stroke-width: 2; stroke-dasharray: 5 5; }
     .sgr-gap { fill: none; stroke: #8a93a6; stroke-width: 1.8; }
     .sgr-pt.is-one { fill: #10192b; } .sgr-arm { stroke: #10192b; stroke-width: 1.6; stroke-dasharray: 4 4; } .sgr-tip { fill: var(--sg-o); stroke: #fff; stroke-width: 2; }
     .vx.vx-sgr[open] .vx-page:not([hidden]) .vx-text > :nth-child(n + 4) { animation-delay: .9s; }
-    @media (max-width: 760px) { .vx.vx-sgr .vx-page { grid-template-rows: minmax(min(270px, 42dvh), 1fr) minmax(0, auto); } .vx.vx-sgr .mpe-ctl { padding: 6px 8px; gap: 4px; } .vx.vx-sgr .mpe-ctl .dh-mode { padding: .3em .5em; font-size: 11px; } .vx.vx-sgr .vx-steps button { padding-inline: 5px; font-size: 11.5px; } }
+    @media (max-width: 760px) { .vx.vx-sgr .vx-page { grid-template-rows: minmax(min(270px, 42dvh), 1fr) minmax(0, auto); } .vx.vx-sgr .mpe-ctl { padding: 6px 8px; gap: 4px; } .vx.vx-sgr .mpe-ctl .dh-mode { padding: .3em .5em; font-size: 11px; } .vx.vx-sgr .mpe-ctl:has([data-c="sh"]) > :is(span, .ema-tauv) { display: none; } .vx.vx-sgr .vx-steps button { padding-inline: 5px; font-size: 11.5px; } }
     .sgr-pt { fill: var(--fam); stroke: #fff; stroke-width: 1; }
     .sgr-big { font-size: 64px; font-weight: 750; letter-spacing: -.04em; fill: var(--fam); }
     .sgr-bar { fill: color-mix(in srgb, var(--fam) 50%, #fff); }
@@ -2699,6 +2714,7 @@
     .sgr-err { fill: color-mix(in srgb, var(--sg-o) 30%, #fff); stroke: none; }
     .sgr-knot { fill: var(--fam); stroke: #fff; stroke-width: 1.6; }
     @media (prefers-reduced-motion: no-preference) {
+      .lj-glide { transition: transform 800ms cubic-bezier(.45, 0, .2, 1); }
       [data-k="sg1-pts"] .sgr-pt { transition: transform 900ms cubic-bezier(.45, 0, .2, 1); }
       .le-pt, .le-bar, .le-view, .le-view line { transition: transform 1600ms cubic-bezier(.45, 0, .2, 1) 300ms; }
     }

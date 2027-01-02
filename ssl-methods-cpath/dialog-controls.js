@@ -3031,8 +3031,10 @@ function initializeCoca(dialog) {
 }
 
 /* SIGREG: the LeJEPA SIGReg panel. Every score is the paper's Algorithm 1 (17 points on [-5, 5], Gaussian weight) on a 2-D toy batch. */
-function initializeSigreg(d) {
-  const Q = (k) => d.querySelector('[data-k="' + k + '"]'), NS = "http://www.w3.org/2000/svg", B = 96;
+let sigregKitCache;
+function sigregKit() {
+  if (sigregKitCache) return sigregKitCache;
+  const NS = "http://www.w3.org/2000/svg", B = 96;
   const T17 = Array.from({ length: 17 }, (_, i) => -5 + i * 0.625), G = T17.map((t) => Math.exp(-t * t / 2)), W = T17.map((_, i) => 0.625 * (i % 16 ? 1 : 0.5));
   const ecf = (p, t) => { let c = 0, s = 0; for (const x of p) { c += Math.cos(t * x); s += Math.sin(t * x); } return [c / p.length, s / p.length]; };
   const score = (p) => p.length * T17.reduce((a, t, j) => { const [c, s] = ecf(p, t); return a + W[j] * G[j] * ((c - G[j]) ** 2 + s * s); }, 0);
@@ -3054,92 +3056,351 @@ function initializeSigreg(d) {
   const ISO = standardize(Array.from({ length: B }, () => [gauss(), gauss()])), TH = 28 * Math.PI / 180;
   const TWO = turn(standardize(Array.from({ length: B }, (_, i) => [(i % 2 ? 1 : -1) * 0.95 + 0.25 * gauss(), ISO[i][1]])), TH);
   const SHAPES = {
-    point: [ISO.map(([x, y]) => [0.5 + x * 0.03, 0.3 + y * 0.03]), "Collapsed", "every patch gets the same embedding,", "so the views agree but carry no information"],
+    point: [ISO.map(([x, y]) => [0.5 + x * 0.03, 0.3 + y * 0.03]), "Collapsed", "every patch gets the same embedding,", "so the views agree but say nothing"],
     line: [turn(ISO.map(([x, y]) => [x * 1.15, y * 0.1]), TH), "Stretched", "almost all of the variation lies on one line;", "the other direction is wasted"],
     two: [TWO, "Two clusters", "mean 0 and identity covariance, yet not Gaussian:", "matching two moments is not enough"],
     iso: [ISO, "Isotropic Gaussian", "the target: same spread in every direction,", "no gaps and no preferred axis"],
   };
   const dots = (host, n, r) => Array.from({ length: n }, () => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", r); c.setAttribute("class", "sgr-pt"); host.append(c); return c; });
   const place = (els, Z, cx, cy, s) => els.forEach((e, i) => { e.style.transform = "translate(" + (cx + s * Z[i][0]).toFixed(1) + "px," + (cy - s * Z[i][1]).toFixed(1) + "px)"; });
-
-  // 1. four shapes, one score
-  const p1 = dots(Q("sg1-pts"), B, 5), modes = [...d.querySelectorAll(".sg-shape")];
-  const show1 = (k) => { const [Z, name, l1, l2] = SHAPES[k]; place(p1, Z, 200, 235, 62); modes.forEach((b) => b.setAttribute("aria-pressed", b.dataset.shape === k));
-    Q("sg1-name").textContent = name; Q("sg1-v").textContent = fmt(sigreg(Z)); Q("sg1-l1").textContent = l1; Q("sg1-l2").textContent = l2; };
-  modes.forEach((b) => b.addEventListener("click", () => show1(b.dataset.shape)));
-  show1("point");
-
-  // 2. turn the direction, watch the projection
-  const p2 = dots(Q("sg2-pts"), B, 4.5), NB = 20, bars = Array.from({ length: NB }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 410 + i * 14 + 1); r.setAttribute("width", 12); Q("sg2-bars").append(r); return r; });
-  const Y2 = (v) => 330 - v * 270, s2 = d.querySelector(".sg-angle");
-  Q("sg2-curve").setAttribute("d", "M" + Array.from({ length: 71 }, (_, i) => { const x = -3.5 + i * 0.1; return (410 + (x + 3.5) * 40).toFixed(1) + " " + Y2(pdf(x)).toFixed(1); }).join("L"));
-  const draw2 = () => { const deg = +s2.value, th = deg * Math.PI / 180, p = project(TWO, th), h = new Array(NB).fill(0);
-    p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35); if (i >= 0 && i < NB) h[i]++; });
-    bars.forEach((b, i) => { const v = h[i] / B / 0.35; b.setAttribute("y", Y2(v)); b.setAttribute("height", 330 - Y2(v)); });
-    const dx = 165 * Math.cos(th), dy = -165 * Math.sin(th), a = Q("sg2-dir"); a.setAttribute("d", "M" + (190 - dx) + " " + (235 - dy) + "L" + (190 + dx) + " " + (235 + dy));
-    const t = score(p); d.querySelector(".sg-anglev").textContent = deg + "°"; Q("sg2-t").textContent = "T(a) = " + fmt(t);
-    Q("sg2-n").textContent = t > 3 ? "this direction exposes the two clusters" : t > 1.2 ? "the projection starts to look wrong" : "from here the batch passes as Gaussian"; };
-  place(p2, TWO, 190, 235, 56); s2.addEventListener("input", draw2); draw2();
-
-  // 3. one characteristic function, one frequency at a time. Values are 96 evenly spaced Gaussian quantiles
+  // 96 evenly spaced Gaussian quantiles, scaled to standard deviation 1
   const QN = (() => { const o = []; let x = -5, c = 0; for (let i = 0; i < B; i++) { const q = (i + 0.5) / B; while (c < q) { c += pdf(x + 0.0005) * 0.001; x += 0.001; } o.push(x); } return o; })();
   const sdQ = Math.sqrt(QN.reduce((a, x) => a + x * x, 0) / B), base = QN.map((x) => x / sdQ), curve = (X, Y, from, to, f, n = 121) => "M" + Array.from({ length: n }, (_, i) => { const t = from + (to - from) * i / (n - 1); return X(t).toFixed(1) + " " + Y(f(t)).toFixed(1); }).join("L");
-  const ONE = base.reduce((a, x, i) => Math.abs(x - 1) < Math.abs(base[a] - 1) ? i : a, 0), p3 = dots(Q("sg3-pts"), B, 5), rug = dots(Q("sg3-rug"), B, 4.5), s3 = d.querySelector(".sg-freq");
-  rug.forEach((e, i) => { e.style.transform = "translate(" + (170 + 45 * base[i]).toFixed(1) + "px,372px)"; });
-  for (const l of [p3, rug]) { l[ONE].classList.add("is-one"); l[ONE].setAttribute("r", 7); l[ONE].parentNode.append(l[ONE]); }
-  const X3 = (t) => 400 + t * 56, Y3 = (v) => 290 - v * 220;
-  Q("sg3-rest").setAttribute("d", curve(X3, Y3, 0, 5, (t) => ecf(base, t)[0]));
-  const draw3 = () => { const t = +s3.value / 100, v = ecf(base, t)[0];
-    p3.forEach((e, i) => { e.style.transform = "translate(" + (170 + 120 * Math.cos(t * base[i])).toFixed(1) + "px," + (170 - 120 * Math.sin(t * base[i])).toFixed(1) + "px)"; });
-    Q("sg3-arm").setAttribute("d", "M170 170L" + (170 + 120 * Math.cos(t * base[ONE])).toFixed(1) + " " + (170 - 120 * Math.sin(t * base[ONE])).toFixed(1));
-    Q("sg3-mean").setAttribute("d", "M170 170H" + (170 + 120 * v).toFixed(1)); Q("sg3-tip").setAttribute("cx", 170 + 120 * v); Q("sg3-tip").setAttribute("cy", 170);
-    Q("sg3-line").setAttribute("d", curve(X3, Y3, 0, t, (u) => ecf(base, u)[0])); Q("sg3-dot").setAttribute("cx", X3(t)); Q("sg3-dot").setAttribute("cy", Y3(v));
-    d.querySelector(".sg-freqv").textContent = t.toFixed(2); Q("sg3-v").textContent = "average = " + Math.abs(v).toFixed(2);
-    Q("sg3-n").textContent = t < 0.05 ? "every point is at 1" : v > 0.5 ? "the points still lean the same way" : v > 0.05 ? "the points spread around the circle" : "the points cancel out"; };
-  s3.addEventListener("input", draw3); draw3();
+  return (sigregKitCache = { B, NS, T17, G, W, ecf, score, project, sigreg, fmt, pdf, ISO, TWO, SHAPES, dots, place, base, curve, standardize, turn });
+}
+
+function initializeSigreg(d) {
+  const Q = (k) => d.querySelector('[data-k="' + k + '"]'), { B, NS, T17, G, W, ecf, score, project, sigreg, fmt, pdf, ISO, TWO, SHAPES, dots, place, base, curve } = sigregKit();
+  // 1. four shapes, one score
+  if (Q("sg1-pts")) {
+    const p1 = dots(Q("sg1-pts"), B, 5), modes = [...d.querySelectorAll(".sg-shape")];
+    const show1 = (k) => { const [Z, name, l1, l2] = SHAPES[k]; place(p1, Z, 200, 235, 62); modes.forEach((b) => b.setAttribute("aria-pressed", b.dataset.shape === k));
+      Q("sg1-name").textContent = name; Q("sg1-v").textContent = fmt(sigreg(Z)); Q("sg1-l1").textContent = l1; Q("sg1-l2").textContent = l2; };
+    modes.forEach((b) => b.addEventListener("click", () => show1(b.dataset.shape)));
+    show1("point");
+  }
+
+  // 2. turn the direction, watch the projection
+  if (Q("sg2-pts")) {
+    const p2 = dots(Q("sg2-pts"), B, 4.5), NB = 20, bars = Array.from({ length: NB }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 410 + i * 14 + 1); r.setAttribute("width", 12); Q("sg2-bars").append(r); return r; });
+    const Y2 = (v) => 330 - v * 270, s2 = d.querySelector(".sg-angle");
+    Q("sg2-curve").setAttribute("d", "M" + Array.from({ length: 71 }, (_, i) => { const x = -3.5 + i * 0.1; return (410 + (x + 3.5) * 40).toFixed(1) + " " + Y2(pdf(x)).toFixed(1); }).join("L"));
+    const draw2 = () => { const deg = +s2.value, th = deg * Math.PI / 180, p = project(TWO, th), h = new Array(NB).fill(0);
+      p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35); if (i >= 0 && i < NB) h[i]++; });
+      bars.forEach((b, i) => { const v = h[i] / B / 0.35; b.setAttribute("y", Y2(v)); b.setAttribute("height", 330 - Y2(v)); });
+      const dx = 165 * Math.cos(th), dy = -165 * Math.sin(th), a = Q("sg2-dir"); a.setAttribute("d", "M" + (190 - dx) + " " + (235 - dy) + "L" + (190 + dx) + " " + (235 + dy));
+      const t = score(p); d.querySelector(".sg-anglev").textContent = deg + "°"; Q("sg2-t").textContent = "T(a) = " + fmt(t);
+      Q("sg2-n").textContent = t > 3 ? "this direction exposes the two clusters" : t > 1.2 ? "the projection starts to look wrong" : "from here the batch passes as Gaussian"; };
+    place(p2, TWO, 190, 235, 56); s2.addEventListener("input", draw2); draw2();
+  }
+
+  // 3. one characteristic function, one frequency at a time
+  if (Q("sg3-pts")) {
+    const ONE = base.reduce((a, x, i) => Math.abs(x - 1) < Math.abs(base[a] - 1) ? i : a, 0), p3 = dots(Q("sg3-pts"), B, 5), rug = dots(Q("sg3-rug"), B, 4.5), s3 = d.querySelector(".sg-freq");
+    rug.forEach((e, i) => { e.style.transform = "translate(" + (170 + 45 * base[i]).toFixed(1) + "px,372px)"; });
+    for (const l of [p3, rug]) { l[ONE].classList.add("is-one"); l[ONE].setAttribute("r", 7); l[ONE].parentNode.append(l[ONE]); }
+    const X3 = (t) => 400 + t * 56, Y3 = (v) => 290 - v * 220;
+    Q("sg3-rest").setAttribute("d", curve(X3, Y3, 0, 5, (t) => ecf(base, t)[0]));
+    const draw3 = () => { const t = +s3.value / 100, v = ecf(base, t)[0];
+      p3.forEach((e, i) => { e.style.transform = "translate(" + (170 + 120 * Math.cos(t * base[i])).toFixed(1) + "px," + (170 - 120 * Math.sin(t * base[i])).toFixed(1) + "px)"; });
+      Q("sg3-arm").setAttribute("d", "M170 170L" + (170 + 120 * Math.cos(t * base[ONE])).toFixed(1) + " " + (170 - 120 * Math.sin(t * base[ONE])).toFixed(1));
+      Q("sg3-mean").setAttribute("d", "M170 170H" + (170 + 120 * v).toFixed(1)); Q("sg3-tip").setAttribute("cx", 170 + 120 * v); Q("sg3-tip").setAttribute("cy", 170);
+      Q("sg3-line").setAttribute("d", curve(X3, Y3, 0, t, (u) => ecf(base, u)[0])); Q("sg3-dot").setAttribute("cx", X3(t)); Q("sg3-dot").setAttribute("cy", Y3(v));
+      d.querySelector(".sg-freqv").textContent = t.toFixed(2); Q("sg3-v").textContent = "average = " + Math.abs(v).toFixed(2);
+      Q("sg3-n").textContent = t < 0.05 ? "every point is at 1" : v > 0.5 ? "the points still lean the same way" : v > 0.05 ? "the points spread around the circle" : "the points cancel out"; };
+    s3.addEventListener("input", draw3); draw3();
+  }
 
   // 4. what four sets of values do to the curve
-  const DIST = {
-    const: [base.map(() => 0), "Constant", "no spread: the curve never leaves 1"],
-    shift: [base.map((x) => x + 1), "Shifted to mean 1", "right spread, wrong mean: an imaginary part appears"],
-    two: [base.map((x, i) => (i % 2 ? 1 : -1) * 0.95 + 0.31 * x), "Two clusters", "the curve swings below 0, where the Gaussian one never goes"],
-    iso: [base, "Gaussian", "the curves coincide and the imaginary part is 0"],
-  };
-  const bars4 = Array.from({ length: 20 }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 35 + i * 14); r.setAttribute("width", 12); Q("sg4-bars").append(r); return r; });
-  const X4c = (t) => 545 + t * 30, Y4c = (v) => 210 - v * 110, dist = [...d.querySelectorAll(".sg-dist")];
-  Q("sg4-tgt").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => Math.exp(-t * t / 2)));
-  const show4 = (k) => { const [p, name, note] = DIST[k], h = new Array(20).fill(0); p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35 + 1e-6); if (i >= 0 && i < 20) h[i]++; });
-    const top = Math.max(...h); bars4.forEach((b, i) => { b.setAttribute("y", 330 - h[i] / top * 220); b.setAttribute("height", h[i] / top * 220); });
-    Q("sg4-re").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[0])); Q("sg4-im").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[1]));
-    dist.forEach((b) => b.setAttribute("aria-pressed", b.dataset.dist === k)); Q("sg4-t").textContent = name; Q("sg4-n").textContent = note; };
-  dist.forEach((b) => b.addEventListener("click", () => show4(b.dataset.dist))); show4("two");
+  if (Q("sg4-bars")) {
+    const DIST = {
+      const: [base.map(() => 0), "Constant", "no spread: the curve never leaves 1"],
+      shift: [base.map((x) => x + 1), "Shifted to mean 1", "right spread, wrong mean: an imaginary part appears"],
+      two: [base.map((x, i) => (i % 2 ? 1 : -1) * 0.95 + 0.31 * x), "Two clusters", "the curve swings below 0, where the Gaussian one never goes"],
+      iso: [base, "Gaussian", "the curves coincide and the imaginary part is 0"],
+    };
+    const bars4 = Array.from({ length: 20 }, (_, i) => { const r = document.createElementNS(NS, "rect"); r.setAttribute("class", "sgr-bar"); r.setAttribute("x", 35 + i * 14); r.setAttribute("width", 12); Q("sg4-bars").append(r); return r; });
+    const X4c = (t) => 545 + t * 30, Y4c = (v) => 210 - v * 110, dist = [...d.querySelectorAll(".sg-dist")];
+    Q("sg4-tgt").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => Math.exp(-t * t / 2)));
+    const show4 = (k) => { const [p, name, note] = DIST[k], h = new Array(20).fill(0); p.forEach((x) => { const i = Math.floor((x + 3.5) / 0.35 + 1e-6); if (i >= 0 && i < 20) h[i]++; });
+      const top = Math.max(...h); bars4.forEach((b, i) => { b.setAttribute("y", 330 - h[i] / top * 220); b.setAttribute("height", h[i] / top * 220); });
+      Q("sg4-re").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[0])); Q("sg4-im").setAttribute("d", curve(X4c, Y4c, -5, 5, (t) => ecf(p, t)[1]));
+      dist.forEach((b) => b.setAttribute("aria-pressed", b.dataset.dist === k)); Q("sg4-t").textContent = name; Q("sg4-n").textContent = note; };
+    dist.forEach((b) => b.addEventListener("click", () => show4(b.dataset.dist))); show4("two");
+  }
 
   // 5. Epps-Pulley: the weighted squared gap between the two curves
-  const s5 = d.querySelector(".sg-spread"), X5 = (t) => 70 + (t + 5) * 58, Y5 = (v) => 215 - v * 165, E5 = (v) => 372 - v * 650, g = (t) => Math.exp(-t * t / 2);
-  Q("sg5-target").setAttribute("d", curve(X5, Y5, -5, 5, g)); Q("sg5-w").setAttribute("d", curve(X5, (v) => 372 - v * 100, -5, 5, g));
-  const k5 = T17.map(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 5); c.setAttribute("class", "sgr-knot"); Q("sg5-knots").append(c); return c; });
-  const draw5 = () => { const s = +s5.value / 100, p = base.map((x) => x * s), f = (t) => ecf(p, t)[0];
-    Q("sg5-ecf").setAttribute("d", curve(X5, Y5, -5, 5, f)); Q("sg5-err").setAttribute("d", curve(X5, E5, -5, 5, (t) => (f(t) - g(t)) ** 2 * g(t)) + "Z");
-    Q("sg5-gap").setAttribute("d", T17.map((t) => "M" + X5(t) + " " + Y5(f(t)).toFixed(1) + "V" + Y5(g(t)).toFixed(1)).join(""));
-    k5.forEach((c, j) => { c.setAttribute("cx", X5(T17[j])); c.setAttribute("cy", Y5(f(T17[j]))); });
-    d.querySelector(".sg-spreadv").textContent = s.toFixed(2); Q("sg5-t").textContent = "T(a) = " + B + " × shaded area = " + fmt(score(p));
-    Q("sg5-n").textContent = s < 0.05 ? "collapsed: the batch curve is flat at 1" : s < 0.85 ? "too narrow: the batch curve decays too slowly" : s <= 1.2 ? "spread near 1: the curves meet" : "too wide: the batch curve decays too fast"; };
-  s5.addEventListener("input", draw5); draw5();
+  if (Q("sg5-knots")) {
+    const s5 = d.querySelector(".sg-spread"), X5 = (t) => 70 + (t + 5) * 58, Y5 = (v) => 215 - v * 165, E5 = (v) => 372 - v * 650, g = (t) => Math.exp(-t * t / 2);
+    Q("sg5-target").setAttribute("d", curve(X5, Y5, -5, 5, g)); Q("sg5-w").setAttribute("d", curve(X5, (v) => 372 - v * 100, -5, 5, g));
+    const k5 = T17.map(() => { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 5); c.setAttribute("class", "sgr-knot"); Q("sg5-knots").append(c); return c; });
+    const draw5 = () => { const s = +s5.value / 100, p = base.map((x) => x * s), f = (t) => ecf(p, t)[0];
+      Q("sg5-ecf").setAttribute("d", curve(X5, Y5, -5, 5, f)); Q("sg5-err").setAttribute("d", curve(X5, E5, -5, 5, (t) => (f(t) - g(t)) ** 2 * g(t)) + "Z");
+      Q("sg5-gap").setAttribute("d", T17.map((t) => "M" + X5(t) + " " + Y5(f(t)).toFixed(1) + "V" + Y5(g(t)).toFixed(1)).join(""));
+      k5.forEach((c, j) => { c.setAttribute("cx", X5(T17[j])); c.setAttribute("cy", Y5(f(T17[j]))); });
+      d.querySelector(".sg-spreadv").textContent = s.toFixed(2); Q("sg5-t").textContent = "T(a) = " + B + " × shaded area = " + fmt(score(p));
+      Q("sg5-n").textContent = s < 0.05 ? "collapsed: the batch curve is flat at 1" : s < 0.85 ? "too narrow: the batch curve decays too slowly" : s <= 1.2 ? "spread near 1: the curves meet" : "too wide: the batch curve decays too fast"; };
+    s5.addEventListener("input", draw5); draw5();
+  }
 
   // 6. gradient descent on the embeddings themselves, 16 fresh directions per step
-  const STEPS = 240, LR = 1.6, p6 = dots(Q("sg6-pts"), B, 5), page6 = p6[0].closest(".vx-page"), X6 = (k) => 420 + k / STEPS * 270, Y6 = (v) => 330 - Math.min(v, Y6.top) / Y6.top * 220; Y6.top = 1;
-  let Z = [], k = 0, trace = [], raf = 0;
-  const step = () => { const g = Z.map(() => [0, 0]), M = 16;
-    for (let m = 0; m < M; m++) { const th = Math.random() * Math.PI, ca = Math.cos(th), sa = Math.sin(th), p = project(Z, th);
-      T17.forEach((t, j) => { const [c, s] = ecf(p, t), w = W[j] * G[j] * 2 * t / M;
-        p.forEach((x, n) => { const q = w * (s * Math.cos(t * x) - (c - G[j]) * Math.sin(t * x)); g[n][0] += q * ca; g[n][1] += q * sa; }); }); }
-    Z = Z.map(([x, y], n) => [x - LR * g[n][0], y - LR * g[n][1]]); k++; };
-  const draw4 = () => { place(p6, Z, 200, 235, 62); Q("sg6-line").setAttribute("d", "M" + trace.map(([a, v]) => X6(a).toFixed(1) + " " + Y6(v).toFixed(1)).join("L"));
-    const [a, v] = trace[trace.length - 1]; Q("sg6-dot").setAttribute("cx", X6(a)); Q("sg6-dot").setAttribute("cy", Y6(v));
-    Q("sg6-k").textContent = "step " + k + " of " + STEPS; Q("sg6-v").textContent = "SIGReg " + fmt(v); };
-  const reset = () => { cancelAnimationFrame(raf); Z = SHAPES.line[0].map(([x, y]) => [x * 0.45 + 0.5, y * 0.45 + 0.4]); k = 0; const v = sigreg(Z); Y6.top = v; trace = [[0, v]]; Q("sg6-top").textContent = Math.round(v); draw4(); };
-  const run = () => { reset(); const tick = () => { if (!d.open || page6.hidden) return; for (let i = 0; i < 2 && k < STEPS; i++) step(); trace.push([k, sigreg(Z)]); draw4(); if (k < STEPS) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
-  d.querySelector(".sg-run").addEventListener("click", run); d.addEventListener("close", reset); reset();
+  if (Q("sg6-pts")) {
+    const STEPS = 240, LR = 1.6, p6 = dots(Q("sg6-pts"), B, 5), page6 = p6[0].closest(".vx-page"), X6 = (k) => 420 + k / STEPS * 270, Y6 = (v) => 330 - Math.min(v, Y6.top) / Y6.top * 220; Y6.top = 1;
+    let Z = [], k = 0, trace = [], raf = 0;
+    const step = () => { const g = Z.map(() => [0, 0]), M = 16;
+      for (let m = 0; m < M; m++) { const th = Math.random() * Math.PI, ca = Math.cos(th), sa = Math.sin(th), p = project(Z, th);
+        T17.forEach((t, j) => { const [c, s] = ecf(p, t), w = W[j] * G[j] * 2 * t / M;
+          p.forEach((x, n) => { const q = w * (s * Math.cos(t * x) - (c - G[j]) * Math.sin(t * x)); g[n][0] += q * ca; g[n][1] += q * sa; }); }); }
+      Z = Z.map(([x, y], n) => [x - LR * g[n][0], y - LR * g[n][1]]); k++; };
+    const draw4 = () => { place(p6, Z, 200, 235, 62); Q("sg6-line").setAttribute("d", "M" + trace.map(([a, v]) => X6(a).toFixed(1) + " " + Y6(v).toFixed(1)).join("L"));
+      const [a, v] = trace[trace.length - 1]; Q("sg6-dot").setAttribute("cx", X6(a)); Q("sg6-dot").setAttribute("cy", Y6(v));
+      Q("sg6-k").textContent = "step " + k + " of " + STEPS; Q("sg6-v").textContent = "SIGReg " + fmt(v); };
+    const reset = () => { cancelAnimationFrame(raf); Z = SHAPES.line[0].map(([x, y]) => [x * 0.45 + 0.5, y * 0.45 + 0.4]); k = 0; const v = sigreg(Z); Y6.top = v; trace = [[0, v]]; Q("sg6-top").textContent = Math.round(v); draw4(); };
+    const run = () => { reset(); const tick = () => { if (!d.open || page6.hidden) return; for (let i = 0; i < 2 && k < STEPS; i++) step(); trace.push([k, sigreg(Z)]); draw4(); if (k < STEPS) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
+    d.querySelector(".sg-run").addEventListener("click", run); d.addEventListener("close", reset); reset();
+  }
+}
+
+/* LEJEPA: the slow walkthrough panels. Each page is one small idea; the figures are drawn here from toy data. */
+function initializeLejepa(d) {
+  const { B, NS, T17, G, W, ecf, score, project, sigreg, fmt, ISO, TWO, SHAPES, place, base, curve, turn } = sigregKit(), rad = Math.PI / 180;
+  const mk = (h, tag, a = {}, text) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; h.append(e); return e; };
+  const set = (e, a) => { for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const txt = (h, x, y, s = "", cls = "vx-cap", anchor = "middle") => mk(h, "text", { x, y, class: cls, style: "text-anchor:" + anchor }, s);
+  const head = (h, x, y) => { const a = txt(h, x, y, "", "vx-lab is-b"), b = txt(h, x, y + 26); return (s, t) => { a.textContent = s; b.textContent = t; }; };
+  const pts = (h, n, r, cls = "") => Array.from({ length: n }, () => mk(h, "circle", { r, class: "sgr-pt " + cls }));
+  const num = (v) => String(v).replace("-", "−"), gt = (t) => Math.exp(-t * t / 2);
+  // a small set of axes: ranges in data units, the box in viewBox units
+  const plot = (h, x0, y0, w, ht, [xa, xb], [ya, yb], xt = [], yt = [], label = "") => {
+    const X = (x) => x0 + (x - xa) / (xb - xa) * w, Y = (y) => y0 + ht - (y - ya) / (yb - ya) * ht, zero = Y(Math.max(ya, Math.min(yb, 0)));
+    mk(h, "path", { class: "vx-axis", d: `M${x0} ${y0 - 8}V${y0 + ht}M${x0} ${zero}H${x0 + w + 8}` });
+    xt.forEach((v) => txt(h, X(v), y0 + ht + 22, num(v), "vx-tick")); yt.forEach((v) => txt(h, x0 - 9, Y(v) + 5, num(v), "vx-tick", "end"));
+    if (label) txt(h, x0 + w / 2, y0 + ht + 46, label);
+    return { X, Y, path: (cls) => mk(h, "path", { class: cls }), line: (e, f, a = xa, b = xb, n = 121) => e.setAttribute("d", curve(X, (v) => Y(Math.max(ya, Math.min(yb, v))), a, b, f, n)) };
+  };
+  const key = (h, items, y = 30) => { let x = items.x || 40; for (const [cls, s] of items.list) { mk(h, "path", { class: cls, d: `M${x} ${y - 5}h28` }); txt(h, x + 36, y, s, "vx-cap", "start"); x += 62 + s.length * 8.3; } };
+  const rings = (h, x, y, s) => { for (const r of [s, 2 * s]) mk(h, "circle", { class: "vx-sph", cx: x, cy: y, r }); };
+  let seed = 5; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(2 * Math.PI * rnd());
+  const HUES = ["#2b62a8", "#d9661a", "#2f8f33", "#8b4fc4", "#c2413a", "#0f8a94", "#a8780a", "#c43d86"];
+
+  const PAGES = {
+    // ---- views
+    crops(f, c, api) {
+      const box = mk(f, "g"), zoom = api.page.querySelector('[data-k="zoom"]'), say = head(f, 545, 360), s = c("view"), one = (loc) => { const w = loc ? 0.22 + 0.1 * rnd() : 0.66 + 0.2 * rnd(); return [rnd() * (1 - w), rnd() * (1 - w), w]; };
+      let V, R;
+      const fresh = () => { V = Array.from({ length: 8 }, (_, i) => one(i > 1)); box.replaceChildren(); R = V.map(([x, y, w], i) => mk(box, "rect", { x: 40 + 330 * x, y: 50 + 330 * y, width: 330 * w, height: 330 * w, rx: 5, class: "lj-box " + (i < 2 ? "is-g" : "is-l") })); draw(); };
+      const draw = () => { const i = +s.value - 1, [x, y, w] = V[i]; R.forEach((r, j) => r.classList.toggle("is-on", i === j)); box.append(R[i]); set(zoom, { viewBox: [x, y, w, w].map((v) => v * 100).join(" ") });
+        c.out("view", s.value + " of 8"); say(i < 2 ? "Global view" : "Local view", i < 2 ? "most of the patch, resized to 224 px" : "a small part of it, resized to 96 px"); };
+      s.addEventListener("input", draw); c("new").addEventListener("click", fresh); fresh();
+    },
+    size(f, c, api) {
+      const r = mk(f, "rect", { rx: 5, class: "lj-box is-on" }), zoom = api.page.querySelector('[data-k="zoom"]'), say = head(f, 545, 360), s = c("size");
+      const draw = () => { const w = +s.value / 100, x = 0.46 - w * 0.46, y = 0.55 - w * 0.55; set(r, { x: 40 + 330 * x, y: 50 + 330 * y, width: 330 * w, height: 330 * w }); set(zoom, { viewBox: [x, y, w, w].map((v) => v * 100).join(" ") });
+        c.out("size", s.value + "%"); say("sees " + Math.round(w * w * 100) + "% of the patch area", w < 0.35 ? "like a local view: a few cells, no architecture" : w < 0.62 ? "in between" : "like a global view: the tissue layout is visible"); };
+      s.addEventListener("input", draw); draw();
+    },
+    augment(f, c, api) {
+      const zoom = api.page.querySelector('[data-k="zoom"]'), say = head(f, 545, 360), on = new Set(["flip"]), F = { color: "hue-rotate(28deg) saturate(1.5)", gray: "grayscale(1)", blur: "blur(1.6px)" };
+      const draw = () => { const g = zoom.parentNode; g.style.filter = [...on].map((k) => F[k] || "").join(" ") || "none"; g.setAttribute("transform", on.has("flip") ? "translate(1090 0) scale(-1 1)" : ""); c.all("aug").forEach((b) => b.setAttribute("aria-pressed", on.has(b.dataset.v)));
+        say(on.size ? on.size + (on.size > 1 ? " changes" : " change") + ", same tissue" : "no change", on.size ? "the embedding should stay where it was" : "the two pictures are identical"); };
+      c.all("aug").forEach((b) => b.addEventListener("click", () => { const k = b.dataset.v; on.has(k) ? on.delete(k) : on.add(k); draw(); })); draw();
+    },
+    // ---- prediction loss
+    center(f, c, api) { views(f, api, false); },
+    distance(f, c, api) { views(f, api, true); },
+    pull(f, c, api) {
+      const P = 4, C0 = [[-1.3, 0.8], [1.2, 1.0], [-0.9, -1.1], [1.3, -0.8]], ls = mk(f, "g"), els = Array.from({ length: P * 8 }, (_, i) => mk(f, "circle", { r: i % 8 < 2 ? 8 : 6, class: "sgr-pt", style: "fill:" + HUES[i >> 3] + (i % 8 < 2 ? "" : ";opacity:.72") }));
+      const mus = C0.map((_, p) => mk(f, "path", { class: "lj-mu", d: "M0-13l13 13l-13 13l-13-13Z" })), L = els.map((_, i) => mk(ls, "path", { class: "lj-link" })), pl = plot(f, 440, 90, 240, 230, [0, 90], [0, 1], [0, 90], [0, 1], "steps"), ln = pl.path("sgr-ecf"), say = head(f, 560, 400);
+      txt(f, 560, 64, "prediction loss"); txt(f, 205, 424, "4 patches, 8 views each");
+      let Z, k, tr; els.forEach((e) => f.append(e));
+      const mu = (p) => [0, 1].map((a) => (Z[p * 8][a] + Z[p * 8 + 1][a]) / 2), loss = () => { let s = 0; for (let p = 0; p < P; p++) { const m = mu(p); for (let v = 0; v < 8; v++) s += (Z[p * 8 + v][0] - m[0]) ** 2 + (Z[p * 8 + v][1] - m[1]) ** 2; } return s / 8 / P; };
+      const draw = () => { const S = 68, X = (z) => 205 + S * z[0], Y = (z) => 220 - S * z[1]; place(els, Z, 205, 220, S); mus.forEach((e, p) => { const m = mu(p); e.style.transform = `translate(${X(m)}px,${Y(m)}px)`; for (let v = 0; v < 8; v++) L[p * 8 + v].setAttribute("d", `M${X(Z[p * 8 + v])} ${Y(Z[p * 8 + v])}L${X(m)} ${Y(m)}`); });
+        ln.setAttribute("d", "M" + tr.map(([a, v]) => pl.X(a).toFixed(1) + " " + pl.Y(v).toFixed(1)).join("L")); say("loss = " + tr[tr.length - 1][1].toFixed(2), k ? "step " + k + ": views gather at their center" : "the views of each patch are scattered"); };
+      const reset = () => { api.stop(); seed = 5; Z = C0.flatMap(([x, y]) => Array.from({ length: 8 }, () => [x + 0.5 * gauss(), y + 0.5 * gauss()])); k = 0; tr = [[0, Math.min(1, loss())]]; draw(); };
+      const step = () => { const g = Z.map(() => [0, 0]); for (let p = 0; p < P; p++) { const m = mu(p); for (let v = 0; v < 8; v++) for (const a of [0, 1]) { const e = 2 * (Z[p * 8 + v][a] - m[a]) / 8; g[p * 8 + v][a] += e; g[p * 8][a] -= e / 2; g[p * 8 + 1][a] -= e / 2; } } Z = Z.map((z, i) => [z[0] - 0.22 * g[i][0], z[1] - 0.22 * g[i][1]]); k++; };
+      c("run").addEventListener("click", () => { reset(); api.loop(() => { step(); tr.push([k, loss()]); draw(); return k < 90; }); }); api.reset = reset; reset();
+    },
+    trap(f, c) {
+      const C = [[-1.2, 0.9], [0.4, 1.4], [1.4, 0.2], [0.6, -1.2], [-0.8, -1.3], [-1.6, -0.3], [0, 0.2], [1.1, 1.2]], els = HUES.map((h) => mk(f, "circle", { r: 13, class: "sgr-pt lj-glide", style: "fill:" + h })), rows = [["prediction loss", 180], ["SIGReg", 280]].map(([s, y]) => { txt(f, 420, y, s, "vx-cap", "start"); return txt(f, 420, y + 44, "", "lj-num", "start"); });
+      rings(f, 200, 220, 62); els.forEach((e) => f.append(e)); const cap = txt(f, 200, 410);
+      const draw = (k) => { const S = SHAPES[k === "one" ? "point" : "iso"][0]; els.forEach((e, i) => { const z = k === "one" ? [0.5, 0.3] : C[i]; e.style.transform = `translate(${200 + 62 * z[0]}px,${220 - 62 * z[1]}px)`; }); rows[0].textContent = "0.0"; rows[1].textContent = fmt(sigreg(S)); rows[1].classList.toggle("is-bad", k === "one");
+        cap.textContent = k === "one" ? "8 patches, all on the same point" : "8 patches, each on its own point"; c.all("sol").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === k)); };
+      c.all("sol").forEach((b) => b.addEventListener("click", () => draw(b.dataset.v))); draw("one");
+    },
+    // ---- why a Gaussian
+    worst(f, c) {
+      rings(f, 180, 215, 46); const P = pts(f, B, 4.5), dir = mk(f, "path", { class: "sgr-dir" }), cap = txt(f, 180, 404, "the embeddings, and the hardest direction"), s = c("st"), pl = plot(f, 430, 90, 250, 220, [0, 180], [0, 1], [0, 90, 180], [0, 1], "direction of the task, degrees"), iso = pl.path("sgr-curve"), ln = pl.path("sgr-ecf"), dot = mk(f, "circle", { r: 7, class: "sgr-tip" }), say = head(f, 555, 400);
+      key(f, { x: 408, list: [["sgr-ecf", "this cloud"], ["sgr-curve", "equal spread"]] }, 52);
+      const A = 0.3, V = 0.05, err = (l, th) => { const b = [Math.cos(th) ** 2, Math.sin(th) ** 2]; return l.reduce((a, x, i) => a + b[i] * (A / (x + A)) ** 2 + V * x / (x + A) ** 2, 0); };
+      pl.line(iso, (x) => err([1, 1], x * rad));
+      const draw = () => { const q = +s.value / 100, l = [1 + q, 1 - q]; place(P, ISO.map(([x, y]) => [x * Math.sqrt(l[0]), y * Math.sqrt(l[1])]), 180, 215, 46); pl.line(ln, (x) => err(l, x * rad)); const w = err(l, Math.PI / 2); set(dot, { cx: pl.X(90), cy: pl.Y(w) }); set(dir, { d: q ? "M180 70V360" : "" });
+        cap.textContent = q ? "the embeddings, and the hardest direction" : "the embeddings: no direction is special"; c.out("st", q.toFixed(2)); say("worst error = " + w.toFixed(2), q < 0.05 ? "every task is equally easy" : q < 0.85 ? "tasks along the thin direction get harder" : "the thin direction is almost unreadable"); };
+      s.addEventListener("input", draw); draw();
+    },
+    refit(f, c) {
+      rings(f, 180, 215, 46); const P = pts(f, B, 4.5), s = c("st"), X = (x) => 545 + 150 * x, Y = (y) => 215 - 150 * y, say = head(f, 545, 408); txt(f, 180, 404, "the embeddings");
+      mk(f, "path", { class: "vx-axis", d: "M400 215H690M545 70V360" }); const Q = pts(f, B, 4, "is-o"); mk(f, "path", { class: "lj-cross", d: "M535 215h20M545 205v20" }); txt(f, 545, 50, "weights learned by 96 probes");
+      const draw = () => { const q = +s.value / 100, l = [1 + q, 1 - q], e = 1 / Math.sqrt(40); place(P, ISO.map(([x, y]) => [x * Math.sqrt(l[0]), y * Math.sqrt(l[1])]), 180, 215, 46); Q.forEach((o, i) => { const [a, b] = ISO[(i * 37) % B]; o.style.transform = `translate(${X(e * a / Math.sqrt(l[0]))}px,${Math.max(66, Math.min(364, Y(e * b / Math.sqrt(l[1]))))}px)`; });
+        c.out("st", q.toFixed(2)); say("average squared error = " + (e * e * (1 / l[0] + 1 / l[1])).toFixed(2), q < 0.05 ? "the smallest it can be for this total spread" : "the thin direction makes the probes disagree"); };
+      s.addEventListener("input", draw); draw();
+    },
+    moments(f, c) {
+      rings(f, 200, 215, 62); const P = pts(f, B, 5, "lj-glide"), ring = Array.from({ length: B }, (_, i) => [Math.SQRT2 * Math.cos(2 * Math.PI * i / B), Math.SQRT2 * Math.sin(2 * Math.PI * i / B)]), S = { ring, two: TWO, iso: ISO };
+      const R = [["mean", 120], ["covariance", 205], ["SIGReg", 290]].map(([s, y]) => { txt(f, 420, y, s, "vx-cap", "start"); return txt(f, 420, y + 40, "", "lj-num", "start"); }), cap = txt(f, 200, 410);
+      const draw = (k) => { const Z = S[k]; place(P, Z, 200, 215, 62); R[0].textContent = "0, 0"; R[1].textContent = "identity"; R[2].textContent = fmt(sigreg(Z)); R[2].classList.toggle("is-bad", k !== "iso"); cap.textContent = { ring: "a ring: nothing in the middle", two: "two clusters with a gap", iso: "a Gaussian cloud" }[k]; c.all("sh").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === k)); };
+      c.all("sh").forEach((b) => b.addEventListener("click", () => draw(b.dataset.v))); draw("ring");
+    },
+    // ---- random directions
+    shadow(f, c) {
+      const Z = ISO.filter((z) => Math.hypot(...z) < 2.1).slice(0, 14).map(([x, y]) => [x * 1.05, y * 0.9]), s = c("an"), ax = mk(f, "path", { class: "sgr-dir" }), L = Z.map(() => mk(f, "path", { class: "lj-link" })), P = pts(f, 14, 7), S = pts(f, 14, 6, "is-o"), say = head(f, 360, 424), K = 64;
+      mk(f, "path", { class: "vx-axis", d: "M490 215H700" }); const F = pts(f, 14, 6, "is-o"); txt(f, 595, 262, "the line alone: 14 numbers"); [-2, 0, 2].forEach((v) => txt(f, 595 + v * 40, 240, num(v), "vx-tick"));
+      place(P, Z, 220, 200, K);
+      const draw = () => { const th = +s.value * rad, a = [Math.cos(th), Math.sin(th)], p = project(Z, th), sh = p.map((v) => [v * a[0], v * a[1]]); set(ax, { d: `M${220 - 185 * a[0]} ${200 + 185 * a[1]}L${220 + 185 * a[0]} ${200 - 185 * a[1]}` }); place(S, sh, 220, 200, K);
+        L.forEach((e, i) => set(e, { d: `M${220 + K * Z[i][0]} ${200 - K * Z[i][1]}L${220 + K * sh[i][0]} ${200 - K * sh[i][1]}` })); F.forEach((e, i) => { e.style.transform = `translate(${595 + 40 * p[i]}px,215px)`; }); c.out("an", s.value + "°"); say("each point drops straight onto the line", "its position along the line is the projected value"); };
+      s.addEventListener("input", draw); draw();
+    },
+    dims(f, c) {
+      const s = c("k"), rows = [["cells to fill in K dimensions", 110], ["embeddings in the batch", 210], ["cells to fill along one direction", 310]].map(([t, y], i) => { txt(f, 40, y - 14, t, "vx-cap", "start"); return [mk(f, "rect", { x: 40, y, height: 30, rx: 5, class: i === 1 ? "sgr-bar" : i ? "lj-ok" : "sgr-err" }), txt(f, 0, y + 21, "", "vx-lab is-b", "start")]; }), say = head(f, 360, 400);
+      const put = ([r, t], e, lab) => { const w = Math.max(4, e * 46); r.setAttribute("width", w); t.setAttribute("x", 52 + w); t.textContent = lab; };
+      const sup = (n) => String(n).replace(/\d/g, (x) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[x]);
+      const draw = () => { const k = +s.value; put(rows[0], k, k < 4 ? (10 ** k).toLocaleString("en-US") : "10" + sup(k)); put(rows[1], 3, "1,000"); put(rows[2], 1, "10"); c.out("k", k); say(k < 3 ? "enough points to see the shape" : k === 3 ? "one point per cell" : "most cells stay empty", "bars on a logarithmic scale, 10 cells per axis"); };
+      s.addEventListener("input", draw); draw();
+    },
+    sweep(f, c) {
+      rings(f, 180, 215, 56); const P = pts(f, B, 4.5, "lj-glide"), dir = mk(f, "path", { class: "sgr-dir" }), s = c("an"), pl = plot(f, 430, 70, 250, 240, [0, 180], [0, 16], [0, 90, 180], [0, 8, 16], "direction, degrees"), ln = pl.path("sgr-ecf"), av = pl.path("sgr-rest"), dot = mk(f, "circle", { r: 8, class: "sgr-tip" }), say = head(f, 555, 400); key(f, { x: 440, list: [["sgr-ecf", "T(a)"], ["sgr-rest", "average"]] }, 40);
+      const S = { two: TWO, line: turn(ISO.map(([x, y]) => [x * 1.25, y * 0.5]), 28 * rad), iso: ISO }; let k = "two";
+      const shape = () => { const Z = S[k]; place(P, Z, 180, 215, 56); pl.line(ln, (x) => score(project(Z, x * rad)), 0, 180, 91); const m = sigreg(Z); pl.line(av, () => m, 0, 180, 2); c.all("sh").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === k)); draw(); };
+      const draw = () => { const th = +s.value * rad, t = score(project(S[k], th)), dx = 165 * Math.cos(th), dy = -165 * Math.sin(th); set(dir, { d: `M${180 - dx} ${215 - dy}L${180 + dx} ${215 + dy}` }); set(dot, { cx: pl.X(+s.value), cy: pl.Y(Math.min(16, t)) }); c.out("an", s.value + "°"); say("T(a) = " + fmt(t), t > 3 ? "this direction sees a problem" : k === "iso" ? "no direction sees a problem" : "this direction alone would be fooled"); };
+      s.addEventListener("input", draw); c.all("sh").forEach((b) => b.addEventListener("click", () => { k = b.dataset.v; shape(); })); shape();
+    },
+    many(f, c) {
+      const s = c("m"), rays = mk(f, "g"), P = pts(f, B, 4), M = [1, 2, 4, 8, 16, 32, 64], T = Array.from({ length: 180 }, (_, i) => score(project(TWO, i * rad))), exact = T.reduce((a, b) => a + b, 0) / 180; place(P, TWO, 180, 215, 56);
+      const pl = plot(f, 430, 90, 250, 210, [0, 8], [0, 1], [0, 2, 4, 6, 8], [], "SIGReg estimate"), D = Array.from({ length: 80 }, () => mk(f, "circle", { r: 4.5, class: "sgr-pt is-o", style: "opacity:.6" })), say = head(f, 555, 400); mk(f, "path", { class: "sgr-ecf", d: `M${pl.X(exact)} 84V300` }); txt(f, pl.X(exact), 72, "all directions");
+      const draw = () => { const m = M[+s.value]; rays.replaceChildren(); let w = 0; const E = D.map((e, j) => { let a = 0; for (let i = 0; i < m; i++) { const q = Math.floor(rnd() * 180); a += T[q]; if (!j) mk(rays, "path", { class: "lj-ray", d: `M${180 - 160 * Math.cos(q * rad)} ${215 + 160 * Math.sin(q * rad)}L${180 + 160 * Math.cos(q * rad)} ${215 - 160 * Math.sin(q * rad)}` }); } a /= m; w += (a - exact) ** 2; set(e, { cx: pl.X(Math.min(8, a)), cy: 106 + (j * 47) % 186 }); return a; });
+        c.out("m", m); say("typical miss: ±" + Math.sqrt(w / E.length).toFixed(1), "each dot is one fresh draw of " + m + (m > 1 ? " directions" : " direction")); };
+      s.addEventListener("input", draw); c("new").addEventListener("click", draw); draw();
+    },
+    // ---- characteristic function
+    wave(f, c) {
+      const sp = c("p"), st = c("t"), cx = 170, cy = 190, R = 115; mk(f, "circle", { class: "vx-sph", cx, cy, r: R }); mk(f, "path", { class: "vx-axis", d: `M${cx - 135} ${cy}H${cx + 135}M${cx} ${cy - 135}V${cy + 135}` }); const arc = mk(f, "path", { class: "sgr-ecf" }), arm = mk(f, "path", { class: "sgr-arm" }), drop = mk(f, "path", { class: "lj-link" }), sh = mk(f, "path", { class: "sgr-dir" }), dot = mk(f, "circle", { r: 9, class: "sgr-pt is-one" });
+      const pl = plot(f, 410, 75, 270, 230, [0, 5], [-1, 1], [0, 1, 2, 3, 4, 5], [-1, 0, 1], "frequency t"), rest = pl.path("sgr-rest"), ln = pl.path("sgr-curve"), tip = mk(f, "circle", { r: 8, class: "sgr-tip" }), a = txt(f, 170, 356, "", "vx-lab is-b"), b = txt(f, 170, 384), say = head(f, 545, 388);
+      const draw = () => { const p = +sp.value / 10, t = +st.value / 100, q = p * t, x = cx + R * Math.cos(q), y = cy - R * Math.sin(q); set(arm, { d: `M${cx} ${cy}L${x} ${y}` }); set(dot, { cx: x, cy: y }); set(drop, { d: `M${x} ${y}V${cy}` }); set(sh, { d: `M${cx} ${cy}H${x}` });
+        set(arc, { d: "M" + Array.from({ length: 80 }, (_, i) => { const u = q * i / 79, r = 26 + Math.abs(u) * 1.6; return (cx + r * Math.cos(u)).toFixed(1) + " " + (cy - r * Math.sin(u)).toFixed(1); }).join("L") }); pl.line(rest, (u) => Math.cos(p * u), 0, 5, 200); pl.line(ln, (u) => Math.cos(p * u), 0, t, 200); set(tip, { cx: pl.X(t), cy: pl.Y(Math.cos(q)) });
+        c.out("p", num(p.toFixed(1))); c.out("t", t.toFixed(2)); a.textContent = "angle = " + num(p.toFixed(1)) + " × " + t.toFixed(2) + " = " + num(q.toFixed(2)); b.textContent = "in radians; a full turn is 6.28"; say("cos(tp) = " + num(Math.cos(q).toFixed(2)), Math.abs(p) < 0.05 ? "a value of 0 never turns" : "larger values turn faster"); };
+      sp.addEventListener("input", draw); st.addEventListener("input", draw); draw();
+    },
+    average(f, c) {
+      const st = c("t"), cx = 170, cy = 190, R = 115, N = { 2: [5, 75], 5: [4, 22, 48, 70, 90], 20: Array.from({ length: 20 }, (_, i) => Math.round(2 + i * 4.8)), 96: base.map((_, i) => i) }; let n = 2;
+      mk(f, "circle", { class: "vx-sph", cx, cy, r: R }); mk(f, "path", { class: "vx-axis", d: `M${cx - 135} ${cy}H${cx + 135}M${cx} ${cy - 135}V${cy + 135}` }); const arms = mk(f, "g"), P = pts(f, B, 6), m = mk(f, "path", { class: "sgr-dir" }), tip = mk(f, "circle", { r: 9, class: "sgr-tip" }); txt(f, 170, 360, "blue: the wrapped values"); txt(f, 170, 384, "orange: their average");
+      const pl = plot(f, 410, 75, 270, 230, [0, 5], [-1, 1], [0, 1, 2, 3, 4, 5], [-1, 0, 1], "frequency t"), faint = mk(f, "g"), ln = pl.path("sgr-dir lj-nofill"), dot = mk(f, "circle", { r: 8, class: "sgr-tip" }), say = head(f, 545, 388);
+      const vals = () => N[n].map((i) => base[i]);
+      const shape = () => { const v = vals(); faint.replaceChildren(); v.slice(0, 20).forEach((p) => pl.line(mk(faint, "path", { class: "lj-faint" }), (u) => Math.cos(p * u), 0, 5, 160)); pl.line(ln, (u) => ecf(v, u)[0], 0, 5, 200); P.forEach((e, i) => { e.style.display = i < v.length ? "" : "none"; }); c.all("n").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === n)); draw(); };
+      const draw = () => { const v = vals(), t = +st.value / 100, [x, y] = ecf(v, t); arms.replaceChildren(); v.forEach((p, i) => { const X = cx + R * Math.cos(p * t), Y = cy - R * Math.sin(p * t); P[i].style.transform = `translate(${X}px,${Y}px)`; if (n < 20) mk(arms, "path", { class: "sgr-arm", d: `M${cx} ${cy}L${X} ${Y}` }); });
+        set(m, { d: `M${cx} ${cy}L${cx + R * x} ${cy - R * y}` }); set(tip, { cx: cx + R * x, cy: cy - R * y }); set(dot, { cx: pl.X(t), cy: pl.Y(x) }); c.out("t", t.toFixed(2)); say("average = " + num(x.toFixed(2)), n < 20 ? "few values: the waves do not cancel for good" : "many values: the waves cancel, a smooth bump remains"); };
+      st.addEventListener("input", draw); c.all("n").forEach((b) => b.addEventListener("click", () => { n = +b.dataset.v; shape(); })); shape();
+    },
+    shift(f, c) {
+      const s = c("m"), cx = 170, cy = 190, R = 115; mk(f, "circle", { class: "vx-sph", cx, cy, r: R }); mk(f, "path", { class: "vx-axis", d: `M${cx - 135} ${cy}H${cx + 135}M${cx} ${cy - 135}V${cy + 135}` }); const P = pts(f, B, 5), m = mk(f, "path", { class: "sgr-dir" }), tip = mk(f, "circle", { r: 9, class: "sgr-tip" }); txt(f, 326, 195, "real"); txt(f, 170, 44, "imaginary"); txt(f, 170, 356, "the values wrapped at t = 1");
+      key(f, { x: 420, list: [["sgr-ecf", "real"], ["sgr-ecf is-im", "imaginary"]] }, 46); const pl = plot(f, 410, 80, 270, 225, [-5, 5], [-1, 1], [-5, 0, 5], [-1, 0, 1], "frequency t"), a = pl.path("sgr-ecf"), b = pl.path("sgr-ecf is-im"), say = head(f, 360, 412);
+      const draw = () => { const q = +s.value / 100, v = base.map((x) => x + q), [x, y] = ecf(v, 1); P.forEach((e, i) => { e.style.transform = `translate(${cx + R * Math.cos(v[i])}px,${cy - R * Math.sin(v[i])}px)`; }); set(m, { d: `M${cx} ${cy}L${cx + R * x} ${cy - R * y}` }); set(tip, { cx: cx + R * x, cy: cy - R * y }); pl.line(a, (t) => ecf(v, t)[0]); pl.line(b, (t) => ecf(v, t)[1]);
+        c.out("m", num(q.toFixed(2))); say("average = " + num(x.toFixed(2)) + (y < -0.005 ? " − " : " + ") + Math.abs(y).toFixed(2) + " i", Math.abs(q) < 0.05 ? "centered at 0: up and down cancel, no imaginary part" : "the arrow turns with the mean, its length stays the same"); };
+      s.addEventListener("input", draw); draw();
+    },
+    smooth(f, c) {
+      const s = c("x"), V = [-1.75, -1.2, -0.85, -0.5, -0.3, 0.1, 0.25, 0.55, 0.9, 1.25, 1.6], ax = plot(f, 50, 80, 270, 200, [-2.8, 2.8], [0, 4], [-2, 0, 2], [0, 2, 4], "the values"), bars = Array.from({ length: 8 }, (_, i) => mk(f, "rect", { class: "sgr-bar", x: ax.X(-2.8 + i * 0.7) + 1, width: 270 / 8 - 2 })), rug = pts(f, 12, 5); rug[11].classList.add("is-one"); set(rug[11], { r: 8 });
+      txt(f, 185, 56, "histogram of 12 values"); txt(f, 555, 56, "as the black value moves"); const pl = plot(f, 430, 80, 250, 200, [-2.8, 2.8], [0, 1], [-2, 0, 2], [], "its position"), h = pl.path("sgr-curve"), g = pl.path("sgr-ecf"), d1 = mk(f, "circle", { r: 7, class: "sgr-tip" }), d2 = mk(f, "circle", { r: 7, class: "sgr-knot" }); key(f, { x: 90, list: [["sgr-curve", "height of the bar from 0 to 0.7"], ["sgr-ecf", "real part at t = 1"]] }, 372); const say = head(f, 360, 412);
+      const inb = (x) => (x >= 0 && x < 0.7 ? 1 : 0), H = (x) => (V.filter(inb).length + inb(x)) / 5, C = (x) => ecf([...V, x], 1)[0]; pl.line(h, H, -2.8, 2.8, 561); pl.line(g, C);
+      const draw = () => { const x = +s.value / 100, v = [...V, x], n = new Array(8).fill(0); v.forEach((u) => { n[Math.min(7, Math.floor((u + 2.8) / 0.7 + 1e-9))]++; }); bars.forEach((b, i) => set(b, { y: ax.Y(n[i]), height: 280 - ax.Y(n[i]) })); rug.forEach((e, i) => { e.style.transform = `translate(${ax.X(v[i])}px,280px)`; }); set(d1, { cx: pl.X(x), cy: pl.Y(H(x)) }); set(d2, { cx: pl.X(x), cy: pl.Y(C(x)) }); c.out("x", num(x.toFixed(2))); say("the bar jumps, the wave glides", "a jump has no useful gradient; a glide always has one"); };
+      s.addEventListener("input", draw); draw();
+    },
+    // ---- Epps-Pulley
+    gap(f, c) {
+      const s = c("t"), v = base.map((x) => x * 0.45), pl = plot(f, 70, 70, 590, 250, [-5, 5], [0, 1], [-5, -2.5, 0, 2.5, 5], [0, 1], "frequency t"), a = pl.path("sgr-curve"), b = pl.path("sgr-ecf"), m = mk(f, "path", { class: "lj-gap" }), p = mk(f, "circle", { r: 7, class: "sgr-knot" }), q = mk(f, "circle", { r: 7, class: "sgr-tip" }), say = head(f, 365, 404); key(f, { x: 180, list: [["sgr-ecf", "the batch"], ["sgr-curve", "standard Gaussian"]] }); pl.line(a, gt); pl.line(b, (t) => ecf(v, t)[0]);
+      const draw = () => { const t = +s.value / 100, x = ecf(v, t)[0]; set(m, { d: `M${pl.X(t)} ${pl.Y(x)}V${pl.Y(gt(t))}` }); set(p, { cx: pl.X(t), cy: pl.Y(x) }); set(q, { cx: pl.X(t), cy: pl.Y(gt(t)) }); c.out("t", num(t.toFixed(2))); say(x.toFixed(2) + " − " + gt(t).toFixed(2) + " = " + num((x - gt(t)).toFixed(2)), Math.abs(t) < 0.3 ? "near 0 every curve starts at 1, so there is no gap" : "the gap at this frequency"); }; s.addEventListener("input", draw); draw();
+    },
+    square(f, c) {
+      const s = c("t"), v = base.map((x) => x * 1.1 + 0.5), pl = plot(f, 70, 70, 590, 250, [-5, 5], [-0.4, 0.4], [-5, -2.5, 0, 2.5, 5], [-0.4, 0, 0.4], "frequency t"), E = (t) => { const [x, y] = ecf(v, t); return [x - gt(t), y]; }, sq = pl.path("sgr-err"), a = pl.path("sgr-ecf"), b = pl.path("sgr-ecf is-im"), m = mk(f, "path", { class: "lj-gap" }), say = head(f, 365, 404); key(f, { x: 96, list: [["sgr-ecf", "real gap"], ["sgr-ecf is-im", "imaginary gap"], ["lj-thick", "squared size"]] });
+      pl.line(a, (t) => E(t)[0]); pl.line(b, (t) => E(t)[1]); pl.line(sq, (t) => { const e = E(t); return e[0] ** 2 + e[1] ** 2; });
+      const draw = () => { const t = +s.value / 100, [x, y] = E(t), r = x * x + y * y; set(m, { d: `M${pl.X(t)} ${pl.Y(0)}V${pl.Y(r)}` }); c.out("t", num(t.toFixed(2))); say("(" + num(x.toFixed(2)) + ")² + (" + num(y.toFixed(2)) + ")² = " + r.toFixed(2), "never negative, so gaps cannot cancel each other"); }; s.addEventListener("input", draw); draw();
+    },
+    weight(f, c) {
+      const pl = plot(f, 70, 70, 590, 250, [-5, 5], [0, 0.06], [-5, -2.5, 0, 2.5, 5], [], "frequency t"), L = Array.from({ length: 12 }, () => pl.path("lj-faint is-strong")), w = pl.path("sgr-rest"), say = head(f, 365, 404); key(f, { x: 130, list: [["lj-faint is-strong", "squared gap of 12 Gaussian batches"], ["sgr-rest", "weight"]] }); let on = false, D;
+      const fresh = () => { D = L.map(() => Array.from({ length: 64 }, gauss)); draw(); };
+      const draw = () => { L.forEach((e, i) => pl.line(e, (t) => { const [x, y] = ecf(D[i], t); return ((x - gt(t)) ** 2 + y * y) * (on ? gt(t) : 1); }, -5, 5, 101)); pl.line(w, (t) => 0.055 * gt(t)); w.style.opacity = on ? 1 : 0.25; c.all("w").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.v === "on") === on)); say(on ? "with the weight, the edges go quiet" : "without a weight, noise at every high frequency", "all 12 batches really are Gaussian, 64 values each"); };
+      c.all("w").forEach((b) => b.addEventListener("click", () => { on = b.dataset.v === "on"; draw(); })); c("new").addEventListener("click", fresh); fresh();
+    },
+    sum(f, c) {
+      const s = c("n"), v = base.map((x) => x * 0.45), E = (t) => { const [x, y] = ecf(v, t); return ((x - gt(t)) ** 2 + y * y) * gt(t); }, pl = plot(f, 70, 70, 590, 250, [-5, 5], [0, 0.11], [-5, -2.5, 0, 2.5, 5], [], "frequency t"), tr = mk(f, "g"), ln = pl.path("sgr-curve"), kn = mk(f, "g"), say = head(f, 365, 404); key(f, { x: 130, list: [["sgr-curve", "squared gap × weight"], ["lj-thick", "the slices that are added"]] }); pl.line(ln, E, -5, 5, 241);
+      const area = (n) => { let a = 0; for (let i = 0; i < n; i++) a += E(-5 + 10 * i / (n - 1)) * (i % (n - 1) ? 1 : 0.5); return a * 10 / (n - 1); }, ref = area(401);
+      const draw = () => { const n = +s.value, x = (i) => -5 + 10 * i / (n - 1); tr.replaceChildren(); kn.replaceChildren(); for (let i = 0; i < n; i++) { if (i) mk(tr, "path", { class: "lj-trap", d: `M${pl.X(x(i - 1))} ${pl.Y(0)}V${pl.Y(E(x(i - 1)))}L${pl.X(x(i))} ${pl.Y(E(x(i)))}V${pl.Y(0)}Z` }); mk(kn, "circle", { class: "sgr-knot", r: 5, cx: pl.X(x(i)), cy: pl.Y(E(x(i))) }); } const a = area(n); c.out("n", n); say("area = " + a.toFixed(3) + ", exact " + ref.toFixed(3), n === 17 ? "the 17 points LeJEPA uses are enough" : Math.abs(a - ref) > 0.02 * ref ? "too few slices: the area is off" : "more points barely change it"); }; s.addEventListener("input", draw); draw();
+    },
+    batch(f, c) {
+      const s = c("b"), pl = plot(f, 90, 70, 560, 250, [0, 1024], [0, 90], [0, 256, 512, 768, 1024], [0, 30, 60, 90], "batch size B"), a = pl.path("sgr-curve"), b = pl.path("sgr-ecf"), p = mk(f, "circle", { r: 8, class: "sgr-knot" }), q = mk(f, "circle", { r: 8, class: "sgr-tip" }), say = head(f, 370, 404); key(f, { x: 180, list: [["sgr-ecf", "two clusters"], ["sgr-curve", "true Gaussian"]] });
+      // expected score of a sample of size n: n ∫|φ−g|²w + ∫(1−|φ|²)w
+      const N = Array.from({ length: 201 }, (_, i) => -5 + i * 0.05), phi = (t) => Math.cos(0.95 * t) * Math.exp(-0.04875 * t * t), I = (h) => N.reduce((u, t) => u + h(t) * gt(t) * 0.05, 0), D2 = I((t) => (phi(t) - gt(t)) ** 2), K2 = I((t) => 1 - phi(t) ** 2), K1 = I((t) => 1 - gt(t) ** 2);
+      pl.line(a, () => K1, 0, 1024, 2); pl.line(b, (n) => n * D2 + K2, 0, 1024, 2);
+      const draw = () => { const n = 2 ** +s.value, t = n * D2 + K2; set(p, { cx: pl.X(n), cy: pl.Y(t) }); set(q, { cx: pl.X(n), cy: pl.Y(K1) }); c.out("b", n); say("two clusters: " + t.toFixed(1) + ", Gaussian: " + K1.toFixed(1), n < 40 ? "a small batch: the two are hard to tell apart" : "average scores; the evidence grows with the batch"); }; s.addEventListener("input", draw); draw();
+    },
+    // ---- trade-off: a tiny linear encoder trained with the LeJEPA loss
+    train0(f, c, api) { tiny(f, c, api, 0); },
+    train1(f, c, api) { tiny(f, c, api, 1); },
+    trainl(f, c, api) { tiny(f, c, api, null); },
+  };
+
+  // eight draggable views of one patch
+  function views(f, api, bars) {
+    const svg = f.ownerSVGElement, Z = [[150, 120], [250, 210], [70, 90], [110, 300], [200, 60], [330, 100], [350, 260], [240, 330]], L = Z.map(() => mk(f, "path", { class: "lj-link" })), seg = mk(f, "path", { class: "lj-seg" }), mu = mk(f, "path", { class: "lj-mu", d: "M0-13l13 13l-13 13l-13-13Z" });
+    const P = Z.map((z, i) => mk(f, "circle", { r: i < 2 ? 12 : 10, class: "sgr-pt lj-drag " + (i < 2 ? "is-vg" : "is-vl"), tabindex: 0, role: "button", "aria-label": (i < 2 ? "global" : "local") + " view " + (i + 1) + ", drag or use the arrow keys" }));
+    txt(f, 210, 400, "drag any view"); const say = head(f, 560, bars ? 388 : 170); let R = [];
+    if (bars) { txt(f, 560, 46, "squared distance to the center"); R = Z.map((_, i) => mk(f, "rect", { x: 440, y: 66 + i * 32, height: 20, rx: 4, class: i < 2 ? "lj-vg" : "lj-vl" })); mk(f, "path", { class: "vx-axis", d: "M440 58V324" }); }
+    else { txt(f, 560, 250, "green: global views"); txt(f, 560, 276, "orange: local views"); txt(f, 560, 302, "purple: the center"); }
+    const draw = (moved) => { const m = [0, 1].map((a) => (Z[0][a] + Z[1][a]) / 2), D = Z.map((z) => ((z[0] - m[0]) ** 2 + (z[1] - m[1]) ** 2) / 10000); P.forEach((e, i) => set(e, { cx: Z[i][0], cy: Z[i][1] })); mu.style.transform = `translate(${m[0]}px,${m[1]}px)`; set(seg, { d: `M${Z[0]}L${Z[1]}` }); L.forEach((e, i) => set(e, { d: `M${Z[i]}L${m}`, style: bars ? "" : "display:none" })); seg.style.display = bars ? "none" : ""; R.forEach((r, i) => r.setAttribute("width", Math.min(250, 4 + D[i] * 50)));
+      if (bars) say("loss = " + (D.reduce((a, b) => a + b, 0) / 8).toFixed(2), "the mean of the 8 bars"); else say(moved == null ? "the center is halfway" : moved < 2 ? "the center follows" : "the center stays", moved == null ? "between the 2 global views" : moved < 2 ? "a global view defines it" : "a local view has no say in it"); };
+    P.forEach((e, i) => { const to = (x, y) => { Z[i] = [Math.max(20, Math.min(400, x)), Math.max(20, Math.min(370, y))]; draw(i); };
+      e.addEventListener("pointerdown", (ev) => { e.setPointerCapture(ev.pointerId); ev.preventDefault(); e.focus(); });
+      e.addEventListener("pointermove", (ev) => { if (!e.hasPointerCapture(ev.pointerId)) return; const q = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); to(q.x, q.y); });
+      e.addEventListener("keydown", (ev) => { const k = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[ev.key]; if (k) { to(Z[i][0] + k[0], Z[i][1] + k[1]); ev.preventDefault(); ev.stopPropagation(); } }); });
+    draw();
+  }
+
+  // z = W x with x = (2 tissue features shared by the views, 2 stain features that change per view); Adam on (1−λ) prediction + λ SIGReg
+  function tiny(f, c, api, fixed) {
+    const P = 48, V = 8, STEPS = 360, LAM = [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 0.8, 1], s = fixed == null ? c("l") : null, lam = () => (fixed == null ? LAM[+s.value] : fixed);
+    rings(f, 190, 205, 58); const els = Array.from({ length: P * V }, (_, i) => mk(f, "circle", { r: 3.6, class: "sgr-pt", style: (i / V | 0) < 8 ? "fill:" + HUES[i / V | 0] : "fill:#c3ccda" })); els.slice(0, 8 * V).forEach((e) => f.append(e));
+    txt(f, 190, 394, "48 patches × 8 views; 8 patches in color"); const B2 = [["prediction loss", 76], ["SIGReg", 142]].map(([n, y]) => { txt(f, 430, y, n, "vx-cap", "start"); return txt(f, 690, y, "", "vx-lab is-b", "end"); });
+    const bar = [["reads the tissue", 212, "lj-ok"], ["reads the stain", 278, "sgr-err"]].map(([n, y, k]) => { txt(f, 430, y, n, "vx-cap", "start"); mk(f, "rect", { x: 430, y: y + 10, width: 260, height: 16, rx: 5, class: "lj-track" }); return mk(f, "rect", { x: 430, y: y + 10, width: 0, height: 16, rx: 5, class: k }); }), say = head(f, 560, 360);
+    let test, A, m1, m2, k;
+    const fresh = () => Array.from({ length: P }, () => [gauss(), gauss()]), batch = (S) => S.flatMap(([a, b]) => Array.from({ length: V }, () => [a + 0.15 * gauss(), b + 0.15 * gauss(), gauss(), gauss()])), fwd = (X) => X.map((x) => [0, 1].map((r) => A[r].reduce((q, w, j) => q + w * x[j], 0)));
+    const pred = (Z, g, w) => { let L = 0; for (let p = 0; p < P; p++) for (const a of [0, 1]) { const o = p * V, m = (Z[o][a] + Z[o + 1][a]) / 2; for (let v = 0; v < V; v++) { const e = Z[o + v][a] - m; L += e * e; if (g) { const q = 2 * w * e / P / V; g[o + v][a] += q; g[o][a] -= q / 2; g[o + 1][a] -= q / 2; } } } return L / P / V; };
+    const sig = (Z, g, w, M = 6) => { let L = 0; for (let v = 0; v < V; v++) for (let m = 0; m < M; m++) { const th = (g ? rnd() : m / M) * Math.PI, ca = Math.cos(th), sa = Math.sin(th), p = []; for (let n = 0; n < P; n++) { const z = Z[n * V + v]; p.push(z[0] * ca + z[1] * sa); }
+      for (let j = 0; j < 17; j++) { const t = T17[j], cs = p.map((x) => Math.cos(t * x)), sn = p.map((x) => Math.sin(t * x)), C = cs.reduce((a, b) => a + b, 0) / P, Sn = sn.reduce((a, b) => a + b, 0) / P; L += P * W[j] * G[j] * ((C - G[j]) ** 2 + Sn * Sn); if (g) { const q = w * W[j] * G[j] * 2 * t / M / V; for (let n = 0; n < P; n++) { const e = q * (Sn * cs[n] - (C - G[j]) * sn[n]); g[n * V + v][0] += e * ca; g[n * V + v][1] += e * sa; } } } } return L / M / V; };
+    const step = () => { const X = batch(fresh()), Z = fwd(X), g = Z.map(() => [0, 0]), l = lam(); if (l < 1) pred(Z, g, 1 - l); if (l > 0) sig(Z, g, l); k++; const lr = 0.03 * (1 - 0.8 * k / STEPS);
+      for (const r of [0, 1]) for (let j = 0; j < 4; j++) { let q = 0; for (let i = 0; i < X.length; i++) q += g[i][r] * X[i][j]; m1[r][j] = 0.9 * m1[r][j] + 0.1 * q; m2[r][j] = 0.99 * m2[r][j] + 0.01 * q * q; A[r][j] -= lr * (m1[r][j] / (1 - 0.9 ** k)) / (Math.sqrt(m2[r][j] / (1 - 0.99 ** k)) + 1e-8); } };
+    const draw = () => { const Z = fwd(test), q = [0, 1].map((u) => Math.hypot(A[0][2 * u], A[1][2 * u], A[0][2 * u + 1], A[1][2 * u + 1])), L = pred(Z), G2 = sig(Z); place(els, Z, 190, 205, 58); B2[0].textContent = L.toFixed(2); B2[1].textContent = fmt(G2); bar.forEach((b, i) => b.setAttribute("width", Math.min(260, q[i] * 160).toFixed(1)));
+      api.page.dataset.state = JSON.stringify([lam(), k, L, G2, ...q].map((v) => +v.toFixed(3)));
+      say("step " + k + " of " + STEPS, k < STEPS ? (k ? "training the encoder" : "an untrained encoder mixes both") : q[0] + q[1] < 0.2 ? "collapsed: the encoder reads nothing" : q[1] > 0.35 * q[0] ? "spread out, but the views of a patch disagree" : "views agree, and the cloud is spread out"); };
+    const reset = () => { api.stop(); seed = 9; test = batch(fresh()); A = [[0.34, 0.12, 0.42, -0.22], [-0.12, 0.3, 0.2, 0.42]]; m1 = A.map((r) => r.map(() => 0)); m2 = A.map((r) => r.map(() => 0)); k = 0; draw(); };
+    c("run").addEventListener("click", () => { reset(); api.loop(() => { for (let i = 0; i < 3; i++) step(); draw(); return k < STEPS; }); }); if (s) { s.addEventListener("input", () => { c.out("l", lam()); reset(); }); c.out("l", lam()); } api.reset = reset; reset();
+  }
+
+  const pages = [];
+  d.querySelectorAll("[data-pg]").forEach((f) => {
+    const page = f.closest(".vx-page"), c = (k) => page.querySelector('[data-c="' + k + '"]'); let raf = 0;
+    c.all = (k) => [...page.querySelectorAll('[data-c="' + k + '"]')]; c.out = (k, v) => { page.querySelector('[data-o="' + k + '"]').textContent = v; };
+    const api = { page, stop: () => cancelAnimationFrame(raf), loop: (fn) => { cancelAnimationFrame(raf); const tick = () => { if (d.open && !page.hidden && fn()) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); } };
+    PAGES[f.dataset.pg](f, c, api); pages.push(api);
+  });
+  // ▶ sweeps the last slider of a page from end to end, for presenting hands-free
+  d.querySelectorAll(".vx-page").forEach((page) => {
+    const s = [...page.querySelectorAll('input[type="range"]')].pop(); if (!s || page.querySelector(".sgr-noplay, [data-c='run']")) return;
+    const b = document.createElement("button"); let raf = 0; b.type = "button"; b.className = "lj-play"; s.before(b);
+    const say = (on) => { b.textContent = on ? "❚❚" : "▶"; b.setAttribute("aria-label", on ? "Pause" : "Play the slider"); }, stop = () => { cancelAnimationFrame(raf); raf = 0; say(false); }; say(false);
+    b.addEventListener("click", () => { if (raf) return stop(); const lo = +s.min, hi = +s.max, T = Math.max(4000, Math.min(7000, (hi - lo) / s.step * 500)); let t0, from = +s.value >= hi ? lo : +s.value; say(true);
+      const tick = (t) => { t0 ??= t; const v = from + (hi - lo) * (t - t0) / T; if (!d.open || page.hidden || v >= hi) { if (v >= hi) { s.value = hi; s.dispatchEvent(new Event("input")); } return stop(); } s.value = v; s.dispatchEvent(new Event("input")); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); });
+    s.addEventListener("pointerdown", stop); s.addEventListener("keydown", stop);
+  });
+  d.addEventListener("close", () => pages.forEach((p) => { p.stop(); if (p.reset) p.reset(); }));
 }
 
 (() => { // soft edges on a panel text column only while there is more to scroll to
@@ -3179,7 +3440,7 @@ export function initializeDialog(dialog) {
   initializeVx(dialog);
   if (dialog.matches(".vx-emad")) initializeEma(dialog);
   if (dialog.matches(".vx-ij")) initializeIjepa(dialog);
-  if (dialog.id === "vx-sigreg") initializeSigreg(dialog);
+  if (dialog.matches(".vx-sgr")) { initializeSigreg(dialog); initializeLejepa(dialog); }
   if (dialog.id === "vx-mpe") initializePositionEmbedding(dialog);
   if (dialog.id === "vx-lin") initializeLinearLayers(dialog);
   if (dialog.id === "vx-dhead") initializeDinoHead(dialog);
